@@ -9,128 +9,154 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
-    :root{ --bg:#141210; --paper:#f3eee7; --ink:#e8e2d9; --muted:#a79f93; --gold:#c8a96a; --accent:#d9c7a1; }
+    :root{ --bg:#141210; --paper:#f3eee7; --ink:#e8e2d9; --muted:#a79f93; --gold:#c8a96a; --accent:#d9c7a1; --wall:#2a2622; }
     *{box-sizing:border-box}
     html,body{height:100%}
-    body{ margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,-apple-system,sans-serif; overflow:hidden; }
-    body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.06; background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(%23n)"/></svg>'); mix-blend-mode:overlay; }
-    .topbar{ position:fixed; top:0; left:0; right:0; height:64px; z-index:50; display:flex; align-items:flex-end; justify-content:space-between; padding:0 28px 14px 28px; background:linear-gradient(to bottom, rgba(20,18,16,.96) 0%, rgba(20,18,16,.72) 70%, rgba(20,18,16,0) 100%); backdrop-filter:saturate(80%) blur(2px); }
+    body{ margin:0; background:#0f0d0b; color:var(--ink); font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,-apple-system,sans-serif; overflow:hidden; }
+    body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.05; background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(%23n)"/></svg>'); mix-blend-mode:overlay; }
+
+    .topbar{ position:fixed; top:0; left:0; right:0; height:60px; z-index:100; display:flex; align-items:flex-end; justify-content:space-between; padding:0 24px 12px 24px; background:linear-gradient(to bottom, rgba(15,13,11,.96) 0%, rgba(15,13,11,.7) 75%, rgba(15,13,11,0) 100%); pointer-events:none; }
+    .topbar > *{pointer-events:auto;}
     .brand{display:flex; align-items:baseline; gap:14px;}
-    .brand .logo{ font-family:"Noto Serif KR", Georgia, serif; font-size:20px; font-weight:600; letter-spacing:.12em; color:var(--paper); }
-    .brand .tag{font-size:11px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase;}
-    .topbar .hint{font-size:12px; color:var(--muted); letter-spacing:.04em;}
-    .topbar .hint kbd{ font:inherit; font-size:11px; color:var(--accent); border:1px solid #3a332b; border-bottom-color:#2a2520; background:#1a1714; padding:1px 6px; border-radius:3px; margin:0 2px; }
+    .brand .logo{ font-family:"Noto Serif KR", Georgia, serif; font-size:19px; font-weight:600; letter-spacing:.12em; color:var(--paper); }
+    .brand .tag{font-size:10px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase;}
+    .topbar .hint{font-size:11px; color:#8f877c; letter-spacing:.04em;}
+    .topbar .hint kbd{ font:inherit; font-size:10px; color:var(--accent); border:1px solid #3a332b; border-bottom-color:#2a2520; background:#1a1714; padding:1px 6px; border-radius:3px; margin:0 1px; }
 
-    .museum{ position:fixed; inset:0; overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:#3a332b #141210; cursor:grab; }
-    .museum.dragging{cursor:grabbing; scroll-behavior:auto;}
-    .museum::-webkit-scrollbar{height:8px}
-    .museum::-webkit-scrollbar-track{background:#141210}
-    .museum::-webkit-scrollbar-thumb{background:#3a332b; border-radius:4px}
+    .viewport{ position:fixed; inset:0; overflow:auto; cursor:grab; scrollbar-width:thin; scrollbar-color:#3a332b #141210; background:#100e0c; }
+    .viewport.dragging{cursor:grabbing;}
+    .viewport::-webkit-scrollbar{width:8px;height:8px}
+    .viewport::-webkit-scrollbar-track{background:#141210}
+    .viewport::-webkit-scrollbar-thumb{background:#3a332b;border-radius:4px}
 
-    .hall{
-      position:relative; height:100%; min-width:max-content;
-      display:flex; align-items:flex-start;
-      padding:110px 14vw 0 10vw;
-      gap:0;
-      background:linear-gradient(to bottom,#1f1c18 0%,#1c1916 58%,#171412 58%,#12100e 62%,#0e0c0a 100%);
-    }
-    .hall::before{
-      content:""; position:absolute; left:0; right:0; top:58%; bottom:0; pointer-events:none;
+    .world{
+      position:relative;
+      width:1680px; height:1180px;
+      margin:40px;
       background:
-        repeating-linear-gradient(90deg, transparent, transparent 119px, rgba(255,255,255,.018) 120px),
-        linear-gradient(to bottom, rgba(201,169,106,.06), transparent 18%),
-        linear-gradient(to bottom, #1a1714 0%, #0d0b09 100%);
+        radial-gradient(ellipse 60% 45% at 50% 40%, rgba(255,244,220,.04), transparent 70%),
+        repeating-linear-gradient(90deg, transparent, transparent 119px, rgba(255,255,255,.012) 120px),
+        repeating-linear-gradient(0deg, transparent, transparent 119px, rgba(255,255,255,.012) 120px),
+        linear-gradient(180deg, #1a1815 0%, #161412 100%);
+      box-shadow:0 0 0 1px #2a2622, 0 20px 80px rgba(0,0,0,.6);
+      overflow:hidden;
     }
-    .hall::after{
-      content:""; position:absolute; left:0; right:0; top:calc(58% - 10px); height:14px;
-      background:linear-gradient(to bottom,#3a332a,#221e19 60%,#141210);
-      box-shadow:0 6px 18px rgba(0,0,0,.5);
+    /* outer walls */
+    .wall{ position:absolute; background:#23201c; box-shadow:inset 0 0 0 1px #3a3530; z-index:2; }
+    .wall-top{ left:0; top:0; width:100%; height:26px; background:linear-gradient(to bottom,#34302a,#23201c); }
+    .wall-bottom{ left:0; bottom:0; width:100%; height:26px; background:linear-gradient(to top,#1a1815,#23201c); }
+    .wall-left{ left:0; top:0; width:26px; height:100%; background:linear-gradient(to right,#34302a,#23201c); }
+    .wall-right{ right:0; top:0; width:26px; height:100%; background:linear-gradient(to left,#2d2925,#23201c); }
+    /* inner partition walls to create rooms */
+    .wall-inner{ position:absolute; background:#262320; box-shadow:inset 0 0 0 1px #3a3530; z-index:2; }
+
+    /* floor labels */
+    .floor-note{
+      position:absolute; font-size:10px; letter-spacing:.28em; color:#5a554e;
+      text-transform:uppercase; z-index:1; user-select:none; white-space:nowrap;
     }
 
+    /* entrance mat */
     .entrance{
-      width:min(420px, 72vw); min-width:280px;
-      padding:7vh 40px 0 6px; margin-right:14vw;
-      position:relative; z-index:2; flex:0 0 auto;
+      position:absolute; left:740px; top:980px; width:200px; text-align:center;
+      z-index:3;
     }
-    .entrance .eyebrow{ font-size:11px; letter-spacing:.32em; color:var(--gold); text-transform:uppercase; margin-bottom:22px; display:flex; align-items:center; gap:14px; }
-    .entrance .eyebrow::before{content:""; width:28px; height:1px; background:var(--gold);}
-    .entrance h1{ font-family:"Noto Serif KR", Georgia, serif; font-size:clamp(30px,4.2vw,50px); font-weight:600; line-height:1.28; margin:0 0 24px 0; color:var(--paper); letter-spacing:-.01em; }
-    .entrance h1 .soft{color:#bfb5a4; font-weight:400;}
-    .entrance .lead{ font-size:14px; line-height:1.95; color:#b8aea0; max-width:330px; margin:0 0 28px 0; font-weight:300; word-break:keep-all; }
-    .entrance .meta{ font-size:11px; color:#7e766b; letter-spacing:.12em; line-height:2; }
-    .entrance .scroll-cue{ margin-top:40px; display:flex; align-items:center; gap:14px; color:var(--gold); font-size:12px; letter-spacing:.18em; }
-    .entrance .scroll-cue .arrow{ width:56px; height:1px; background:var(--gold); position:relative; animation:nudge 1.8s ease-in-out infinite; }
-    .entrance .scroll-cue .arrow::after{ content:""; position:absolute; right:0; top:-3px; width:7px; height:7px; border-top:1px solid var(--gold); border-right:1px solid var(--gold); transform:rotate(45deg); }
-    @keyframes nudge{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(10px);opacity:1}}
+    .entrance .mat-area{
+      width:160px; height:90px; margin:0 auto 14px auto;
+      background:linear-gradient(180deg,#2a2520,#201d19);
+      border:1px solid #4a4338;
+      box-shadow:inset 0 0 0 6px #1a1815, 0 6px 18px rgba(0,0,0,.35);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .entrance .mat-area span{
+      font-family:"Noto Serif KR",serif; font-size:11px; letter-spacing:.35em; color:#8a7a60;
+    }
+    .entrance .label{ font-size:10px; letter-spacing:.2em; color:#6f685f; }
 
-    .artwork{
-      display:flex; flex-direction:column; align-items:center;
-      text-decoration:none; color:inherit;
-      width:min(360px, 34vw); min-width:250px;
-      margin-right:14vw;
-      margin-top:var(--hang, 0px);
-      position:relative; z-index:2; flex:0 0 auto;
-      outline:none;
+    .guide{
+      position:absolute; left:620px; top:860px; width:440px; text-align:center; z-index:3;
     }
-    .artwork:focus-visible .frame{ box-shadow:0 0 0 2px var(--gold), 0 18px 50px rgba(0,0,0,.55); }
+    .guide p{
+      margin:0; font-size:13px; line-height:1.9; color:#9e9488; font-weight:300;
+      word-break:keep-all;
+    }
+    .guide .title{
+      font-family:"Noto Serif KR",serif; font-size:24px; color:#d8cdbd; margin-bottom:12px; font-weight:600;
+      letter-spacing:.02em;
+    }
+    .guide .sub{ font-size:10px; letter-spacing:.22em; color:#7a6f5f; margin-top:14px; }
+
+    /* artwork on wall */
+    .art{
+      position:absolute; display:flex; flex-direction:column; align-items:center;
+      text-decoration:none; color:inherit; width:270px; z-index:5; outline:none;
+    }
+    .art:focus-visible .frame{ box-shadow:0 0 0 2px var(--gold), 0 18px 50px rgba(0,0,0,.55); }
     .frame{
       position:relative; width:100%; aspect-ratio:4/3;
       background:linear-gradient(160deg,#3d352c,#1f1b17);
-      padding:14px; border-radius:2px;
-      box-shadow:0 2px 0 #4a4137 inset,0 0 0 1px #0e0c0a,0 10px 28px rgba(0,0,0,.45),0 28px 60px rgba(0,0,0,.35);
+      padding:11px; border-radius:2px;
+      box-shadow:0 2px 0 #4a4137 inset,0 0 0 1px #0e0c0a,0 10px 28px rgba(0,0,0,.5),0 24px 50px rgba(0,0,0,.35);
       transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
     }
-    .frame::before{ content:""; position:absolute; inset:6px; border:1px solid rgba(201,169,106,.25); pointer-events:none; z-index:3; }
-    .artwork:hover .frame{ transform:translateY(-6px) scale(1.008); box-shadow:0 2px 0 #5a4f3f inset,0 0 0 1px #0e0c0a,0 18px 40px rgba(0,0,0,.55),0 40px 80px rgba(0,0,0,.4),0 0 120px rgba(201,169,106,.06); }
-    .mat{ width:100%; height:100%; background:#eae5dc; padding:10px; box-shadow:inset 0 0 0 1px #cfc7b8, inset 0 8px 24px rgba(0,0,0,.08); overflow:hidden; position:relative; }
+    .frame::before{ content:""; position:absolute; inset:5px; border:1px solid rgba(201,169,106,.25); pointer-events:none; z-index:3; }
+    .art:hover .frame{ transform:translateY(-5px) scale(1.01); box-shadow:0 2px 0 #5a4f3f inset,0 0 0 1px #0e0c0a,0 16px 36px rgba(0,0,0,.58),0 36px 70px rgba(0,0,0,.42),0 0 90px rgba(201,169,106,.07); }
+    .mat{ width:100%; height:100%; background:#eae5dc; padding:8px; box-shadow:inset 0 0 0 1px #cfc7b8, inset 0 8px 24px rgba(0,0,0,.08); overflow:hidden; position:relative; }
     .preview{ width:100%; height:100%; overflow:hidden; position:relative; background:#111; }
     .preview iframe{ width:200%; height:200%; border:0; transform:scale(0.5); transform-origin:top left; pointer-events:none; background:#111; }
-    .preview .overlay{ position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.35) 0%, transparent 40%); transition:opacity .3s; }
-    .artwork:hover .preview .overlay{opacity:.2;}
-    .preview .open-hint{ position:absolute; right:10px; bottom:10px; font-size:10px; letter-spacing:.14em; color:#fff; background:rgba(20,18,16,.72); padding:7px 10px; border-radius:2px; border:1px solid rgba(255,255,255,.12); opacity:0; transform:translateY(4px); transition:all .25s ease; backdrop-filter:blur(4px); }
-    .artwork:hover .open-hint, .artwork:focus-visible .open-hint{opacity:1; transform:translateY(0);}
-    .spot{ position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:340px; height:420px; pointer-events:none; z-index:0; background:radial-gradient(ellipse 55% 45% at 50% 35%, rgba(255,244,220,.10) 0%, rgba(255,244,220,.03) 30%, transparent 70%); filter:blur(2px); }
+    .preview .overlay{ position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.35) 0%, transparent 45%); transition:opacity .3s; }
+    .art:hover .preview .overlay{opacity:.15;}
+    .preview .open-hint{ position:absolute; right:8px; bottom:8px; font-size:9px; letter-spacing:.12em; color:#fff; background:rgba(20,18,16,.72); padding:6px 8px; border-radius:2px; border:1px solid rgba(255,255,255,.12); opacity:0; transform:translateY(4px); transition:all .25s ease; backdrop-filter:blur(4px); }
+    .art:hover .open-hint, .art:focus-visible .open-hint{opacity:1; transform:translateY(0);}
+    .spot{ position:absolute; top:-55px; left:50%; transform:translateX(-50%); width:280px; height:280px; pointer-events:none; z-index:0; background:radial-gradient(ellipse 55% 45% at 50% 55%, rgba(255,244,220,.13) 0%, rgba(255,244,220,.03) 32%, transparent 70%); filter:blur(2px); }
 
-    .placard{ margin-top:20px; text-align:center; padding:0 10px; max-width:320px; }
-    .placard .title{ font-family:"Noto Serif KR", Georgia, serif; font-size:17px; color:#efe8dc; line-height:1.45; margin:0 0 8px 0; font-weight:600; word-break:keep-all; }
-    .placard .desc{ font-size:12px; line-height:1.8; color:#9e9488; margin:0; font-weight:300; word-break:keep-all; }
-    .placard .file{ display:inline-block; margin-top:10px; font-size:10px; letter-spacing:.1em; color:#6e665c; border-bottom:1px solid #332e28; padding-bottom:2px; }
+    .placard{ margin-top:14px; text-align:center; padding:0 6px; max-width:270px; }
+    .placard .title{ font-family:"Noto Serif KR", Georgia, serif; font-size:15px; color:#efe8dc; line-height:1.45; margin:0 0 6px 0; font-weight:600; word-break:keep-all; }
+    .placard .desc{ font-size:11px; line-height:1.75; color:#9a9084; margin:0; font-weight:300; word-break:keep-all; }
 
-    /* little floor bench between works for museum feel */
-    .bench{
-      width:120px; min-width:120px; margin-right:10vw;
-      align-self:flex-start; margin-top:38vh; position:relative; z-index:2; flex:0 0 auto;
-    }
-    .bench .seat{
-      height:10px; background:linear-gradient(to bottom,#5a4a38,#3a3028);
-      border-radius:2px; box-shadow:0 4px 10px rgba(0,0,0,.45);
-    }
+    /* bench */
+    .bench{ position:absolute; z-index:3; width:130px; }
+    .bench .seat{ height:10px; background:linear-gradient(to bottom,#5a4a38,#3a3028); border-radius:2px; box-shadow:0 4px 10px rgba(0,0,0,.45); }
     .bench .legs{ display:flex; justify-content:space-between; padding:0 14px; }
-    .bench .legs span{ width:6px; height:26px; background:linear-gradient(to bottom,#3a3028,#1e1915); display:block; }
+    .bench .legs span{ width:6px; height:24px; background:linear-gradient(to bottom,#3a3028,#1e1915); display:block; }
 
-    .exit-wall{
-      width:min(340px,68vw); min-width:240px;
-      padding:14vh 10px 0 10px; margin-left:2vw; margin-right:10vw;
-      position:relative; z-index:2; flex:0 0 auto;
+    /* plant */
+    .plant{ position:absolute; z-index:3; width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 40% 35%, #4a5a3a, #2a3324 70%); box-shadow:0 6px 14px rgba(0,0,0,.4); }
+    .plant::after{ content:""; position:absolute; left:10px; top:8px; width:18px; height:18px; border-radius:50%; background:radial-gradient(circle at 40% 35%, #6a7a52, #3a4a2e 70%); }
+
+    /* player marker */
+    #me{
+      position:absolute; left:820px; top:940px; width:18px; height:18px; z-index:20;
+      transform:translate(-50%,-50%);
+      transition:left .12s linear, top .12s linear;
+      pointer-events:none;
     }
-    .exit-wall .box{ border:1px solid #332d27; padding:28px 24px; background:rgba(255,255,255,.015); }
-    .exit-wall h2{ font-family:"Noto Serif KR",serif; font-size:18px; color:#d8cdbd; margin:0 0 14px 0; font-weight:600; }
-    .exit-wall p{font-size:12px; line-height:1.9; color:#8f867a; margin:0 0 10px 0; word-break:keep-all;}
-    .exit-wall .sig{margin-top:20px; font-size:11px; color:var(--gold); letter-spacing:.16em;}
+    #me .dot{
+      width:18px; height:18px; border-radius:50%;
+      background:radial-gradient(circle at 35% 35%, #f0dca8, #c8a96a 60%, #8a6f3d);
+      box-shadow:0 0 0 4px rgba(201,169,106,.15), 0 0 18px rgba(201,169,106,.35), 0 4px 8px rgba(0,0,0,.5);
+    }
+    #me .ring{
+      position:absolute; inset:-8px; border-radius:50%; border:1px solid rgba(201,169,106,.35);
+      animation:pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse{0%,100%{transform:scale(0.8); opacity:.8}50%{transform:scale(1.5); opacity:0}}
+
+    .mobile-note{
+      display:none; position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+      z-index:120; font-size:11px; color:#a89e90; background:rgba(20,18,16,.78);
+      border:1px solid #2f2a24; padding:8px 14px; border-radius:16px; backdrop-filter:blur(6px);
+      white-space:nowrap;
+    }
 
     @media (max-width: 800px){
-      body{overflow:auto;}
-      .museum{position:relative; overflow:visible; height:auto;}
-      .hall{ flex-direction:column; min-width:0; padding:90px 20px 100px 20px; align-items:center; gap:26px; background:linear-gradient(to bottom,#1f1c18 0%, #181512 100%); }
-      .hall::before,.hall::after{display:none;}
-      .entrance{width:100%; min-width:0; margin:0 0 10px 0; padding:20px 6px 0 6px;}
-      .artwork{width:min(420px, 100%); min-width:0; margin:0; margin-top:0 !important;}
-      .bench{display:none;}
-      .exit-wall{width:100%; min-width:0; margin:20px 0 0 0; padding:10px 0;}
       .topbar .hint{display:none;}
-      .spot{display:none;}
+      .world{ margin:20px; }
+      .mobile-note{display:block;}
     }
-    @media (prefers-reduced-motion: reduce){ .museum{scroll-behavior:auto;} .entrance .scroll-cue .arrow{animation:none;} .frame,.artwork:hover .frame{transition:none;} }
+    @media (prefers-reduced-motion: reduce){
+      #me{transition:none;} #me .ring{animation:none;} .frame,.art:hover .frame{transition:none;}
+    }
   </style>
 </head>
 <body>
@@ -139,21 +165,43 @@
       <div class="logo">작은 HTML 미술관</div>
       <div class="tag">A Small Web Gallery</div>
     </div>
-    <div class="hint"><kbd>←</kbd> <kbd>→</kbd> 또는 드래그로 천천히 둘러보기 · 작품을 누르면 새 탭에서 열림</div>
+    <div class="hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 로 걸어다니기 · 드래그로 둘러보기 · 작품을 누르면 새 탭에서 열림</div>
   </header>
 
-  <main class="museum" id="museum" aria-label="미술관 전시 공간">
-    <div class="hall">
+  <div class="viewport" id="viewport" aria-label="미술관 공간">
+    <div class="world" id="world">
+      <!-- walls -->
+      <div class="wall wall-top"></div>
+      <div class="wall wall-bottom"></div>
+      <div class="wall wall-left"></div>
+      <div class="wall wall-right"></div>
 
-      <section class="entrance" aria-label="입구">
-        <div class="eyebrow">ONLINE GALLERY</div>
-        <h1>벽을 따라 걷는<br><span class="soft">작은 전시장</span></h1>
-        <p class="lead">브라우저로 만든 작은 작업들을 벽에 걸어두었다. 서두르지 말고, 마음에 걸리는 곳 앞에 잠깐 서 있어도 좋다.</p>
-        <div class="meta">작품을 누르면 새 탭에서 열린다</div>
-        <div class="scroll-cue"><span class="arrow"></span><span>천천히 둘러보기</span></div>
-      </section>
+      <!-- inner walls to shape rooms -->
+      <div class="wall-inner" style="left:560px; top:26px; width:22px; height:420px;"></div>
+      <div class="wall-inner" style="left:560px; top:420px; width:260px; height:22px;"></div>
+      <div class="wall-inner" style="left:1040px; top:26px; width:22px; height:320px;"></div>
+      <div class="wall-inner" style="left:1040px; top:320px; width:280px; height:22px;"></div>
+      <div class="wall-inner" style="left:260px; top:700px; width:360px; height:22px;"></div>
+      <div class="wall-inner" style="left:1100px; top:700px; width:320px; height:22px;"></div>
 
-      <a class="artwork" style="--hang:18px" href="works/abyss-v1.html" target="_blank" rel="noopener" aria-label="10초 뒤의 심연: 기억의 회랑 새 탭에서 열기">
+      <!-- floor notes -->
+      <div class="floor-note" style="left:120px; top:640px;">기억의 회랑</div>
+      <div class="floor-note" style="left:760px; top:250px;">조용한 방</div>
+      <div class="floor-note" style="left:1260px; top:620px;">작은 방</div>
+
+      <!-- entrance / guide -->
+      <div class="guide">
+        <div class="title">벽을 따라 걸어보는 작은 전시장</div>
+        <p>브라우저로 만든 작업들을 벽에 걸어두었다.<br>마음 가는 쪽으로 걸어가서, 가까이서 봐도 좋다.</p>
+        <div class="sub">작품을 누르면 새 탭에서 열린다</div>
+      </div>
+      <div class="entrance" aria-label="입구">
+        <div class="mat-area"><span>입구</span></div>
+        <div class="label">이곳에서 시작</div>
+      </div>
+
+      <!-- artworks placed around the space -->
+      <a class="art" style="left:140px; top:170px;" href="works/abyss-v1.html" target="_blank" rel="noopener" aria-label="10초 뒤의 심연: 기억의 회랑 새 탭에서 열기">
         <div class="frame"><div class="spot"></div><div class="mat"><div class="preview">
           <iframe src="works/abyss-v1.html" loading="lazy" tabindex="-1" title="심연 미리보기"></iframe>
           <div class="overlay"></div><div class="open-hint">새 탭에서 열기 ↗</div>
@@ -161,16 +209,10 @@
         <div class="placard">
           <p class="title">10초 뒤의 심연: 기억의 회랑</p>
           <p class="desc">10초마다 덮쳐오는 함정을 피해 기억의 회랑을 내려가는 실시간 트랩 생존 게임.</p>
-          <span class="file">10.html</span>
         </div>
       </a>
 
-      <div class="bench" aria-hidden="true">
-        <div class="seat"></div>
-        <div class="legs"><span></span><span></span></div>
-      </div>
-
-      <a class="artwork" style="--hang:-10px" href="works/numeric-day.html" target="_blank" rel="noopener" aria-label="수치로 쓰인 하루, 문장으로 남은 밤 새 탭에서 열기">
+      <a class="art" style="left:700px; top:120px;" href="works/numeric-day.html" target="_blank" rel="noopener" aria-label="수치로 쓰인 하루, 문장으로 남은 밤 새 탭에서 열기">
         <div class="frame"><div class="spot"></div><div class="mat"><div class="preview">
           <iframe src="works/numeric-day.html" loading="lazy" tabindex="-1" title="수치로 쓰인 하루 미리보기"></iframe>
           <div class="overlay"></div><div class="open-hint">새 탭에서 열기 ↗</div>
@@ -178,11 +220,10 @@
         <div class="placard">
           <p class="title">수치로 쓰인 하루, 문장으로 남은 밤</p>
           <p class="desc">숫자로 기록된 하루가 문장으로 남는 밤. 데이터와 감정이 만나는 페이지.</p>
-          <span class="file">code_artifact.html</span>
         </div>
       </a>
 
-      <a class="artwork" style="--hang:26px" href="works/escape-vim.html" target="_blank" rel="noopener" aria-label="Escape.vim 새 탭에서 열기">
+      <a class="art" style="left:1240px; top:360px;" href="works/escape-vim.html" target="_blank" rel="noopener" aria-label="Escape.vim 새 탭에서 열기">
         <div class="frame"><div class="spot"></div><div class="mat"><div class="preview">
           <iframe src="works/escape-vim.html" loading="lazy" tabindex="-1" title="Escape.vim 미리보기"></iframe>
           <div class="overlay"></div><div class="open-hint">새 탭에서 열기 ↗</div>
@@ -190,57 +231,101 @@
         <div class="placard">
           <p class="title">Escape.vim</p>
           <p class="desc">Vim의 세계에서 탈출하는 미로. 명령어가 열쇠가 되는 작은 게임.</p>
-          <span class="file">vim_maze.html</span>
         </div>
       </a>
 
-      <section class="exit-wall" aria-label="나가는 벽">
-        <div class="box">
-          <h2>전시의 끝</h2>
-          <p>여기까지 걸어와 줘서 고맙다. 마음에 남은 작품이 있었다면 다시 한 번 눌러서 천천히 봐도 좋다.</p>
-          <div class="sig">— 작은 HTML 미술관</div>
-        </div>
-      </section>
+      <!-- furniture / details -->
+      <div class="bench" style="left:430px; top:560px;"><div class="seat"></div><div class="legs"><span></span><span></span></div></div>
+      <div class="bench" style="left:980px; top:560px; transform:rotate(90deg); transform-origin:left top;"><div class="seat"></div><div class="legs"><span></span><span></span></div></div>
+      <div class="plant" style="left:90px; top:980px;"></div>
+      <div class="plant" style="left:1540px; top:980px;"></div>
+      <div class="plant" style="left:820px; top:520px;"></div>
 
+      <!-- player -->
+      <div id="me" aria-hidden="true"><div class="ring"></div><div class="dot"></div></div>
     </div>
-  </main>
+  </div>
+
+  <div class="mobile-note">드래그해서 공간을 둘러봐 주세요</div>
 
   <script>
     (function () {
-      const museum = document.getElementById('museum');
-      // drag to walk
-      let down = false, startX = 0, scrollStart = 0, moved = false;
-      museum.addEventListener('pointerdown', (e) => {
+      const viewport = document.getElementById('viewport');
+      const world = document.getElementById('world');
+      const me = document.getElementById('me');
+
+      // start near entrance, center view there
+      let x = 840, y = 940;
+      const step = 22;
+      const bounds = { minX: 60, maxX: 1620, minY: 70, maxY: 1110 };
+
+      function placeMe() {
+        me.style.left = x + 'px';
+        me.style.top = y + 'px';
+      }
+      function centerOnMe(smooth) {
+        const vr = viewport.getBoundingClientRect();
+        const targetLeft = x + 40 - vr.width / 2;  // +world margin
+        const targetTop = y + 40 - vr.height / 2;
+        viewport.scrollTo({ left: targetLeft, top: targetTop, behavior: smooth ? 'smooth' : 'auto' });
+      }
+      placeMe();
+      // center after layout
+      requestAnimationFrame(() => centerOnMe(false));
+
+      const keys = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (e.target.closest('a,button,input,textarea')) return;
+        const k = e.key.toLowerCase();
+        if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)) {
+          e.preventDefault();
+          keys.add(k);
+        }
+      });
+      window.addEventListener('keyup', (e) => { keys.delete(e.key.toLowerCase()); });
+
+      let last = 0;
+      function tick(ts) {
+        if (ts - last > 30) {
+          let dx = 0, dy = 0;
+          if (keys.has('arrowleft') || keys.has('a')) dx -= step;
+          if (keys.has('arrowright') || keys.has('d')) dx += step;
+          if (keys.has('arrowup') || keys.has('w')) dy -= step;
+          if (keys.has('arrowdown') || keys.has('s')) dy += step;
+          if (dx || dy) {
+            x = Math.max(bounds.minX, Math.min(bounds.maxX, x + dx));
+            y = Math.max(bounds.minY, Math.min(bounds.maxY, y + dy));
+            placeMe();
+            centerOnMe(false);
+          }
+          last = ts;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      // drag to pan
+      let down = false, startX = 0, startY = 0, sl = 0, st = 0, moved = false;
+      viewport.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch') return;
         if (e.target.closest('a,button')) return;
         down = true; moved = false;
-        startX = e.clientX; scrollStart = museum.scrollLeft;
-        museum.classList.add('dragging');
+        startX = e.clientX; startY = e.clientY;
+        sl = viewport.scrollLeft; st = viewport.scrollTop;
+        viewport.classList.add('dragging');
       });
       window.addEventListener('pointermove', (e) => {
         if (!down) return;
         const dx = e.clientX - startX;
-        if (Math.abs(dx) > 6) moved = true;
-        museum.scrollLeft = scrollStart - dx;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        viewport.scrollLeft = sl - dx;
+        viewport.scrollTop = st - dy;
       });
-      window.addEventListener('pointerup', () => { down = false; museum.classList.remove('dragging'); });
-      museum.addEventListener('click', (e) => {
-        if (moved && e.target.closest('a.artwork')) { e.preventDefault(); moved = false; }
+      window.addEventListener('pointerup', () => { down = false; viewport.classList.remove('dragging'); });
+      viewport.addEventListener('click', (e) => {
+        if (moved && e.target.closest('a.art')) { e.preventDefault(); moved = false; }
       }, true);
-      // wheel -> horizontal
-      museum.addEventListener('wheel', (e) => {
-        if (window.matchMedia('(max-width: 800px)').matches) return;
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); museum.scrollLeft += e.deltaY; }
-      }, { passive: false });
-      // keyboard
-      window.addEventListener('keydown', (e) => {
-        if (e.target.closest('a,button,input,textarea')) return;
-        const step = Math.round(window.innerWidth * 0.6);
-        if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); museum.scrollBy({ left: step, behavior: 'smooth' }); }
-        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); museum.scrollBy({ left: -step, behavior: 'smooth' }); }
-        else if (e.key === 'Home') { e.preventDefault(); museum.scrollTo({ left: 0, behavior: 'smooth' }); }
-        else if (e.key === 'End') { e.preventDefault(); museum.scrollTo({ left: museum.scrollWidth, behavior: 'smooth' }); }
-      });
     })();
   </script>
 </body>
