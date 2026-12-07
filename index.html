@@ -33,14 +33,11 @@
       font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,-apple-system,sans-serif;
       overflow:hidden;
     }
-    /* subtle grain */
     body::before{
       content:""; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.06;
       background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(%23n)"/></svg>');
       mix-blend-mode:overlay;
     }
-
-    /* Top bar */
     .topbar{
       position:fixed; top:0; left:0; right:0; height:64px; z-index:50;
       display:flex; align-items:flex-end; justify-content:space-between;
@@ -60,8 +57,6 @@
       border:1px solid #3a332b; border-bottom-color:#2a2520; background:#1a1714;
       padding:1px 6px; border-radius:3px; margin:0 2px;
     }
-
-    /* Museum viewport */
     .museum{
       position:fixed; inset:0; top:0;
       overflow-x:auto; overflow-y:hidden;
@@ -75,7 +70,6 @@
     .museum::-webkit-scrollbar{height:8px}
     .museum::-webkit-scrollbar-track{background:#141210}
     .museum::-webkit-scrollbar-thumb{background:#3a332b; border-radius:4px}
-
     .hall{
       position:relative;
       height:100%;
@@ -83,7 +77,6 @@
       display:flex;
       align-items:stretch;
       padding:90px 10vw 0 10vw;
-      /* wall + floor */
       background:
         linear-gradient(to bottom,
           #1f1c18 0%,
@@ -92,7 +85,6 @@
           #12100e 62%,
           #0e0c0a 100%);
     }
-    /* floor perspective lines */
     .hall::before{
       content:""; position:absolute; left:0; right:0; top:58%; bottom:0; pointer-events:none;
       background:
@@ -101,14 +93,11 @@
         linear-gradient(to bottom, #1a1714 0%, #0d0b09 100%);
       transform-origin:top;
     }
-    /* baseboard */
     .hall::after{
       content:""; position:absolute; left:0; right:0; top:calc(58% - 10px); height:14px;
       background:linear-gradient(to bottom,#3a332a,#221e19 60%,#141210);
       box-shadow:0 6px 18px rgba(0,0,0,.5);
     }
-
-    /* Intro plaque at start */
     .entrance{
       width:min(420px, 72vw);
       min-width:300px;
@@ -151,8 +140,6 @@
       transform:rotate(45deg);
     }
     @keyframes nudge{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(10px);opacity:1}}
-
-    /* Room / wall section */
     .room{
       position:relative;
       min-width:min(920px, 86vw);
@@ -166,17 +153,12 @@
       z-index:2;
     }
     .room.narrow{min-width:min(560px,78vw); width:min(560px,78vw);}
-    .room.wide{min-width:min(1100px,92vw); width:min(1100px,92vw);}
-
-    /* Wall label */
     .wall-label{
       position:absolute; left:28px; top:2.5vh;
       font-size:10px; letter-spacing:.28em; color:#6f675d; text-transform:uppercase;
       writing-mode:horizontal-tb;
     }
     .wall-label span{color:#8a8074;}
-
-    /* Artwork frame */
     .artwork{
       display:flex; flex-direction:column; align-items:center;
       text-decoration:none; color:inherit;
@@ -227,7 +209,6 @@
     .preview{
       width:100%; height:100%; overflow:hidden; position:relative; background:#111;
     }
-    /* iframe preview scaled down */
     .preview iframe{
       width:200%; height:200%;
       border:0; transform:scale(0.5); transform-origin:top left;
@@ -250,8 +231,6 @@
       backdrop-filter:blur(4px);
     }
     .artwork:hover .open-hint, .artwork:focus-visible .open-hint{opacity:1; transform:translateY(0);}
-
-    /* placard */
     .placard{
       margin-top:18px;
       text-align:center;
@@ -276,16 +255,12 @@
       font-size:10px; letter-spacing:.1em; color:#6e665c;
       border-bottom:1px solid #332e28; padding-bottom:2px;
     }
-
-    /* spotlight on wall behind each frame */
     .spot{
       position:absolute; top:-40px; left:50%; transform:translateX(-50%);
       width:340px; height:420px; pointer-events:none; z-index:0;
       background:radial-gradient(ellipse 55% 45% at 50% 35%, rgba(255,244,220,.10) 0%, rgba(255,244,220,.03) 30%, transparent 70%);
       filter:blur(2px);
     }
-
-    /* end wall */
     .exit-wall{
       width:min(360px,70vw); min-width:260px;
       display:flex; flex-direction:column; justify-content:flex-start;
@@ -299,8 +274,6 @@
     }
     .exit-wall p{font-size:12px; line-height:1.9; color:#8f867a; margin:0 0 10px 0;}
     .exit-wall .sig{margin-top:20px; font-size:11px; color:var(--gold); letter-spacing:.16em;}
-
-    /* minimap */
     .minimap{
       position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
       z-index:60; display:flex; align-items:center; gap:10px;
@@ -315,8 +288,6 @@
     .minimap .dot:hover{background:#7a6f5f; transform:scale(1.2);}
     .minimap .dot.active{background:var(--gold); box-shadow:0 0 0 3px rgba(201,169,106,.18); transform:scale(1.15);}
     .minimap .count{font-size:10px; color:#7a7268; letter-spacing:.12em; margin-left:8px; font-variant-numeric:tabular-nums; min-width:32px;}
-
-    /* small screens: stack vertically */
     @media (max-width: 800px){
       body{overflow:auto;}
       .museum{position:relative; overflow:visible; height:auto;}
@@ -327,7 +298,7 @@
       }
       .hall::before,.hall::after{display:none;}
       .entrance{width:100%; min-width:0; margin:0 0 30px 0; padding:20px 6px 0 6px;}
-      .room,.room.narrow,.room.wide{
+      .room,.room.narrow{
         width:100%; min-width:0; flex-direction:column; align-items:center;
         padding:20px 0 10px 0; margin:0; gap:10px;
       }
@@ -338,7 +309,6 @@
       .minimap{display:none;}
       .spot{display:none;}
     }
-
     @media (prefers-reduced-motion: reduce){
       .museum{scroll-behavior:auto;}
       .entrance .scroll-cue .arrow{animation:none;}
@@ -360,13 +330,13 @@
 
       <section class="entrance" aria-label="입구">
         <div class="eyebrow">ONLINE EXHIBITION</div>
-        <h1>걸어서 보는<br><span class="soft">다섯 개의 방</span></h1>
+        <h1>걸어서 보는<br><span class="soft">세 개의 작품</span></h1>
         <p class="lead">
           브라우저로 만든 작은 작업들을 한곳에 모아 걸었다.
           각 작품은 저마다의 세계를 품고 있다. 천천히 옆으로 걸으며 들러봐도 좋다.
         </p>
         <div class="meta">
-          2026 · 5 WORKS · HTML<br>
+          2026 · 3 WORKS · HTML<br>
           작품을 누르면 새 탭에서 열린다
         </div>
         <div class="scroll-cue">
@@ -375,16 +345,15 @@
         </div>
       </section>
 
-      <!-- Room 1: abyss series -->
-      <section class="room wide" data-room="1" aria-label="1전시실">
+      <section class="room narrow" data-room="1" aria-label="1전시실">
         <div class="wall-label">ROOM 01 <span>/ 기억의 회랑</span></div>
 
-        <a class="artwork" style="--hang:10px" href="works/abyss-v1.html" target="_blank" rel="noopener" aria-label="10초 뒤의 심연: 기억의 회랑 v1 새 탭에서 열기">
+        <a class="artwork" style="--hang:10px" href="works/abyss-v1.html" target="_blank" rel="noopener" aria-label="10초 뒤의 심연: 기억의 회랑 새 탭에서 열기">
           <div class="frame">
             <div class="spot"></div>
             <div class="mat">
               <div class="preview">
-                <iframe src="works/abyss-v1.html" loading="lazy" tabindex="-1" title="심연 v1 미리보기"></iframe>
+                <iframe src="works/abyss-v1.html" loading="lazy" tabindex="-1" title="심연 미리보기"></iframe>
                 <div class="overlay"></div>
                 <div class="open-hint">새 탭에서 열기 ↗</div>
               </div>
@@ -393,60 +362,16 @@
           <div class="placard">
             <span class="num">01</span>
             <p class="title">10초 뒤의 심연: 기억의 회랑</p>
-            <p class="desc">첫 번째 버전. 10초마다 덮쳐오는 함정을 피해 기억의 회랑을 내려가는 실시간 트랩 생존 게임.</p>
-            <span class="file">abyss-v1.html</span>
-          </div>
-        </a>
-
-        <a class="artwork" style="--hang:-6px" href="works/abyss-v2.html" target="_blank" rel="noopener" aria-label="10초 뒤의 심연: 기억의 회랑 v2 새 탭에서 열기">
-          <div class="frame">
-            <div class="spot"></div>
-            <div class="mat">
-              <div class="preview">
-                <iframe src="works/abyss-v2.html" loading="lazy" tabindex="-1" title="심연 v2 미리보기"></iframe>
-                <div class="overlay"></div>
-                <div class="open-hint">새 탭에서 열기 ↗</div>
-              </div>
-            </div>
-          </div>
-          <div class="placard">
-            <span class="num">02</span>
-            <p class="title">10초 뒤의 심연: 기억의 회랑 II</p>
-            <p class="desc">두 번째 버전. 같은 심연을 다른 감각으로 다시 빚은 변주.</p>
-            <span class="file">abyss-v2.html</span>
+            <p class="desc">10초마다 덮쳐오는 함정을 피해 기억의 회랑을 내려가는 실시간 트랩 생존 게임.</p>
+            <span class="file">10.html</span>
           </div>
         </a>
       </section>
 
-      <!-- Room 2 -->
-      <section class="room narrow" data-room="2" aria-label="2전시실">
-        <div class="wall-label">ROOM 02 <span>/ 변주</span></div>
+      <section class="room" data-room="2" aria-label="2전시실">
+        <div class="wall-label">ROOM 02 <span>/ 다른 방들</span></div>
 
-        <a class="artwork" style="--hang:18px" href="works/abyss-v3.html" target="_blank" rel="noopener" aria-label="10초 뒤의 심연: 기억의 회랑 v3 새 탭에서 열기">
-          <div class="frame">
-            <div class="spot"></div>
-            <div class="mat">
-              <div class="preview">
-                <iframe src="works/abyss-v3.html" loading="lazy" tabindex="-1" title="심연 v3 미리보기"></iframe>
-                <div class="overlay"></div>
-                <div class="open-hint">새 탭에서 열기 ↗</div>
-              </div>
-            </div>
-          </div>
-          <div class="placard">
-            <span class="num">03</span>
-            <p class="title">10초 뒤의 심연: 기억의 회랑 III</p>
-            <p class="desc">세 번째 버전. 더 깊어진 회랑, 조금 달라진 공포.</p>
-            <span class="file">abyss-v3.html</span>
-          </div>
-        </a>
-      </section>
-
-      <!-- Room 3: other works -->
-      <section class="room wide" data-room="3" aria-label="3전시실">
-        <div class="wall-label">ROOM 03 <span>/ 다른 방들</span></div>
-
-        <a class="artwork" style="--hang:-10px" href="works/numeric-day.html" target="_blank" rel="noopener" aria-label="수치로 쓰인 하루, 문장으로 남은 밤 새 탭에서 열기">
+        <a class="artwork" style="--hang:-8px" href="works/numeric-day.html" target="_blank" rel="noopener" aria-label="수치로 쓰인 하루, 문장으로 남은 밤 새 탭에서 열기">
           <div class="frame">
             <div class="spot"></div>
             <div class="mat">
@@ -458,10 +383,10 @@
             </div>
           </div>
           <div class="placard">
-            <span class="num">04</span>
+            <span class="num">02</span>
             <p class="title">수치로 쓰인 하루, 문장으로 남은 밤</p>
             <p class="desc">숫자로 기록된 하루가 문장으로 남는 밤. 데이터와 감정이 만나는 페이지.</p>
-            <span class="file">numeric-day.html</span>
+            <span class="file">code_artifact.html</span>
           </div>
         </a>
 
@@ -477,10 +402,10 @@
             </div>
           </div>
           <div class="placard">
-            <span class="num">05</span>
+            <span class="num">03</span>
             <p class="title">Escape.vim</p>
             <p class="desc">Vim의 세계에서 탈출하는 미로. 명령어가 열쇠가 되는 작은 게임.</p>
-            <span class="file">escape-vim.html</span>
+            <span class="file">vim_maze.html</span>
           </div>
         </a>
       </section>
@@ -501,9 +426,8 @@
     <button class="dot active" data-target="0" aria-label="입구로 이동"></button>
     <button class="dot" data-target="1" aria-label="1전시실로 이동"></button>
     <button class="dot" data-target="2" aria-label="2전시실로 이동"></button>
-    <button class="dot" data-target="3" aria-label="3전시실로 이동"></button>
-    <button class="dot" data-target="4" aria-label="나가는 벽으로 이동"></button>
-    <span class="count" id="count">1 / 5</span>
+    <button class="dot" data-target="3" aria-label="나가는 벽으로 이동"></button>
+    <span class="count" id="count">1 / 4</span>
   </nav>
 
   <script>
@@ -545,7 +469,6 @@
       window.addEventListener('resize', syncActive);
       syncActive();
 
-      // keyboard walk
       window.addEventListener('keydown', (e) => {
         if (e.target.closest('a,button,input,textarea')) return;
         if (e.key === 'ArrowRight' || e.key === 'PageDown') {
@@ -560,10 +483,9 @@
         else if (e.key === 'End') { e.preventDefault(); goTo(sections.length - 1); }
       });
 
-      // drag to walk
       let down = false, startX = 0, scrollStart = 0, moved = false;
       museum.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'touch') return; // let native touch scroll
+        if (e.pointerType === 'touch') return;
         if (e.target.closest('a,button')) return;
         down = true; moved = false;
         startX = e.clientX; scrollStart = museum.scrollLeft;
@@ -576,12 +498,10 @@
         museum.scrollLeft = scrollStart - dx;
       });
       window.addEventListener('pointerup', () => { down = false; museum.classList.remove('dragging'); });
-      // prevent click after drag
       museum.addEventListener('click', (e) => {
         if (moved && e.target.closest('a.artwork')) { e.preventDefault(); moved = false; }
       }, true);
 
-      // wheel -> horizontal scroll on desktop
       museum.addEventListener('wheel', (e) => {
         if (window.matchMedia('(max-width: 800px)').matches) return;
         if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
