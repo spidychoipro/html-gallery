@@ -185,12 +185,12 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(innerWidth, innerHeight);
-    renderer.setClearColor(0x141210, 1);
+    renderer.setClearColor(0x2a2622, 1);
     renderer.shadowMap.enabled = false;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x141210, 8, 42);
+    scene.fog = new THREE.Fog(0x2a2622, 18, 70);
 
     const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
     camera.position.set(0, 1.62, 10.5);
@@ -206,13 +206,16 @@
     scene.add(yaw);
 
     // Lights
-    const ambient = new THREE.AmbientLight(0xf2e8d8, 0.55);
+    const ambient = new THREE.AmbientLight(0xfff3df, 1.8);
     scene.add(ambient);
-    const hemi = new THREE.HemisphereLight(0xe8dcc8, 0x2a2520, 0.25);
+    const hemi = new THREE.HemisphereLight(0xfff1dc, 0x6a6258, 1.0);
     scene.add(hemi);
+    const fill = new THREE.DirectionalLight(0xfff0d8, 0.8);
+    fill.position.set(4, 10, 6);
+    scene.add(fill);
 
-    function addSpot(x, y, z, tx, ty, tz, intensity = 7, angle = 0.45) {
-      const spot = new THREE.SpotLight(0xfff1d6, intensity, 18, angle, 0.45, 1.2);
+    function addSpot(x, y, z, tx, ty, tz, intensity = 55, angle = 0.55) {
+      const spot = new THREE.SpotLight(0xfff2d8, intensity, 40, angle, 0.35, 1.0);
       spot.position.set(x, y, z);
       scene.add(spot);
       const target = new THREE.Object3D();
@@ -228,7 +231,7 @@
     const H = 4.2;  // height
 
     // Floor
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x2a2521, roughness: 0.92, metalness: 0.02 });
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x4a433b, roughness: 0.88, metalness: 0.02 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0;
@@ -236,7 +239,7 @@
     scene.add(floor);
 
     // subtle floor planks
-    const plankMat = new THREE.MeshStandardMaterial({ color: 0x332d28, roughness: 0.95, metalness: 0.01 });
+    const plankMat = new THREE.MeshStandardMaterial({ color: 0x5a5248, roughness: 0.92, metalness: 0.01 });
     for (let i = -W/2 + 1; i < W/2; i += 1.4) {
       const plank = new THREE.Mesh(new THREE.PlaneGeometry(0.04, D - 0.4), plankMat);
       plank.rotation.x = -Math.PI/2;
@@ -245,15 +248,15 @@
     }
 
     // Ceiling
-    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x1b1917, roughness: 1, metalness: 0 });
+    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: 1, metalness: 0 });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilMat);
     ceil.rotation.x = Math.PI / 2;
     ceil.position.y = H;
     scene.add(ceil);
 
     // Walls
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x3a3530, roughness: 0.96, metalness: 0.01 });
-    const wallDark = new THREE.MeshStandardMaterial({ color: 0x2f2b27, roughness: 0.96, metalness: 0.01 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x5a544d, roughness: 0.92, metalness: 0.01 });
+    const wallDark = new THREE.MeshStandardMaterial({ color: 0x4a4540, roughness: 0.92, metalness: 0.01 });
 
     function addWallBox(x, y, z, w, h, d, mat = wallMat) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -281,7 +284,7 @@
     addWallBox(4.2, H/2, 2.2, 5.2, H, T, wallMat);
 
     // ceiling beams (visual)
-    const beamMat = new THREE.MeshStandardMaterial({ color: 0x262320, roughness: 0.9 });
+    const beamMat = new THREE.MeshStandardMaterial({ color: 0x3f3a35, roughness: 0.9 });
     for (let z = -10; z <= 10; z += 5) {
       addWallBox(0, H - 0.12, z, W - 0.2, 0.24, 0.35, beamMat);
     }
@@ -420,7 +423,7 @@
 
       // spotlight
       const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0,1,0), ry);
-      addSpot(x + forward.x*1.8, H - 0.3, z + forward.z*1.8, x, y - 0.2, z, 9, 0.5);
+      addSpot(x + forward.x*1.8, H - 0.3, z + forward.z*1.8, x, y - 0.2, z, 70, 0.62);
 
       group.userData = { title, desc, url, w: w + 0.3, h: h + 0.3 };
       artGroup.add(group);
@@ -470,10 +473,10 @@
 
     // Small ceiling lights
     function addCeilingLight(x, z) {
-      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.08, 16), new THREE.MeshStandardMaterial({color:0xd8c9a0, emissive:0xc8a96a, emissiveIntensity:0.4, roughness:0.5}));
+      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.08, 16), new THREE.MeshStandardMaterial({color:0xd8c9a0, emissive:0xc8a96a, emissiveIntensity:1.2, roughness:0.5}));
       bulb.position.set(x, H - 0.06, z);
       scene.add(bulb);
-      const p = new THREE.PointLight(0xffe8c0, 0.8, 10, 1.5);
+      const p = new THREE.PointLight(0xffefd4, 10, 28, 1.2);
       p.position.set(x, H - 0.4, z);
       scene.add(p);
     }
