@@ -251,7 +251,9 @@
     const ceilMat = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: 1, metalness: 0 });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilMat);
     ceil.rotation.x = Math.PI / 2;
-    ceil.position.y = H;
+    // 2cm below the beam/wall tops: they are exactly at y=H, so coplanar surfaces
+    // used to z-fight (flicker) across every beam when you look up.
+    ceil.position.y = H - 0.02;
     scene.add(ceil);
 
     // Walls
@@ -594,9 +596,11 @@
       g.fillText('마음 가는 작품 앞으로 걸어가 보세요', 512, 170);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+      const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
       const p = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), m);
-      p.position.set(0, 3.1, -12.72);
+      // in front of the artwork frames (frame front ~ -12.69) so looking up from
+      // below can't make the frame top clip the text
+      p.position.set(0, 3.18, -12.52);
       scene.add(p);
     }
     makeWallTitle();
