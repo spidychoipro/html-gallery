@@ -193,11 +193,11 @@
     scene.fog = new THREE.Fog(0x2a2622, 18, 70);
 
     const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
-    camera.position.set(0, 1.62, 10.5);
+    camera.position.set(0, 1.62, 10.0);
 
     const yaw = new THREE.Object3D();
     yaw.position.copy(camera.position);
-    yaw.rotation.y = Math.PI; // face into gallery
+    yaw.rotation.y = 0; // face into gallery (-Z toward artworks)
     const pitch = new THREE.Object3D();
     pitch.rotation.x = 0;
     yaw.add(pitch);
@@ -514,6 +514,7 @@
     let locked = false;
     let started = false;
     let currentTarget = null;
+    let justLocked = false;
 
     function setLocked(v) {
       locked = v;
@@ -545,14 +546,19 @@
     });
 
     document.addEventListener('pointerlockchange', () => {
-      setLocked(document.pointerLockElement === canvas);
+      const nowLocked = document.pointerLockElement === canvas;
+      if (nowLocked) justLocked = true;
+      setLocked(nowLocked);
     });
 
     document.addEventListener('mousemove', (e) => {
       if (!locked) return;
-      yaw.rotation.y -= e.movementX * 0.0022;
-      pitch.rotation.x -= e.movementY * 0.0022;
-      const limit = Math.PI / 2 - 0.08;
+      if (justLocked) { justLocked = false; return; }
+      const dx = Math.max(-30, Math.min(30, e.movementX || 0));
+      const dy = Math.max(-30, Math.min(30, e.movementY || 0));
+      yaw.rotation.y -= dx * 0.002;
+      pitch.rotation.x -= dy * 0.002;
+      const limit = Math.PI / 2 - 0.15;
       pitch.rotation.x = Math.max(-limit, Math.min(limit, pitch.rotation.x));
     });
 
@@ -690,7 +696,7 @@
       const moving = locked || (isTouch && started);
 
       if (moving) {
-        const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.8 : 3.2;
+        const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.8 : 3.0;
         let forward = 0;
         let strafe = 0;
         if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
