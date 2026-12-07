@@ -2,375 +2,758 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>작은 HTML 미술관</title>
-  <meta name="description" content="HTML 작품을 걸어 다니며 감상하는 작은 온라인 미술관" />
+  <meta name="description" content="3D로 걸어 다니며 HTML 작품을 감상하는 작은 온라인 미술관" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
-    :root{
-      --bg:#100f0d; --paper:#f3eee7; --ink:#e8e2d9; --muted:#a79f93;
-      --gold:#c8a96a; --gold-soft:#e6d3a8; --line:#332e28;
-    }
+    :root{ --bg:#100f0d; --paper:#f3eee7; --ink:#e8e2d9; --muted:#a79f93; --gold:#c8a96a; --gold2:#ead9a8; }
     *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0; background:var(--bg); color:var(--ink);
-      font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,-apple-system,sans-serif;
-      overflow:hidden;
-    }
-    body::before{
-      content:""; position:fixed; inset:0; pointer-events:none; z-index:900; opacity:.055;
-      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(%23n)"/></svg>');
-      mix-blend-mode:overlay;
-    }
+    html,body{height:100%; margin:0; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif; }
+    #c{ display:block; width:100%; height:100%; outline:none; }
 
-    .topbar{
-      position:fixed; top:0; left:0; right:0; height:62px; z-index:100;
-      display:flex; align-items:flex-end; justify-content:space-between;
-      padding:0 26px 14px 26px;
-      background:linear-gradient(to bottom, rgba(16,15,13,.96) 0%, rgba(16,15,13,.72) 72%, rgba(16,15,13,0) 100%);
-      pointer-events:none;
+    .overlay{
+      position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+      background:radial-gradient(ellipse 70% 60% at 50% 45%, rgba(30,26,22,.35), rgba(10,9,8,.72));
+      transition:opacity .45s ease, visibility .45s ease;
     }
-    .topbar > *{pointer-events:auto;}
-    .brand{display:flex; align-items:baseline; gap:14px;}
-    .brand .logo{ font-family:"Noto Serif KR",Georgia,serif; font-size:19px; font-weight:600; letter-spacing:.12em; color:var(--paper); }
-    .brand .tag{ font-size:10px; letter-spacing:.22em; color:#8f877c; text-transform:uppercase; }
-    .topbar .hint{ font-size:11px; color:#8f877c; letter-spacing:.03em; }
-    .topbar .hint kbd{ font:inherit; font-size:10px; color:var(--gold-soft); border:1px solid #3a332b; border-bottom-color:#2a2520; background:#1a1714; padding:1px 6px; border-radius:3px; margin:0 1px; }
+    .overlay.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+    .panel{
+      max-width:520px; width:min(520px, calc(100vw - 40px));
+      padding:38px 34px 30px 34px;
+      background:rgba(20,18,16,.72); border:1px solid #3a3530;
+      box-shadow:0 20px 80px rgba(0,0,0,.5); backdrop-filter:blur(8px);
+      text-align:center;
+    }
+    .eyebrow{ font-size:10px; letter-spacing:.34em; color:var(--gold); text-transform:uppercase; margin-bottom:18px; display:flex; align-items:center; justify-content:center; gap:14px; }
+    .eyebrow::before,.eyebrow::after{ content:""; width:26px; height:1px; background:#7a6540; }
+    h1{ font-family:"Noto Serif KR",Georgia,serif; font-size:clamp(28px,5vw,42px); line-height:1.3; margin:0 0 16px 0; color:var(--paper); font-weight:600; }
+    .lead{ font-size:14px; line-height:1.95; color:#b8aea0; margin:0 0 24px 0; font-weight:300; word-break:keep-all; }
+    .controls{ display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; text-align:left; margin:0 auto 24px auto; max-width:360px; font-size:12px; color:#a9a095; }
+    .controls .k{ color:#d8ccb8; }
+    .controls kbd{ font:inherit; font-size:10px; color:var(--gold2); border:1px solid #3a332b; border-bottom-color:#2a2520; background:#1a1714; padding:2px 6px; border-radius:3px; margin-right:4px; }
+    .start{
+      display:inline-flex; align-items:center; gap:10px; padding:14px 28px;
+      background:#c8a96a; color:#17140f; border:1px solid #dcc487; border-radius:2px;
+      font-size:13px; font-weight:600; letter-spacing:.06em; cursor:pointer; font-family:inherit;
+      transition:transform .2s, background .2s;
+    }
+    .start:hover{ background:#dcc487; transform:translateY(-1px); }
+    .small{ margin-top:16px; font-size:10px; color:#6f685f; letter-spacing:.08em; line-height:1.8; }
 
-    /* viewport = the space you walk around */
-    .viewport{
-      position:fixed; inset:0; overflow:auto;
-      cursor:grab;
-      scrollbar-width:thin; scrollbar-color:#3a332b #141210;
-      background:#0f0e0c;
+    /* HUD */
+    .hud{ position:fixed; inset:0; z-index:20; pointer-events:none; }
+    .crosshair{
+      position:absolute; left:50%; top:50%; width:18px; height:18px; transform:translate(-50%,-50%);
+      opacity:0; transition:opacity .25s;
     }
-    .viewport.dragging{cursor:grabbing;}
-    .viewport::-webkit-scrollbar{width:10px;height:10px}
-    .viewport::-webkit-scrollbar-track{background:#141210}
-    .viewport::-webkit-scrollbar-thumb{background:#3a332b;border-radius:5px;border:2px solid #141210}
+    .crosshair.on{ opacity:1; }
+    .crosshair::before,.crosshair::after{ content:""; position:absolute; background:rgba(243,238,231,.75); border-radius:1px; }
+    .crosshair::before{ left:50%; top:2px; bottom:2px; width:1px; transform:translateX(-50%); }
+    .crosshair::after{ top:50%; left:2px; right:2px; height:1px; transform:translateY(-50%); }
+    .crosshair .dot{ position:absolute; left:50%; top:50%; width:3px; height:3px; margin:-1.5px 0 0 -1.5px; border-radius:50%; background:rgba(201,169,106,.9); }
 
-    /* the gallery world */
-    .world{
-      position:relative;
-      width:1840px; height:1280px;
-      margin:46px;
-      background:
-        /* warm ambient light pools */
-        radial-gradient(ellipse 420px 320px at 420px 360px, rgba(255,238,200,.055), transparent 70%),
-        radial-gradient(ellipse 420px 320px at 980px 300px, rgba(255,238,200,.05), transparent 70%),
-        radial-gradient(ellipse 420px 320px at 1460px 520px, rgba(255,238,200,.05), transparent 70%),
-        radial-gradient(ellipse 700px 500px at 920px 920px, rgba(255,238,200,.035), transparent 70%),
-        /* floor planks */
-        repeating-linear-gradient(90deg, transparent, transparent 139px, rgba(255,255,255,.012) 140px),
-        linear-gradient(180deg, #1b1916 0%, #171513 40%, #141210 100%);
-      box-shadow:0 0 0 2px #2a2622, 0 0 0 10px #141210, 0 24px 90px rgba(0,0,0,.65);
-      overflow:hidden;
-      user-select:none;
-    }
-
-    /* walls (physical borders) */
-    .wall{ position:absolute; background:#25221e; z-index:5; }
-    .wall-t{ left:0; top:0; width:100%; height:30px; background:linear-gradient(to bottom,#3a3530,#25221e); box-shadow:0 2px 10px rgba(0,0,0,.35); }
-    .wall-b{ left:0; bottom:0; width:100%; height:30px; background:linear-gradient(to top,#171513,#25221e); }
-    .wall-l{ left:0; top:0; width:30px; height:100%; background:linear-gradient(to right,#36322c,#25221e); }
-    .wall-r{ right:0; top:0; width:30px; height:100%; background:linear-gradient(to left,#2e2a26,#25221e); }
-    .wall-in{ position:absolute; background:#2a2723; box-shadow:0 0 0 1px #3a3530, 0 2px 8px rgba(0,0,0,.25); z-index:5; }
-
-    /* room name plaques on wall/floor */
-    .plaque{
-      position:absolute; z-index:4;
-      font-size:10px; letter-spacing:.3em; color:#7a7267; text-transform:uppercase;
-      display:flex; align-items:center; gap:12px; white-space:nowrap;
-    }
-    .plaque::before,.plaque::after{ content:""; height:1px; width:22px; background:#4a443d; }
-
-    /* floor guide text */
-    .guide{
-      position:absolute; left:660px; top:980px; width:520px; text-align:center; z-index:6;
-      pointer-events:none;
-    }
-    .guide .title{
-      font-family:"Noto Serif KR",serif; font-size:28px; color:#ddd2c0;
-      margin:0 0 14px 0; font-weight:600; letter-spacing:-.01em;
-    }
-    .guide p{ margin:0; font-size:13px; line-height:2; color:#9a9084; font-weight:300; word-break:keep-all; }
-    .guide .sub{
-      margin-top:18px; font-size:10px; letter-spacing:.26em; color:#7a6f5f;
-      display:flex; align-items:center; justify-content:center; gap:14px;
-    }
-    .guide .sub::before,.guide .sub::after{ content:""; width:28px; height:1px; background:#4a443d; }
-
-    .entrance{
-      position:absolute; left:820px; top:1120px; width:200px; height:90px;
-      z-index:6; text-align:center;
-    }
-    .entrance .rug{
-      width:150px; height:78px; margin:0 auto;
-      background:linear-gradient(180deg,#332d26,#241f1a);
-      border:1px solid #5a4e3d;
-      box-shadow:inset 0 0 0 6px #1a1815, inset 0 0 0 7px #4a4035, 0 8px 18px rgba(0,0,0,.35);
-      display:flex; align-items:center; justify-content:center;
-      flex-direction:column; gap:6px;
-    }
-    .entrance .rug span{ font-family:"Noto Serif KR",serif; font-size:13px; letter-spacing:.4em; color:#b89d6a; }
-    .entrance .rug small{ font-size:9px; letter-spacing:.2em; color:#7a6e5e; }
-
-    /* artwork */
-    .art{
-      position:absolute; width:290px; z-index:10;
-      display:flex; flex-direction:column; align-items:center;
-      text-decoration:none; color:inherit; cursor:pointer;
-      outline:none; background:none; border:none; padding:0;
-      font:inherit;
-    }
-    .art:focus-visible .frame{ box-shadow:0 0 0 2px var(--gold), 0 18px 50px rgba(0,0,0,.55); }
-    .frame{
-      position:relative; width:100%; aspect-ratio:4/3;
-      background:linear-gradient(160deg,#3d352c,#1f1b17);
-      padding:12px; border-radius:2px;
-      box-shadow:0 2px 0 #4a4137 inset,0 0 0 1px #0e0c0a,0 10px 28px rgba(0,0,0,.5),0 26px 55px rgba(0,0,0,.38);
-      transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
-    }
-    .frame::before{ content:""; position:absolute; inset:5px; border:1px solid rgba(201,169,106,.25); pointer-events:none; z-index:3; }
-    .art:hover .frame{ transform:translateY(-6px) scale(1.01); box-shadow:0 2px 0 #5a4f3f inset,0 0 0 1px #0e0c0a,0 18px 40px rgba(0,0,0,.58),0 40px 80px rgba(0,0,0,.42),0 0 100px rgba(201,169,106,.08); }
-    .mat{ width:100%; height:100%; background:#eae5dc; padding:9px; box-shadow:inset 0 0 0 1px #cfc7b8, inset 0 8px 24px rgba(0,0,0,.08); overflow:hidden; position:relative; }
-    .preview{ width:100%; height:100%; overflow:hidden; position:relative; background:#111; }
-    .preview iframe{ width:200%; height:200%; border:0; transform:scale(0.5); transform-origin:top left; pointer-events:none; background:#111; }
-    .preview .overlay{ position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.28) 0%, transparent 45%); transition:opacity .3s; }
-    .art:hover .preview .overlay{opacity:.1;}
-    .spot{
-      position:absolute; top:-70px; left:50%; transform:translateX(-50%);
-      width:320px; height:320px; pointer-events:none; z-index:0;
-      background:radial-gradient(ellipse 55% 50% at 50% 60%, rgba(255,244,220,.14) 0%, rgba(255,244,220,.04) 30%, transparent 68%);
-      filter:blur(2px);
-    }
-    .placard{ margin-top:16px; text-align:center; padding:0 8px; max-width:290px; }
-    .placard .title{ font-family:"Noto Serif KR",Georgia,serif; font-size:16px; color:#efe8dc; line-height:1.45; margin:0 0 7px 0; font-weight:600; word-break:keep-all; }
-    .placard .desc{ font-size:11px; line-height:1.8; color:#9a9084; margin:0; font-weight:300; word-break:keep-all; }
-    .placard .hint-open{ margin-top:10px; font-size:10px; letter-spacing:.12em; color:#8a7a5a; opacity:0; transform:translateY(4px); transition:all .25s; }
-    .art:hover .placard .hint-open, .art:focus-visible .placard .hint-open{ opacity:1; transform:translateY(0); color:var(--gold-soft); }
-
-    /* furniture */
-    .bench{ position:absolute; z-index:6; width:140px; }
-    .bench .seat{ height:11px; background:linear-gradient(to bottom,#5f4e3a,#3d3228); border-radius:2px; box-shadow:0 5px 12px rgba(0,0,0,.45); }
-    .bench .legs{ display:flex; justify-content:space-between; padding:0 16px; }
-    .bench .legs span{ width:7px; height:26px; background:linear-gradient(to bottom,#3a3028,#1e1915); display:block; box-shadow:2px 2px 4px rgba(0,0,0,.3); }
-    .bench.shadow::before{ content:""; position:absolute; left:8px; top:16px; width:130px; height:20px; background:rgba(0,0,0,.22); filter:blur(6px); border-radius:50%; z-index:-1; }
-
-    .plant{ position:absolute; z-index:6; width:52px; text-align:center; }
-    .plant .pot{ width:34px; height:28px; margin:0 auto; background:linear-gradient(to bottom,#5a4638,#3a2e26); border-radius:2px 2px 6px 6px; position:relative; }
-    .plant .pot::before{ content:""; position:absolute; top:-4px; left:-3px; right:-3px; height:6px; background:#6a5542; border-radius:2px; }
-    .plant .leaf{ width:44px; height:34px; margin:0 auto -4px auto; background:radial-gradient(ellipse at 40% 40%, #6a7a52, #3f4f34 70%); border-radius:50% 50% 40% 40%; position:relative; }
-    .plant .leaf::after{ content:""; position:absolute; right:-4px; top:6px; width:24px; height:22px; background:radial-gradient(ellipse at 40% 40%, #7a8a5a, #4a5a3a 70%); border-radius:50%; }
-    .plant.shadow::after{ content:""; position:absolute; left:6px; bottom:-6px; width:40px; height:12px; background:rgba(0,0,0,.2); filter:blur(5px); border-radius:50%; }
-
-    /* little "you are here" marker that follows view center softly */
-    .you{
-      position:absolute; width:10px; height:10px; border-radius:50%;
-      background:rgba(201,169,106,.85);
-      box-shadow:0 0 0 4px rgba(201,169,106,.12), 0 0 16px rgba(201,169,106,.25);
-      z-index:30; pointer-events:none; transform:translate(-50%,-50%);
-      left:920px; top:1060px; opacity:0.0; transition:opacity .6s;
-    }
-    .you.show{opacity:1;}
-
-    /* minimap */
-    .minimap{
-      position:fixed; right:22px; bottom:22px; width:170px; height:120px;
-      z-index:120; background:rgba(20,18,16,.78); border:1px solid #3a3530;
-      border-radius:4px; padding:8px; backdrop-filter:blur(6px);
+    .prompt{
+      position:absolute; left:50%; bottom:18%; transform:translateX(-50%);
+      padding:12px 18px; background:rgba(20,18,16,.72); border:1px solid #3a3530;
+      color:#e8e2d9; font-size:13px; letter-spacing:.02em; border-radius:2px;
+      backdrop-filter:blur(6px); opacity:0; transition:opacity .2s, transform .2s;
+      white-space:nowrap; text-align:center;
       box-shadow:0 8px 24px rgba(0,0,0,.35);
     }
-    .minimap .map{
-      position:relative; width:100%; height:100%;
-      background:#1a1816; border:1px solid #2a2723; overflow:hidden;
-    }
-    .minimap .map-room{
-      position:absolute; border:1px solid #4a4540; background:#242220;
-    }
-    .minimap .map-art{ position:absolute; width:6px; height:4px; background:#8a7a5a; border-radius:1px; }
-    .minimap .viewport-box{
-      position:absolute; border:1px solid rgba(201,169,106,.85);
-      background:rgba(201,169,106,.08); box-shadow:0 0 0 1px rgba(201,169,106,.15);
-      pointer-events:none;
-    }
-    .minimap .label{ position:absolute; left:8px; bottom:-18px; font-size:9px; letter-spacing:.16em; color:#6e675e; }
+    .prompt.on{ opacity:1; transform:translateX(-50%) translateY(-4px); }
+    .prompt .title{ display:block; font-family:"Noto Serif KR",Georgia,serif; font-size:16px; color:#f0e8db; margin-bottom:6px; }
+    .prompt .action{ font-size:11px; color:#cdbb96; letter-spacing:.06em; }
 
+    .top-ui{
+      position:fixed; top:0; left:0; right:0; z-index:30; padding:16px 22px;
+      display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none;
+    }
+    .brand{ pointer-events:auto; }
+    .brand .logo{ font-family:"Noto Serif KR",Georgia,serif; font-size:18px; font-weight:600; letter-spacing:.12em; color:var(--paper); text-shadow:0 2px 12px rgba(0,0,0,.6); }
+    .brand .tag{ display:block; margin-top:4px; font-size:9px; letter-spacing:.22em; color:#a79f93; text-transform:uppercase; }
+    .help-btn{
+      pointer-events:auto; background:rgba(20,18,16,.55); color:#d8ccb8; border:1px solid #3a3530;
+      padding:9px 14px; font:inherit; font-size:11px; letter-spacing:.06em; border-radius:2px; cursor:pointer;
+      backdrop-filter:blur(4px);
+    }
+    .help-btn:hover{ background:rgba(40,36,32,.8); }
+
+    .touch-ui{
+      position:fixed; inset:0; z-index:25; pointer-events:none; display:none;
+    }
+    .touch-ui.on{ display:block; }
+    .stick{
+      position:absolute; left:28px; bottom:28px; width:130px; height:130px; border-radius:50%;
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12);
+      pointer-events:auto; touch-action:none; backdrop-filter:blur(2px);
+    }
+    .stick .nub{
+      position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px;
+      border-radius:50%; background:rgba(201,169,106,.22); border:1px solid rgba(201,169,106,.45);
+      box-shadow:0 4px 12px rgba(0,0,0,.25);
+      transform:translate(0px,0px);
+    }
+    .look-pad{
+      position:absolute; right:0; bottom:0; width:55%; height:55%;
+      pointer-events:auto; touch-action:none;
+    }
+    .touch-open{
+      position:absolute; right:28px; bottom:170px; min-width:120px;
+      padding:14px 18px; border-radius:4px; pointer-events:auto;
+      background:rgba(201,169,106,.18); border:1px solid rgba(201,169,106,.55);
+      color:#f0e2c2; font:inherit; font-size:13px; letter-spacing:.04em;
+      backdrop-filter:blur(4px); display:none;
+    }
+    .touch-open.show{ display:block; }
+    .touch-hint{
+      position:absolute; left:50%; top:72px; transform:translateX(-50%);
+      font-size:11px; color:#a89e90; background:rgba(20,18,16,.55); border:1px solid #2f2a24;
+      padding:8px 12px; border-radius:16px; white-space:nowrap;
+    }
+
+    @media (max-width: 700px){
+      .controls{ grid-template-columns:1fr; gap:8px; }
+      .panel{ padding:28px 22px 24px 22px; }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <canvas id="c"></canvas>
+
+  <div class="top-ui">
     <div class="brand">
       <div class="logo">작은 HTML 미술관</div>
-      <div class="tag">A Small Web Gallery</div>
+      <span class="tag">A Small Web Gallery</span>
     </div>
-    <div class="hint">드래그해서 걸어다니기 · 작품을 누르면 새 탭에서 열기</div>
-  </header>
+    <button class="help-btn" id="helpBtn" type="button">조작법</button>
+  </div>
 
-  <div class="viewport" id="viewport">
-    <div class="world" id="world">
-      <div class="wall wall-t"></div>
-      <div class="wall wall-b"></div>
-      <div class="wall wall-l"></div>
-      <div class="wall wall-r"></div>
-
-      <!-- inner partitions (room shapes) -->
-      <div class="wall-in" style="left:620px; top:30px; width:24px; height:430px;"></div>
-      <div class="wall-in" style="left:620px; top:436px; width:260px; height:24px;"></div>
-      <div class="wall-in" style="left:1120px; top:30px; width:24px; height:300px;"></div>
-      <div class="wall-in" style="left:1120px; top:306px; width:300px; height:24px;"></div>
-      <div class="wall-in" style="left:260px; top:760px; width:380px; height:24px;"></div>
-      <div class="wall-in" style="left:1180px; top:760px; width:360px; height:24px;"></div>
-
-      <div class="plaque" style="left:170px; top:700px;">기억의 회랑</div>
-      <div class="plaque" style="left:800px; top:250px;">조용한 방</div>
-      <div class="plaque" style="left:1360px; top:700px;">작은 방</div>
-
-      <div class="guide">
-        <h1 class="title">벽을 따라 걸어보는 작은 전시장</h1>
-        <p>브라우저로 만든 작업들을 벽에 걸어두었다.<br>마음 가는 쪽으로 천천히 둘러가며, 가까이서 봐도 좋다.</p>
-        <div class="sub">작품을 누르면 새 탭에서 열린다</div>
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="eyebrow">ONLINE GALLERY</div>
+      <h1>작은 HTML 미술관</h1>
+      <p class="lead">문을 열고 들어가서, 벽에 걸린 작품들 앞을 천천히 걸어보세요. 마음에 드는 작품은 가까이서 볼 수 있어요.</p>
+      <div class="controls" id="controls">
+        <div><span class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> 걸어다니기</div>
+        <div><span class="k">마우스</span> 둘러보기</div>
+        <div><span class="k"><kbd>Shift</kbd></span> 천천히 걷기</div>
+        <div><span class="k">클릭 / <kbd>E</kbd></span> 작품 새 탭으로 열기</div>
       </div>
-
-      <div class="entrance" aria-label="입구">
-        <div class="rug"><span>입 구</span><small>ENTER</small></div>
-      </div>
-
-      <!-- artwork 1 -->
-      <a class="art" style="left:150px; top:170px;" href="works/abyss-v1.html" target="_blank" rel="noopener" aria-label="10초 뒤의 심연: 기억의 회랑 새 탭에서 열기">
-        <div class="frame"><div class="spot"></div><div class="mat"><div class="preview">
-          <iframe src="works/abyss-v1.html" loading="lazy" tabindex="-1" title="심연 미리보기"></iframe>
-          <div class="overlay"></div>
-        </div></div></div>
-        <div class="placard">
-          <p class="title">10초 뒤의 심연: 기억의 회랑</p>
-          <p class="desc">10초마다 덮쳐오는 함정을 피해 기억의 회랑을 내려가는 실시간 트랩 생존 게임.</p>
-          <div class="hint-open">새 탭에서 열기 ↗</div>
-        </div>
-      </a>
-
-      <!-- artwork 2 -->
-      <a class="art" style="left:760px; top:120px;" href="works/numeric-day.html" target="_blank" rel="noopener" aria-label="수치로 쓰인 하루, 문장으로 남은 밤 새 탭에서 열기">
-        <div class="frame"><div class="spot"></div><div class="mat"><div class="preview">
-          <iframe src="works/numeric-day.html" loading="lazy" tabindex="-1" title="수치로 쓰인 하루 미리보기"></iframe>
-          <div class="overlay"></div>
-        </div></div></div>
-        <div class="placard">
-          <p class="title">수치로 쓰인 하루, 문장으로 남은 밤</p>
-          <p class="desc">숫자로 기록된 하루가 문장으로 남는 밤. 데이터와 감정이 만나는 페이지.</p>
-          <div class="hint-open">새 탭에서 열기 ↗</div>
-        </div>
-      </a>
-
-      <!-- artwork 3 -->
-      <a class="art" style="left:1340px; top:380px;" href="works/escape-vim.html" target="_blank" rel="noopener" aria-label="Escape.vim 새 탭에서 열기">
-        <div class="frame"><div class="spot"></div><div class="mat"><div class="preview">
-          <iframe src="works/escape-vim.html" loading="lazy" tabindex="-1" title="Escape.vim 미리보기"></iframe>
-          <div class="overlay"></div>
-        </div></div></div>
-        <div class="placard">
-          <p class="title">Escape.vim</p>
-          <p class="desc">Vim의 세계에서 탈출하는 미로. 명령어가 열쇠가 되는 작은 게임.</p>
-          <div class="hint-open">새 탭에서 열기 ↗</div>
-        </div>
-      </a>
-
-      <!-- furniture -->
-      <div class="bench shadow" style="left:440px; top:600px;"><div class="seat"></div><div class="legs"><span></span><span></span></div></div>
-      <div class="bench shadow" style="left:980px; top:600px;"><div class="seat"></div><div class="legs"><span></span><span></span></div></div>
-      <div class="plant shadow" style="left:90px; top:1060px;"><div class="leaf"></div><div class="pot"></div></div>
-      <div class="plant shadow" style="left:1680px; top:1060px;"><div class="leaf"></div><div class="pot"></div></div>
-      <div class="plant shadow" style="left:900px; top:560px;"><div class="leaf"></div><div class="pot"></div></div>
-
-      <div class="you show" id="you" aria-hidden="true"></div>
+      <button class="start" id="startBtn" type="button">전시장에 들어가기</button>
+      <div class="small" id="startNote">들어간 뒤에는 <kbd>Esc</kbd>로 마우스를 놓을 수 있어요.</div>
     </div>
   </div>
 
-  <div class="minimap" aria-hidden="true">
-    <div class="map" id="minimap">
-      <div class="map-room" style="left:2%;top:2%;width:96%;height:96%;"></div>
-      <div class="map-room" style="left:33%;top:2%;width:2%;height:36%;"></div>
-      <div class="map-room" style="left:60%;top:2%;width:2%;height:26%;"></div>
-      <div class="map-art" style="left:10%;top:18%;"></div>
-      <div class="map-art" style="left:44%;top:14%;"></div>
-      <div class="map-art" style="left:74%;top:36%;"></div>
-      <div class="viewport-box" id="viewportBox"></div>
+  <div class="hud">
+    <div class="crosshair" id="crosshair"><div class="dot"></div></div>
+    <div class="prompt" id="prompt">
+      <span class="title" id="promptTitle"></span>
+      <span class="action">클릭하거나 E를 누르면 새 탭에서 열려요</span>
     </div>
   </div>
 
-  <script>
-    (function () {
-      const viewport = document.getElementById('viewport');
-      const world = document.getElementById('world');
-      const box = document.getElementById('viewportBox');
-      const you = document.getElementById('you');
+  <div class="touch-ui" id="touchUi">
+    <div class="touch-hint">왼쪽으로 걷고, 오른쪽을 밀어서 둘러봐요</div>
+    <div class="stick" id="stick"><div class="nub" id="nub"></div></div>
+    <div class="look-pad" id="lookPad"></div>
+    <button class="touch-open" id="touchOpen" type="button">작품 열기</button>
+  </div>
 
-      function centerOnEntrance() {
-        const vr = viewport.getBoundingClientRect();
-        const targetX = 920 + 46 - vr.width / 2;
-        const targetY = 980 + 46 - vr.height / 2;
-        viewport.scrollTo({ left: targetX, top: targetY, behavior: 'auto' });
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const canvas = document.getElementById('c');
+    const overlay = document.getElementById('overlay');
+    const startBtn = document.getElementById('startBtn');
+    const helpBtn = document.getElementById('helpBtn');
+    const crosshair = document.getElementById('crosshair');
+    const prompt = document.getElementById('prompt');
+    const promptTitle = document.getElementById('promptTitle');
+    const controlsEl = document.getElementById('controls');
+    const startNote = document.getElementById('startNote');
+    const touchUi = document.getElementById('touchUi');
+    const stick = document.getElementById('stick');
+    const nub = document.getElementById('nub');
+    const lookPad = document.getElementById('lookPad');
+    const touchOpen = document.getElementById('touchOpen');
+
+    const isTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setClearColor(0x141210, 1);
+    renderer.shadowMap.enabled = false;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x141210, 8, 42);
+
+    const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 1.62, 10.5);
+
+    const yaw = new THREE.Object3D();
+    yaw.position.copy(camera.position);
+    yaw.rotation.y = Math.PI; // face into gallery
+    const pitch = new THREE.Object3D();
+    pitch.rotation.x = 0;
+    yaw.add(pitch);
+    pitch.add(camera);
+    camera.position.set(0,0,0);
+    scene.add(yaw);
+
+    // Lights
+    const ambient = new THREE.AmbientLight(0xf2e8d8, 0.55);
+    scene.add(ambient);
+    const hemi = new THREE.HemisphereLight(0xe8dcc8, 0x2a2520, 0.25);
+    scene.add(hemi);
+
+    function addSpot(x, y, z, tx, ty, tz, intensity = 7, angle = 0.45) {
+      const spot = new THREE.SpotLight(0xfff1d6, intensity, 18, angle, 0.45, 1.2);
+      spot.position.set(x, y, z);
+      scene.add(spot);
+      const target = new THREE.Object3D();
+      target.position.set(tx, ty, tz);
+      scene.add(target);
+      spot.target = target;
+      return spot;
+    }
+
+    // Room layout constants
+    const W = 18;   // total width (x: -W/2 .. W/2)
+    const D = 26;   // total depth (z: -D/2 .. D/2)
+    const H = 4.2;  // height
+
+    // Floor
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x2a2521, roughness: 0.92, metalness: 0.02 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // subtle floor planks
+    const plankMat = new THREE.MeshStandardMaterial({ color: 0x332d28, roughness: 0.95, metalness: 0.01 });
+    for (let i = -W/2 + 1; i < W/2; i += 1.4) {
+      const plank = new THREE.Mesh(new THREE.PlaneGeometry(0.04, D - 0.4), plankMat);
+      plank.rotation.x = -Math.PI/2;
+      plank.position.set(i, 0.01, 0);
+      scene.add(plank);
+    }
+
+    // Ceiling
+    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x1b1917, roughness: 1, metalness: 0 });
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilMat);
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.y = H;
+    scene.add(ceil);
+
+    // Walls
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x3a3530, roughness: 0.96, metalness: 0.01 });
+    const wallDark = new THREE.MeshStandardMaterial({ color: 0x2f2b27, roughness: 0.96, metalness: 0.01 });
+
+    function addWallBox(x, y, z, w, h, d, mat = wallMat) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      scene.add(m);
+      return m;
+    }
+
+    // Outer shell (thick slabs so collision is easy)
+    const T = 0.4;
+    addWallBox(0, H/2, -D/2 - T/2, W + T*2, H, T, wallDark); // back
+    addWallBox(0, H/2, D/2 + T/2, W + T*2, H, T, wallDark);  // front (behind start)
+    addWallBox(-W/2 - T/2, H/2, 0, T, H, D + T*2, wallDark);  // left
+    addWallBox(W/2 + T/2, H/2, 0, T, H, D + T*2, wallDark);   // right
+
+    // Inner partitions to make rooms (leave openings)
+    // left room divider
+    addWallBox(-3.2, H/2, -3.5, T, H, 10, wallMat);
+    addWallBox(-5.8, H/2, -8.3, 5.2, H, T, wallMat); // back left small wall
+    // right room divider
+    addWallBox(3.2, H/2, -3.5, T, H, 10, wallMat);
+    addWallBox(5.8, H/2, -8.3, 5.2, H, T, wallMat);
+    // center back divider with opening
+    addWallBox(-4.2, H/2, 2.2, 5.2, H, T, wallMat);
+    addWallBox(4.2, H/2, 2.2, 5.2, H, T, wallMat);
+
+    // ceiling beams (visual)
+    const beamMat = new THREE.MeshStandardMaterial({ color: 0x262320, roughness: 0.9 });
+    for (let z = -10; z <= 10; z += 5) {
+      addWallBox(0, H - 0.12, z, W - 0.2, 0.24, 0.35, beamMat);
+    }
+
+    // Entrance marker on floor
+    const rug = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x4a3f31, roughness: 1 })
+    );
+    rug.rotation.x = -Math.PI/2;
+    rug.position.set(0, 0.02, 10.2);
+    scene.add(rug);
+    const rugBorder = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.0, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x2f2821, roughness: 1 })
+    );
+    rugBorder.rotation.x = -Math.PI/2;
+    rugBorder.position.set(0, 0.021, 10.2);
+    scene.add(rugBorder);
+
+    // Helper to make a text plaque/canvas texture
+    function makeArtTexture(title, subtitle, accent) {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 768;
+      const g = c.getContext('2d');
+      // background
+      const grad = g.createLinearGradient(0,0,0,768);
+      grad.addColorStop(0, '#1a1a20');
+      grad.addColorStop(1, '#0f1014');
+      g.fillStyle = grad;
+      g.fillRect(0,0,1024,768);
+
+      // accent glow
+      const glow = g.createRadialGradient(512,320,40,512,320,520);
+      glow.addColorStop(0, accent);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = glow;
+      g.fillRect(0,0,1024,768);
+
+      // decorative lines
+      g.strokeStyle = 'rgba(201,169,106,0.25)';
+      g.lineWidth = 2;
+      g.strokeRect(60,60,904,648);
+      g.strokeStyle = 'rgba(201,169,106,0.10)';
+      g.strokeRect(84,84,856,600);
+
+      // title
+      g.fillStyle = '#efe6d5';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = '600 54px "Noto Serif KR", Georgia, serif';
+      wrapText(g, title, 512, 320, 760, 68);
+
+      // subtitle
+      g.fillStyle = '#b9ad9a';
+      g.font = '400 28px "IBM Plex Sans KR", sans-serif';
+      wrapText(g, subtitle, 512, 560, 760, 40);
+
+      // small label
+      g.fillStyle = '#8f7a56';
+      g.font = '400 20px "IBM Plex Sans KR", sans-serif';
+      g.fillText('클릭해서 작품 열기', 512, 690);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const test = line ? (line + ' ' + words[n]) : words[n];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = words[n];
+        } else {
+          line = test;
+        }
       }
-      requestAnimationFrame(centerOnEntrance);
-
-      // minimap viewport box
-      function syncMinimap() {
-        const vw = 1840, vh = 1280, margin = 46;
-        const vr = viewport.getBoundingClientRect();
-        const left = ((viewport.scrollLeft - margin) / vw) * 100;
-        const top = ((viewport.scrollTop - margin) / vh) * 100;
-        const w = (vr.width / vw) * 100;
-        const h = (vr.height / vh) * 100;
-        box.style.left = Math.max(0, left) + '%';
-        box.style.top = Math.max(0, top) + '%';
-        box.style.width = Math.min(100, w) + '%';
-        box.style.height = Math.min(100, h) + '%';
-
-        // move the "you" marker to center of view (in world coords)
-        const cx = viewport.scrollLeft - margin + vr.width / 2;
-        const cy = viewport.scrollTop - margin + vr.height / 2;
-        you.style.left = Math.max(60, Math.min(1780, cx)) + 'px';
-        you.style.top = Math.max(60, Math.min(1220, cy)) + 'px';
+      if (line) lines.push(line);
+      // if Korean long no-space, fallback char wrap
+      if (lines.length === 1 && ctx.measureText(lines[0]).width > maxWidth) {
+        lines.length = 0;
+        let cur = '';
+        for (const ch of text) {
+          const t = cur + ch;
+          if (ctx.measureText(t).width > maxWidth && cur) { lines.push(cur); cur = ch; } else { cur = t; }
+        }
+        if (cur) lines.push(cur);
       }
-      viewport.addEventListener('scroll', syncMinimap, { passive: true });
-      window.addEventListener('resize', syncMinimap);
-      syncMinimap();
+      const total = lines.length * lineHeight;
+      let startY = y - total / 2 + lineHeight / 2;
+      for (const l of lines) { ctx.fillText(l, x, startY); startY += lineHeight; }
+    }
 
-      // drag to pan
-      let down = false, sx = 0, sy = 0, sl = 0, st = 0, moved = false;
-      viewport.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'touch') return;
-        if (e.target.closest('a,button')) return;
-        down = true; moved = false; sx = e.clientX; sy = e.clientY;
-        sl = viewport.scrollLeft; st = viewport.scrollTop;
-        viewport.classList.add('dragging');
-      });
-      window.addEventListener('pointermove', (e) => {
-        if (!down) return;
-        const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-        viewport.scrollLeft = sl - dx;
-        viewport.scrollTop = st - dy;
-      });
-      window.addEventListener('pointerup', () => { down = false; viewport.classList.remove('dragging'); });
-      viewport.addEventListener('click', (e) => {
-        if (moved && e.target.closest('a.art')) { e.preventDefault(); e.stopPropagation(); moved = false; }
-      }, true);
+    const artworks = [];
+    const artGroup = new THREE.Group();
+    scene.add(artGroup);
 
-      // keyboard pan
-      window.addEventListener('keydown', (e) => {
-        if (e.target.closest('input,textarea,a,button')) return;
-        const step = 140;
-        if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); viewport.scrollBy({ left: step, behavior: 'smooth' }); }
-        else if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); viewport.scrollBy({ left: -step, behavior: 'smooth' }); }
-        else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); viewport.scrollBy({ top: step, behavior: 'smooth' }); }
-        else if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); viewport.scrollBy({ top: -step, behavior: 'smooth' }); }
-      });
+    function addArtwork(config) {
+      const { title, desc, url, x, y, z, ry, accent, w = 2.4, h = 1.7 } = config;
 
-    })();
+      const frameDepth = 0.12;
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x5a4633, roughness: 0.65, metalness: 0.08 });
+      const innerMat = new THREE.MeshStandardMaterial({ color: 0xd8ccb8, roughness: 0.9, metalness: 0.0 });
+      const artTex = makeArtTexture(title, desc, accent);
+      const artMat = new THREE.MeshBasicMaterial({ map: artTex });
+
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      group.rotation.y = ry;
+
+      // frame
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, h + 0.22, frameDepth), frameMat);
+      frame.position.z = 0;
+      group.add(frame);
+      // mat
+      const matBoard = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.02, frameDepth + 0.01), innerMat);
+      matBoard.position.z = 0.005;
+      group.add(matBoard);
+      // art plane
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.08, h - 0.08), artMat);
+      plane.position.z = frameDepth/2 + 0.011;
+      group.add(plane);
+
+      // placard
+      const placard = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.min(w, 1.6), 0.22, 0.02),
+        new THREE.MeshStandardMaterial({ color: 0xe8e0d2, roughness: 0.8 })
+      );
+      placard.position.set(0, -h/2 - 0.38, 0.05);
+      group.add(placard);
+
+      // spotlight
+      const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0,1,0), ry);
+      addSpot(x + forward.x*1.8, H - 0.3, z + forward.z*1.8, x, y - 0.2, z, 9, 0.5);
+
+      group.userData = { title, desc, url, w: w + 0.3, h: h + 0.3 };
+      artGroup.add(group);
+      artworks.push({ group, plane, url, title, desc });
+      return group;
+    }
+
+    addArtwork({
+      title: '10초 뒤의 심연: 기억의 회랑',
+      desc: '10초마다 덮쳐오는 함정을 피해 내려가는 실시간 생존 게임',
+      url: 'works/abyss-v1.html',
+      x: -6.2, y: 1.85, z: -12.75, ry: 0,
+      accent: 'rgba(120,40,40,0.35)'
+    });
+
+    addArtwork({
+      title: '수치로 쓰인 하루, 문장으로 남은 밤',
+      desc: '숫자로 기록된 하루가 문장으로 남는 밤',
+      url: 'works/numeric-day.html',
+      x: 0, y: 1.85, z: -12.75, ry: 0,
+      accent: 'rgba(60,80,140,0.32)'
+    });
+
+    addArtwork({
+      title: 'Escape.vim',
+      desc: 'Vim 명령어로 길을 여는 작은 미로 게임',
+      url: 'works/escape-vim.html',
+      x: 6.2, y: 1.85, z: -12.75, ry: 0,
+      accent: 'rgba(60,120,80,0.28)'
+    });
+
+    // A little bench
+    function addBench(x, z, ry=0) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z); g.rotation.y = ry;
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.55), new THREE.MeshStandardMaterial({color:0x5a4634, roughness:0.8}));
+      seat.position.y = 0.45; g.add(seat);
+      for (const sx of [-0.65, 0.65]) for (const sz of [-0.2, 0.2]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.06), new THREE.MeshStandardMaterial({color:0x2e2722, roughness:0.9}));
+        leg.position.set(sx, 0.225, sz); g.add(leg);
+      }
+      scene.add(g);
+    }
+    addBench(0, -6.5, 0);
+    addBench(-5.6, -4.5, Math.PI/2);
+    addBench(5.6, -4.5, Math.PI/2);
+
+    // Small ceiling lights
+    function addCeilingLight(x, z) {
+      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.08, 16), new THREE.MeshStandardMaterial({color:0xd8c9a0, emissive:0xc8a96a, emissiveIntensity:0.4, roughness:0.5}));
+      bulb.position.set(x, H - 0.06, z);
+      scene.add(bulb);
+      const p = new THREE.PointLight(0xffe8c0, 0.8, 10, 1.5);
+      p.position.set(x, H - 0.4, z);
+      scene.add(p);
+    }
+    addCeilingLight(0, 7);
+    addCeilingLight(0, -2);
+    addCeilingLight(0, -9);
+    addCeilingLight(-5.8, -5);
+    addCeilingLight(5.8, -5);
+
+    // Title on back wall center area (simple)
+    function makeWallTitle() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 256;
+      const g = c.getContext('2d');
+      g.clearRect(0,0,1024,256);
+      g.fillStyle = '#d8ccb8';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = '600 62px "Noto Serif KR", Georgia, serif';
+      g.fillText('작은 HTML 미술관', 512, 95);
+      g.fillStyle = '#9e9488';
+      g.font = '400 28px "IBM Plex Sans KR", sans-serif';
+      g.fillText('마음 가는 작품 앞으로 걸어가 보세요', 512, 170);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), m);
+      p.position.set(0, 3.1, -12.72);
+      scene.add(p);
+    }
+    makeWallTitle();
+
+    // Movement / controls
+    const keys = {};
+    let locked = false;
+    let started = false;
+    let currentTarget = null;
+
+    function setLocked(v) {
+      locked = v;
+      overlay.classList.toggle('hidden', v);
+      crosshair.classList.toggle('on', v || (isTouch && started));
+    }
+
+    function startExperience() {
+      started = true;
+      if (isTouch) {
+        overlay.classList.add('hidden');
+        crosshair.classList.add('on');
+        touchUi.classList.add('on');
+        return;
+      }
+      canvas.requestPointerLock();
+    }
+
+    startBtn.addEventListener('click', startExperience);
+    helpBtn.addEventListener('click', () => {
+      if (!started) return;
+      if (overlay.classList.contains('hidden')) {
+        if (document.pointerLockElement) document.exitPointerLock();
+        overlay.classList.remove('hidden');
+        crosshair.classList.remove('on');
+      } else {
+        startExperience();
+      }
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+      setLocked(document.pointerLockElement === canvas);
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!locked) return;
+      yaw.rotation.y -= e.movementX * 0.0022;
+      pitch.rotation.x -= e.movementY * 0.0022;
+      const limit = Math.PI / 2 - 0.08;
+      pitch.rotation.x = Math.max(-limit, Math.min(limit, pitch.rotation.x));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if ((e.code === 'KeyE' || e.code === 'Enter') && currentTarget) {
+        window.open(currentTarget.url, '_blank', 'noopener');
+      }
+      if (e.code === 'Escape' && isTouch) {
+        overlay.classList.toggle('hidden');
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // Click to open artwork
+    window.addEventListener('click', (e) => {
+      if (isTouch) return;
+      if (!locked) return;
+      if (currentTarget) window.open(currentTarget.url, '_blank', 'noopener');
+    });
+
+    // Touch controls
+    let moveVec = { x: 0, y: 0 };
+    let stickId = null;
+    let lookId = null;
+    let lastLook = null;
+
+    function resetStick() {
+      moveVec.x = 0; moveVec.y = 0; stickId = null;
+      nub.style.transform = 'translate(0px,0px)';
+    }
+    stick.addEventListener('pointerdown', (e) => {
+      stickId = e.pointerId; stick.setPointerCapture(e.pointerId);
+    });
+    stick.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== stickId) return;
+      const r = stick.getBoundingClientRect();
+      const cx = r.left + r.width/2;
+      const cy = r.top + r.height/2;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const max = 36;
+      const len = Math.hypot(dx, dy) || 1;
+      const clamped = Math.min(len, max);
+      dx = dx / len * clamped;
+      dy = dy / len * clamped;
+      nub.style.transform = `translate(${dx}px, ${dy}px)`;
+      moveVec.x = dx / max;
+      moveVec.y = dy / max;
+    });
+    stick.addEventListener('pointerup', resetStick);
+    stick.addEventListener('pointercancel', resetStick);
+
+    lookPad.addEventListener('pointerdown', (e) => {
+      lookId = e.pointerId; lastLook = { x: e.clientX, y: e.clientY }; lookPad.setPointerCapture(e.pointerId);
+    });
+    lookPad.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== lookId || !lastLook) return;
+      const dx = e.clientX - lastLook.x;
+      const dy = e.clientY - lastLook.y;
+      lastLook = { x: e.clientX, y: e.clientY };
+      yaw.rotation.y -= dx * 0.004;
+      pitch.rotation.x -= dy * 0.004;
+      const limit = Math.PI / 2 - 0.1;
+      pitch.rotation.x = Math.max(-limit, Math.min(limit, pitch.rotation.x));
+    });
+    function endLook(e){ if (e.pointerId === lookId) { lookId = null; lastLook = null; } }
+    lookPad.addEventListener('pointerup', endLook);
+    lookPad.addEventListener('pointercancel', endLook);
+
+    touchOpen.addEventListener('click', () => {
+      if (currentTarget) window.open(currentTarget.url, '_blank', 'noopener');
+    });
+
+    // Collision (simple AABB against walls)
+    const colliders = [
+      // outer
+      { minX: -W/2-1, maxX: -W/2+0.35, minZ: -D/2-1, maxZ: D/2+1 },
+      { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+1 },
+      { minX: -W/2-1, maxX: W/2+1, minZ: -D/2-1, maxZ: -D/2+0.35 },
+      { minX: -W/2-1, maxX: W/2+1, minZ: D/2-0.35, maxZ: D/2+1 },
+      // inner partitions
+      { minX: -3.4, maxX: -3.0, minZ: -8.5, maxZ: 1.5 },
+      { minX: -8.4, maxX: -3.0, minZ: -8.5, maxZ: -8.1 },
+      { minX: 3.0, maxX: 3.4, minZ: -8.5, maxZ: 1.5 },
+      { minX: 3.0, maxX: 8.4, minZ: -8.5, maxZ: -8.1 },
+      { minX: -6.8, maxX: -1.6, minZ: 2.0, maxZ: 2.4 },
+      { minX: 1.6, maxX: 6.8, minZ: 2.0, maxZ: 2.4 },
+      // benches
+      { minX: -0.9, maxX: 0.9, minZ: -6.9, maxZ: -6.1 },
+      { minX: -6.0, maxX: -5.2, minZ: -5.4, maxZ: -3.6 },
+      { minX: 5.2, maxX: 6.0, minZ: -5.4, maxZ: -3.6 },
+    ];
+    const playerR = 0.45;
+
+    function blocked(nx, nz) {
+      for (const c of colliders) {
+        if (nx > c.minX - playerR && nx < c.maxX + playerR && nz > c.minZ - playerR && nz < c.maxZ + playerR) return true;
+      }
+      return false;
+    }
+
+    // Raycaster for artwork focus
+    const raycaster = new THREE.Raycaster();
+    const center = new THREE.Vector2(0, 0);
+
+    function updateFocus() {
+      raycaster.setFromCamera(center, camera);
+      const hits = raycaster.intersectObjects(artGroup.children, true);
+      let found = null;
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && !obj.userData.url && obj.parent) obj = obj.parent;
+        if (obj && obj.userData.url && hits[0].distance < 6) {
+          found = obj.userData;
+        }
+      }
+      currentTarget = found;
+      if (found) {
+        promptTitle.textContent = found.title;
+        prompt.classList.add('on');
+        touchOpen.classList.add('show');
+        touchOpen.textContent = '작품 열기';
+      } else {
+        prompt.classList.remove('on');
+        touchOpen.classList.remove('show');
+      }
+    }
+
+    // Main loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const moving = locked || (isTouch && started);
+
+      if (moving) {
+        const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.8 : 3.2;
+        let forward = 0;
+        let strafe = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
+        if (keys['KeyS'] || keys['ArrowDown']) forward -= 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
+
+        // touch
+        if (isTouch) {
+          strafe += moveVec.x;
+          forward += -moveVec.y;
+        }
+
+        if (forward !== 0 || strafe !== 0) {
+          const len = Math.hypot(forward, strafe) || 1;
+          forward /= Math.max(1, len);
+          strafe /= Math.max(1, len);
+          const dir = new THREE.Vector3();
+          yaw.getWorldDirection(dir); // looks toward -Z local; adjust
+          // yaw.getWorldDirection gives the direction camera is facing (negative Z in local space)
+          const forwardDir = new THREE.Vector3(-dir.x, 0, -dir.z).normalize();
+          const rightDir = new THREE.Vector3().crossVectors(forwardDir, new THREE.Vector3(0,1,0)).normalize().negate();
+          // easier: compute from yaw.rotation.y
+          const sin = Math.sin(yaw.rotation.y);
+          const cos = Math.cos(yaw.rotation.y);
+          // forward in terms of yaw: moving "forward" should go where camera looks
+          const fwdX = -sin;
+          const fwdZ = -cos;
+          const rightX = cos;
+          const rightZ = -sin;
+
+          const nx = yaw.position.x + (fwdX * forward + rightX * strafe) * speed * dt;
+          const nz = yaw.position.z + (fwdZ * forward + rightZ * strafe) * speed * dt;
+
+          // slide along walls
+          if (!blocked(nx, yaw.position.z)) yaw.position.x = nx;
+          if (!blocked(yaw.position.x, nz)) yaw.position.z = nz;
+        }
+
+        // head bob
+        const bob = (forward !== 0 || strafe !== 0) ? Math.sin(performance.now() * 0.006) * 0.025 : 0;
+        camera.position.y = bob;
+      }
+
+      updateFocus();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    // adjust for touch UI
+    if (isTouch) {
+      controlsEl.innerHTML = `
+        <div><span class="k">왼쪽 조이스틱</span> 걸어다니기</div>
+        <div><span class="k">오른쪽 드래그</span> 둘러보기</div>
+        <div><span class="k">작품 앞에서 버튼</span> 새 탭으로 열기</div>
+        <div><span class="k">가까이 다가가기</span> 작품 감상</div>
+      `;
+      startNote.textContent = '버튼을 누르면 바로 들어갈 수 있어요.';
+      document.querySelector('.prompt .action').textContent = '아래 버튼을 누르면 새 탭에서 열려요';
+    }
   </script>
 </body>
 </html>
