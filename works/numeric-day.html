@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수치로 쓰인 하루, 문장으로 남은 밤</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif KR"', 'Georgia', 'serif'],
+            sans: ['"Pretendard"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Pretendard', sans-serif;
+      word-break: keep-all;
+      background-color: #070b13;
+      color: #f8fafc;
+    }
+
+    .prose-literary {
+      font-family: 'Noto Serif KR', Georgia, serif;
+      letter-spacing: -0.015em;
+    }
+
+    /* 시간대별 배경 전환 */
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      transition: background 1.1s ease;
+    }
+
+    .bg-boot {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.15) 0%, transparent 56%),
+        linear-gradient(180deg, #04070e 0%, #09101e 55%, #04070e 100%);
+    }
+
+    .bg-title {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(251, 191, 36, 0.14) 0%, transparent 46%),
+        radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+        linear-gradient(150deg, #090e1a 0%, #121c30 55%, #0a101d 100%);
+    }
+
+    .bg-morning {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(253, 224, 71, 0.17) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(56, 189, 248, 0.17) 0%, transparent 50%),
+        linear-gradient(155deg, #0e1b30 0%, #182d49 55%, #0f1f34 100%);
+    }
+
+    .bg-campus {
+      background:
+        radial-gradient(circle at 22% 20%, rgba(52, 211, 153, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+        linear-gradient(155deg, #0c1d2e 0%, #142f44 55%, #0d1e2f 100%);
+    }
+
+    .bg-noon {
+      background:
+        radial-gradient(circle at 50% 14%, rgba(56, 189, 248, 0.19) 0%, transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.12) 0%, transparent 48%),
+        linear-gradient(160deg, #0d1f32 0%, #153249 52%, #0e2032 100%);
+    }
+
+    .bg-rain {
+      background:
+        radial-gradient(circle at 25% 22%, rgba(148, 163, 184, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 78% 80%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+        linear-gradient(160deg, #111724 0%, #1d283a 52%, #0e1628 100%);
+    }
+
+    .bg-evening {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(251, 146, 60, 0.2) 0%, transparent 48%),
+        radial-gradient(circle at 22% 78%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        linear-gradient(160deg, #151324 0%, #231d36 55%, #100f1e 100%);
+    }
+
+    .bg-night {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(245, 158, 11, 0.17) 0%, transparent 46%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.14) 0%, transparent 50%),
+        linear-gradient(165deg, #090d18 0%, #12182b 55%, #080b14 100%);
+    }
+
+    .bg-ending-paper {
+      background:
+        radial-gradient(circle at 50% 22%, rgba(251, 191, 36, 0.24) 0%, transparent 55%),
+        radial-gradient(circle at 20% 82%, rgba(244, 114, 182, 0.12) 0%, transparent 48%),
+        linear-gradient(155deg, #181722 0%, #262333 52%, #14131e 100%);
+    }
+
+    .bg-ending-cold {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, #070b14 0%, #0d1424 60%, #060911 100%);
+    }
+
+    .subtle-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+    }
+
+    .scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      );
+      background-size: 100% 4px;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .paper-panel {
+      background: linear-gradient(165deg, rgba(38, 32, 46, 0.96) 0%, rgba(23, 20, 32, 0.98) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(254, 243, 199, 0.14);
+    }
+
+    .system-box-cyan {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.7) 100%);
+      border-left: 3px solid #38bdf8;
+    }
+
+    .system-box-warn {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.2) 0%, rgba(15, 23, 42, 0.76) 100%);
+      border-left: 3px solid #f43f5e;
+    }
+
+    .inner-voice-box {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.16) 0%, rgba(30, 27, 46, 0.78) 100%);
+      border-left: 3px solid #fbbf24;
+    }
+
+    /* 본문 내 클릭 가능한 빛나는 키워드 (OVERRIDE 트리거) */
+    .clue-keyword {
+      display: inline-block;
+      color: #fde68a;
+      font-weight: 700;
+      padding: 0 4px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.14);
+      border-bottom: 1.5px dashed #fbbf24;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      animation: cluePulse 2.2s infinite;
+    }
+
+    .clue-keyword:hover {
+      background: rgba(251, 191, 36, 0.28);
+      color: #fffbeb;
+      transform: translateY(-1px);
+    }
+
+    .clue-keyword.discovered {
+      background: rgba(251, 191, 36, 0.26);
+      border-bottom: 1.5px solid #fbbf24;
+      animation: none;
+    }
+
+    @keyframes cluePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35); }
+      50% { box-shadow: 0 0 10px 1px rgba(251, 191, 36, 0.25); }
+    }
+
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+      20% { opacity: 1; transform: translateY(-3px) scale(1.03); }
+      85% { opacity: 1; transform: translateY(-13px) scale(1); }
+      100% { opacity: 0; transform: translateY(-19px) scale(0.95); }
+    }
+
+    .stat-delta-badge {
+      position: absolute;
+      right: 4px;
+      top: -10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: floatDelta 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 30;
+    }
+
+    @keyframes systemGlitchShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-4px, 1px); }
+      30% { transform: translate(4px, -1px); }
+      45% { transform: translate(-3px, -1px); }
+      60% { transform: translate(3px, 1px); }
+      75% { transform: translate(-2px, 0); }
+    }
+
+    .glitch-shake {
+      animation: systemGlitchShake 0.36s ease-in-out;
+    }
+
+    @keyframes statEraseGlitch {
+      0% { opacity: 1; filter: none; transform: scale(1); }
+      35% {
+        opacity: 0.92;
+        border-color: rgba(244, 63, 94, 0.85);
+        background-color: rgba(136, 19, 55, 0.38);
+        transform: skewX(-4deg);
+      }
+      70% { opacity: 0.45; filter: blur(1px); transform: skewX(3deg) scale(0.96); }
+      100% {
+        opacity: 0.26;
+        border-color: rgba(148, 163, 184, 0.15);
+        background-color: rgba(15, 23, 42, 0.35);
+        transform: scale(0.95);
+      }
+    }
+
+    .stat-erased {
+      animation: statEraseGlitch 0.65s ease forwards;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .choice-enter {
+      animation: slideUpFade 0.24s ease forwards;
+    }
+
+    @keyframes bootFadeOut {
+      0% { opacity: 1; transform: scale(1); filter: blur(0); }
+      100% { opacity: 0; transform: scale(1.02); filter: blur(4px); }
+    }
+
+    .boot-exit {
+      animation: bootFadeOut 0.42s ease forwards;
+    }
+
+    .typing-cursor::after {
+      content: '▋';
+      color: #fbbf24;
+      margin-left: 2px;
+      animation: blinkCursor 0.8s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- 배경 레이어 -->
+  <div id="sceneBg" class="scene-bg bg-boot"></div>
+  <div class="subtle-grid"></div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastContainer" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- ======================================================================== -->
+  <!-- 0. 부팅 스크린 (LIFE-OS v2.6 // 08:09:54 AM 시스템 초기화)                 -->
+  <!-- ======================================================================== -->
+  <section id="bootScreen" onclick="skipBootSequence()"
+    class="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6 scanlines cursor-pointer select-none">
+    <div class="w-full max-w-2xl glass-panel border-sky-500/35 rounded-3xl p-5 sm:p-7 flex flex-col justify-between gap-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
+          <span class="font-mono text-xs sm:text-sm font-bold tracking-wider text-sky-300">
+            LIFE-OS v2.6 // QUANTIFIED REALITY KERNEL
+          </span>
+        </div>
+        <span id="bootClock" class="font-mono text-xs text-amber-300 font-bold">08:09:54 AM</span>
+      </div>
+
+      <div class="space-y-3">
+        <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 sm:p-4 font-mono">
+          <div class="text-[11px] text-slate-400 mb-1">
+            SUBJECT: CHUNGJU_UNIV_STUDENT_01 (충주 호암동 자취방 302호)
+          </div>
+          <div class="text-base sm:text-lg font-bold text-white tracking-tight">
+            일상 수치화 프로토콜 초기화 중...
+          </div>
+          <div class="text-xs text-sky-300/90 mt-0.5">
+            MANDATE: 자정(24:00) 기준 목표 효율 <span class="text-amber-300 font-bold">90.0%</span> 강제 바인딩
+          </div>
+        </div>
+
+        <div id="bootLogList" class="bg-slate-950/75 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 font-mono text-xs space-y-1.5 min-h-[150px] sm:min-h-[164px] flex flex-col justify-end">
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between font-mono text-xs">
+          <span id="bootStatusText" class="text-sky-300">INITIALIZING SENSORS...</span>
+          <span id="bootPercentText" class="font-bold text-white">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/70">
+          <div id="bootProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-300 rounded-full transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="font-mono text-[11px] text-slate-500">PRESS [ESC / ENTER / SPACE / CLICK] TO SKIP</span>
+          <button type="button" onclick="event.stopPropagation(); skipBootSequence();"
+            class="px-3 py-1 rounded-lg font-mono text-[11px] font-bold bg-slate-800/90 hover:bg-sky-500/20 text-sky-200 border border-sky-400/35 transition">
+            SKIP BOOT ⏭
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================== -->
+  <!-- 메인 단일 뷰포트 스테이지 (100dvh, 페이지 스크롤 제로)                      -->
+  <!-- ======================================================================== -->
+  <div id="mainViewport" class="relative z-10 h-[100dvh] w-full max-w-4xl mx-auto px-3 sm:px-5 py-2 sm:py-3 flex flex-col justify-between overflow-hidden">
+
+    <!-- 상단 1줄 컴팩트 HUD -->
+    <header id="hudHeader" class="hidden glass-panel rounded-2xl px-3 py-2 flex-shrink-0 transition-all duration-500">
+      <div class="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+        <!-- 좌측: 현재 막/시간 배지 -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <span id="hudChapterBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/35 whitespace-nowrap">
+            제1막 · 기상
+          </span>
+          <span id="hudTime" class="hidden md:inline font-mono text-xs text-slate-300">08:10</span>
+        </div>
+
+        <!-- 중앙: 4대 핵심 게이지 (체력 · 온기 · 지갑 · 효율%) -->
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-2 flex-1 max-w-xl">
+          <div id="statCard-hp" class="relative bg-slate-900/85 border border-slate-700/60 rounded-xl px-2 py-1 transition-all">
+            <div class="flex items-center justify-between text-[11px] leading-none mb-1">
+              <span id="statLabel-hp" class="font-bold text-rose-300">체력</span>
+              <span id="statVal-hp" class="font-mono font-bold text-white">60</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="statBar-hp" class="h-full bg-rose-400 rounded-full transition-all duration-500" style="width: 60%"></div>
+            </div>
+          </div>
+
+          <div id="statCard-warmth" class="relative bg-slate-900/85 border border-slate-700/60 rounded-xl px-2 py-1 transition-all">
+            <div class="flex items-center justify-between text-[11px] leading-none mb-1">
+              <span id="statLabel-warmth" class="font-bold text-amber-300">온기</span>
+              <span id="statVal-warmth" class="font-mono font-bold text-white">40</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="statBar-warmth" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 40%"></div>
+            </div>
+          </div>
+
+          <div id="statCard-wallet" class="relative bg-slate-900/85 border border-slate-700/60 rounded-xl px-2 py-1 transition-all">
+            <div class="flex items-center justify-between text-[11px] leading-none mb-1">
+              <span id="statLabel-wallet" class="font-bold text-emerald-300">지갑</span>
+              <span id="statVal-wallet" class="font-mono font-bold text-emerald-200">1.5만</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="statBar-wallet" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 75%"></div>
+            </div>
+          </div>
+
+          <div id="statCard-efficiency" class="relative bg-slate-900/85 border border-sky-500/40 rounded-xl px-2 py-1 transition-all">
+            <div class="flex items-center justify-between text-[11px] leading-none mb-1">
+              <span id="statLabel-efficiency" class="font-bold text-sky-300">효율</span>
+              <span id="statVal-efficiency" class="font-mono font-bold text-sky-200">72%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden relative">
+              <div class="absolute right-[10%] top-0 bottom-0 w-[1.5px] bg-amber-300/85 z-10" title="시스템 목표 90%"></div>
+              <div id="statBar-efficiency" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 72%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 유틸 버튼 -->
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <button onclick="toggleSystemLog()" title="시스템 로그 표시 전환"
+            class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-sky-200 border border-sky-400/30 transition">
+            시스템 로그 <span id="systemLogStateText" class="font-bold">ON</span>
+          </button>
+          <button onclick="toggleSound()" title="사운드 켜기/끄기"
+            class="px-2 py-1.5 rounded-lg text-[11px] bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
+            <span id="soundIcon">🔊</span>
+          </button>
+          <button onclick="openCollectionModal()" title="엔딩 도감"
+            class="px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-400/30 transition">
+            📘<span id="hudCollectionCount">0/4</span>
+          </button>
+          <button onclick="returnToTitle()" title="처음으로"
+            class="px-2 py-1.5 rounded-lg text-[11px] bg-slate-800/90 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 border border-slate-600/50 transition">
+            ↺
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================== -->
+    <!-- 1. 타이틀 화면 (100dvh 중앙 단일 카드)                                   -->
+    <!-- ====================================================================== -->
+    <section id="titleScreen" class="hidden my-auto glass-panel rounded-3xl p-5 sm:p-8 text-center flex flex-col justify-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 font-mono text-[11px] mx-auto mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping"></span>
+        <span>LIFE-OS v2.6 // CHUNGJU CAMPUS EDITION</span>
+      </div>
+
+      <h1 class="prose-literary text-2xl sm:text-4xl font-bold text-white tracking-tight leading-snug">
+        수치로 쓰인 하루,
+        <span class="text-amber-200">문장으로 남은 밤</span>
+      </h1>
+
+      <p class="prose-literary text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mt-2.5 leading-relaxed">
+        “측정할 수 없는 것들이 하루를 완성한다.”<br />
+        충주 캠퍼스 자취생의 7막 하루를 채점하는 상태창 속에서, 목표 효율 90%의 숫자를 지킬 것인가<br class="hidden sm:inline" />
+        본문 속 <span class="text-amber-200 underline decoration-dashed">빛나는 단서</span>를 눌러 시스템이 예측하지 못한 온기를 남길 것인가.
+      </p>
+
+      <!-- 초기 4대 지표 프리뷰 -->
+      <div class="grid grid-cols-4 gap-2 max-w-lg mx-auto w-full my-4 text-left">
+        <div class="bg-slate-900/75 border border-slate-700/60 rounded-xl p-2.5">
+          <div class="text-[11px] text-rose-300 font-bold">체력 (HP)</div>
+          <div class="font-mono text-sm sm:text-base font-bold text-white">60</div>
+        </div>
+        <div class="bg-slate-900/75 border border-slate-700/60 rounded-xl p-2.5">
+          <div class="text-[11px] text-amber-300 font-bold">온기 (WARMTH)</div>
+          <div class="font-mono text-sm sm:text-base font-bold text-white">40</div>
+        </div>
+        <div class="bg-slate-900/75 border border-slate-700/60 rounded-xl p-2.5">
+          <div class="text-[11px] text-emerald-300 font-bold">지갑 (KRW)</div>
+          <div class="font-mono text-sm sm:text-base font-bold text-emerald-200">15,000원</div>
+        </div>
+        <div class="bg-slate-900/75 border border-sky-500/40 rounded-xl p-2.5">
+          <div class="text-[11px] text-sky-300 font-bold">목표 효율</div>
+          <div class="font-mono text-sm sm:text-base font-bold text-sky-200">72% / 90%</div>
+        </div>
+      </div>
+
+      <!-- 달성 엔딩 도감 필 -->
+      <div id="titleEndingPills" class="flex items-center justify-center gap-1.5 flex-wrap mb-5"></div>
+
+      <!-- 시작 · 도감 · 부팅 다시보기 버튼 -->
+      <div class="flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap">
+        <button onclick="startGame()"
+          class="px-6 sm:px-8 py-3 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-lg shadow-sky-500/25 transition">
+          ▶ 하루 시작하기 (7막)
+        </button>
+        <button onclick="openCollectionModal()"
+          class="px-4 sm:px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/60 transition">
+          📘 엔딩 도감 (<span id="titleCollectionCount" class="font-mono text-amber-300">0/4</span>)
+        </button>
+        <button onclick="replayBootSequence()"
+          class="px-3.5 sm:px-4 py-3 rounded-2xl font-mono text-xs bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/30 transition">
+          ⏏ 부팅 다시보기
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-400 mt-3">
+        단축키: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-slate-300">Space</kbd> 즉시 출력 · <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-slate-300">1</kbd>/<kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-slate-300">2</kbd>/<kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-slate-300">3</kbd> 선택 · 본문 <span class="text-amber-300">금빛 단어</span> 클릭 시 숨겨진 선택지 해금
+      </p>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 2. 스토리 진행 화면 (중앙 에디토리얼 서사 창 + 하단 2~3열 선택지 독)        -->
+    <!-- ====================================================================== -->
+    <section id="storyScreen" class="hidden flex-1 min-h-0 flex-col justify-between gap-2 py-1">
+      <!-- 중앙 서사 본문 창 -->
+      <div id="narrativeBox" onclick="handleNarrativeClick(event)"
+        class="glass-panel rounded-3xl p-4 sm:p-5 flex-1 min-h-0 flex flex-col justify-between cursor-pointer select-none hover:border-slate-500/50 transition">
+        <div class="min-h-0 flex flex-col">
+          <!-- 씬 헤더 -->
+          <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-700/60 flex-shrink-0">
+            <div>
+              <div id="sceneActSubtitle" class="font-mono text-[11px] text-sky-300 font-semibold">
+                제1막 · 기상 // 08:10 AM · 충주 호암동 자취방
+              </div>
+              <h2 id="sceneTitle" class="prose-literary text-base sm:text-xl font-bold text-white mt-0.5">
+                목표 효율 90%가 새겨진 아침
+              </h2>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span id="clueHintBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] text-amber-200 bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-400/35">
+                ✦ 본문 단서 탐색 가능
+              </span>
+              <span id="skipHintBadge" class="text-[11px] text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/60">
+                클릭 스킵 ⏭
+              </span>
+            </div>
+          </div>
+
+          <!-- 서사 텍스트 -->
+          <div id="narrativeContent" class="prose-literary space-y-2 sm:space-y-2.5 text-[13.5px] sm:text-[15px] leading-[1.75] text-slate-200 overflow-y-auto thin-scroll pr-1">
+          </div>
+        </div>
+
+        <!-- 하단 기억의 조각 인벤토리 표시 -->
+        <div id="statusTagsRow" class="pt-2 mt-2 border-t border-slate-800/80 flex items-center gap-1.5 flex-wrap text-[11px] flex-shrink-0">
+          <span class="font-mono text-slate-500">[기억의 조각]</span>
+          <span class="text-slate-500 italic">사소한 감각과 물건이 밤의 문장으로 엮입니다.</span>
+        </div>
+      </div>
+
+      <!-- 하단 2~3열 고정 선택지 독 -->
+      <div id="choicesContainer" class="flex-shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 3. 클라이맥스 엔딩 화면 (숫자 소거 & 나만의 7문장 일기 산문 완성 카드)      -->
+    <!-- ====================================================================== -->
+    <section id="endingScreen" class="hidden my-auto rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-2.5 transition-all duration-700">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span id="endingBadge" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+            ENDING 01 // BEYOND NUMBERS
+          </span>
+          <span id="endingNewTag" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-300 text-slate-950">
+            NEW SENTENCE UNLOCKED
+          </span>
+        </div>
+
+        <h2 id="endingTitle" class="prose-literary text-xl sm:text-2xl font-bold text-white mb-2">
+          《숫자 너머의 온기》
+        </h2>
+
+        <!-- 7개의 선택과 기억의 조각이 엮인 1인칭 일기 산문 카드 -->
+        <div id="endingDiaryBox" class="rounded-2xl p-3.5 sm:p-4 mb-2 border transition-all max-h-[34dvh] overflow-y-auto thin-scroll">
+          <div id="endingDiaryHeader" class="font-mono text-[11px] text-amber-300/90 mb-1.5 flex items-center justify-between">
+            <span>23:55 // 오늘 당신의 7가지 선택으로 쓰인 한 편의 일기</span>
+            <span id="endingDiarySubTag" class="text-[10px] text-rose-300">SYSTEM HUD: ERR // 측정 불가</span>
+          </div>
+          <p id="endingDiaryProse" class="prose-literary text-[13px] sm:text-[14.5px] text-amber-50/95 leading-[1.82]">
+          </p>
+        </div>
+
+        <!-- 핵심 주제 메시지 박스 -->
+        <div id="endingThemeBox" class="rounded-2xl p-3 sm:p-3.5 mb-2 border">
+          <div id="endingThemeLabel" class="font-mono text-[11px] font-bold text-amber-300 mb-0.5">
+            ✦ 오늘 밤이 남긴 문장
+          </div>
+          <p id="endingMeaningText" class="prose-literary text-xs sm:text-sm text-amber-100 leading-relaxed"></p>
+        </div>
+
+        <!-- 엔딩 도감 달성 필 -->
+        <div id="endingPillsRow" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <!-- 하단 액션 버튼 -->
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/50">
+        <div class="flex items-center gap-1.5">
+          <button onclick="openCollectionModal()"
+            class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-400/30 transition">
+            📘 엔딩 도감 (<span id="endingCollectionCount" class="font-mono">1/4</span>)
+          </button>
+          <button onclick="openTimelineModal()"
+            class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-800/90 hover:bg-slate-700 text-sky-200 border border-sky-400/30 transition">
+            📜 오늘의 선택 기록
+          </button>
+        </div>
+
+        <button onclick="startGame()"
+          class="px-4 sm:px-5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md transition">
+          🔄 새로운 하루 쓰기
+        </button>
+      </div>
+    </section>
+
+    <!-- 하단 미니멀 푸터 -->
+    <footer class="text-center text-[10px] text-slate-500 font-mono flex-shrink-0">
+      측정할 수 없는 것들이 하루를 완성한다 · 08:10 AM — 11:55 PM
+    </footer>
+  </div>
+
+  <!-- ======================================================================== -->
+  <!-- 모달 1: 4종 엔딩 도감                                                      -->
+  <!-- ======================================================================== -->
+  <div id="collectionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 max-h-[84dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
+        <div>
+          <span class="font-mono text-[11px] text-amber-300">ARCHIVE // FOUR NIGHT SENTENCES</span>
+          <h3 class="text-lg font-bold text-white">엔딩 도감 (<span id="modalCollectionCount" class="text-amber-300">0/4</span>)</h3>
+        </div>
+        <button onclick="closeCollectionModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="collectionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto thin-scroll pr-1 flex-1"></div>
+      <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-800">
+        <button onclick="resetCollection()" class="text-xs text-slate-500 hover:text-rose-400 transition">도감 초기화</button>
+        <button onclick="closeCollectionModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================== -->
+  <!-- 모달 2: 오늘의 선택 타임라인                                                -->
+  <!-- ======================================================================== -->
+  <div id="timelineModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-5 max-h-[82dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
+        <div>
+          <span class="font-mono text-[11px] text-sky-300">DAILY LOG // 7-ACT CHOICE TIMELINE</span>
+          <h3 class="text-lg font-bold text-white">오늘 내가 걸어온 7번의 순간</h3>
+        </div>
+        <button onclick="closeTimelineModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="timelineList" class="space-y-2 overflow-y-auto thin-scroll pr-1 flex-1"></div>
+      <div class="flex justify-end pt-3 mt-3 border-t border-slate-800">
+        <button onclick="closeTimelineModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 사운드 엔진 (BIOS 비프, 효율 비프, 단서 발견 차임, 글리치, 소거)
+     * ============================================================================
+     */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.04, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playBootTick(step = 0) {
+        const freqs = [520, 620, 740, 880, 1046];
+        this.playTone(freqs[step % freqs.length], 'square', 0.055, 0.018, 0);
+      },
+
+      playBootComplete() {
+        this.playTone(587.33, 'sine', 0.12, 0.035, 0);
+        this.playTone(880, 'sine', 0.22, 0.04, 0.08);
+      },
+
+      playStart() {
+        this.playTone(440, 'sine', 0.14, 0.04, 0);
+        this.playTone(554.37, 'sine', 0.14, 0.04, 0.07);
+        this.playTone(659.25, 'sine', 0.22, 0.04, 0.14);
+      },
+
+      playClueOverride() {
+        this.playTone(587.33, 'triangle', 0.14, 0.045, 0);
+        this.playTone(880, 'sine', 0.2, 0.045, 0.06);
+        this.playTone(1174.66, 'sine', 0.28, 0.04, 0.12);
+      },
+
+      playEfficient() {
+        this.playTone(659.25, 'sine', 0.1, 0.038, 0);
+        this.playTone(880, 'sine', 0.14, 0.038, 0.06);
+      },
+
+      playWarmthGlitch() {
+        this.playTone(220, 'sawtooth', 0.09, 0.03, 0);
+        this.playTone(196, 'sawtooth', 0.11, 0.03, 0.05);
+        this.playTone(523.25, 'sine', 0.24, 0.045, 0.11);
+        this.playTone(659.25, 'sine', 0.28, 0.045, 0.16);
+      },
+
+      playNumberErasure() {
+        this.playTone(320, 'triangle', 0.08, 0.04, 0);
+        this.playTone(240, 'triangle', 0.08, 0.04, 0.08);
+        this.playTone(180, 'triangle', 0.1, 0.04, 0.16);
+        this.playTone(440, 'sine', 0.35, 0.045, 0.28);
+        this.playTone(554.37, 'sine', 0.35, 0.045, 0.38);
+        this.playTone(659.25, 'sine', 0.5, 0.05, 0.48);
+      },
+
+      playColdReport() {
+        this.playTone(523.25, 'sine', 0.16, 0.04, 0);
+        this.playTone(523.25, 'sine', 0.25, 0.04, 0.14);
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. 부팅 시퀀스 컨트롤러 (LIFE-OS v2.6 // 08:09:54 AM)
+     * ============================================================================
+     */
+    const BOOT_LOGS = [
+      { time: '08:09:54', tag: '[OK]', color: 'text-emerald-400', text: '체력(HP) 생체 리듬 센서 동기화 완료 [60 / 100]', pct: 22, status: 'MOUNTING HP_MODULE...' },
+      { time: '08:09:55', tag: '[OK]', color: 'text-emerald-400', text: '지갑(KRW) 체크카드 잔액 스캔 완료 [₩15,000]', pct: 45, status: 'MOUNTING KRW_LEDGER...' },
+      { time: '08:09:56', tag: '[OK]', color: 'text-amber-300', text: '온기(WARMTH) 정서 잔류량 측정 [40 / 100]', pct: 68, status: 'MOUNTING WARMTH_BUFFER...' },
+      { time: '08:09:58', tag: '[BIND]', color: 'text-sky-300', text: '자정(24:00) 목표 효율 90.0% 강제 바인딩 활성화', pct: 88, status: 'ENFORCING EFFICIENCY_90...' },
+      { time: '08:09:59', tag: '[READY]', color: 'text-rose-300', text: '경고: 비효율적 감정 소비는 시스템 오류로 간주됩니다.', pct: 100, status: 'SYSTEM ONLINE // WAKING SUBJECT' }
+    ];
+
+    let bootTimers = [];
+    let bootCompleted = false;
+
+    function runBootSequence() {
+      clearBootTimers();
+      bootCompleted = false;
+
+      const bootScreen = document.getElementById('bootScreen');
+      bootScreen.classList.remove('hidden', 'boot-exit');
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('hudHeader').classList.add('hidden');
+      document.getElementById('storyScreen').classList.add('hidden');
+      document.getElementById('storyScreen').classList.remove('flex');
+      document.getElementById('endingScreen').classList.add('hidden');
+      setBackground('bg-boot');
+
+      const logList = document.getElementById('bootLogList');
+      const bar = document.getElementById('bootProgressBar');
+      const pctText = document.getElementById('bootPercentText');
+      const statusText = document.getElementById('bootStatusText');
+      const clockText = document.getElementById('bootClock');
+
+      logList.innerHTML = '';
+      bar.style.width = '0%';
+      pctText.textContent = '0%';
+      statusText.textContent = 'INITIALIZING SENSORS...';
+      clockText.textContent = '08:09:54 AM';
+
+      BOOT_LOGS.forEach((entry, idx) => {
+        const timer = setTimeout(() => {
+          if (bootCompleted) return;
+          SoundFX.playBootTick(idx);
+          clockText.textContent = `${entry.time} AM`;
+          statusText.textContent = entry.status;
+          bar.style.width = `${entry.pct}%`;
+          pctText.textContent = `${entry.pct}%`;
+
+          const row = document.createElement('div');
+          row.className = 'choice-enter opacity-0 flex items-start gap-2 leading-relaxed';
+          row.innerHTML = `
+            <span class="text-slate-500 flex-shrink-0">${entry.time}</span>
+            <span class="${entry.color} font-bold flex-shrink-0">${entry.tag}</span>
+            <span class="text-slate-200">${entry.text}</span>
+          `;
+          logList.appendChild(row);
+        }, 300 + idx * 520);
+        bootTimers.push(timer);
+      });
+
+      const finishTimer = setTimeout(() => {
+        if (!bootCompleted) {
+          SoundFX.playBootComplete();
+          finishBootSequence();
+        }
+      }, 300 + BOOT_LOGS.length * 520 + 460);
+      bootTimers.push(finishTimer);
+    }
+
+    function clearBootTimers() {
+      bootTimers.forEach((id) => clearTimeout(id));
+      bootTimers = [];
+    }
+
+    function finishBootSequence() {
+      if (bootCompleted) return;
+      bootCompleted = true;
+      clearBootTimers();
+
+      const bootScreen = document.getElementById('bootScreen');
+      bootScreen.classList.add('boot-exit');
+      setTimeout(() => {
+        bootScreen.classList.add('hidden');
+        bootScreen.classList.remove('boot-exit');
+        document.getElementById('titleScreen').classList.remove('hidden');
+        setBackground('bg-title');
+      }, 400);
+    }
+
+    function skipBootSequence() {
+      if (bootCompleted) return;
+      SoundFX.playBootComplete();
+      finishBootSequence();
+    }
+
+    function replayBootSequence() {
+      runBootSequence();
+    }
+
+    /**
+     * ============================================================================
+     * 3. 7막 서사 데이터 (본문 클릭 단서 OVERRIDE + 대화형 전개)
+     * ============================================================================
+     */
+    const STORY_NODES = {
+      act1_alarm: {
+        id: 'act1_alarm',
+        actBadge: '제1막 · 기상',
+        actSubtitle: '제1막 · 기상 // 08:10 AM · 충주 호암동 자취방',
+        time: '08:10',
+        bgClass: 'bg-morning',
+        title: '목표 효율 90%가 새겨진 아침',
+        clue: {
+          keyword: '창틀에 맺힌 이슬',
+          innerMonologue: '어젯밤 늦게까지 켜둔 보일러 덕분에 차가운 유리창 안쪽에 작은 물방울들이 맺혀 있다. 손끝으로 닦아내자 맑은 아침 골목길이 한눈에 들어온다.',
+          choice: {
+            id: 'c1_override',
+            mode: 'override',
+            label: '[내면 개입] 창문을 활짝 열고 미지근한 물 한 잔을 마시며 3분간 아침 바람을 쐰다',
+            hint: '체력 +7 · 온기 +12 · 효율 -4% · 조각: 아침의 물방울',
+            effects: { hp: 7, warmth: 12, wallet: 0, efficiency: -4 },
+            fragment: '아침의 물방울',
+            proseFragment: '충주 호암동 자취방 창틀의 이슬을 닦아내고 차가운 아침 공기를 깊게 들이마시며 하루를 열었고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '서늘한 새벽 공기가 폐부 깊숙이 스며들자 무겁던 눈꺼풀이 자연스럽게 떠졌다. 단 3분의 멈춤이었지만, 숫자보다 먼저 살아 있는 숨결이 느껴졌다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 비생산적 정지 시간 180초 발생. 목표 효율 수치가 소폭 하락합니다.'
+              }
+            ],
+            next: 'act2_bus'
+          }
+        },
+        blocks: [
+          {
+            type: 'narration',
+            text: '부팅이 끝나고 알람이 울리자마자 시야 상단에 반투명한 상태창이 떠올랐다. 책상 위 식은 물컵과 {{창틀에 맺힌 이슬}} 사이로 이른 아침 햇살이 비스듬히 스며든다.'
+          },
+          {
+            type: 'system',
+            warn: false,
+            text: '[LIFE-OS] 일일 최적화 프로토콜 가동. 자정 기준 목표 효율: 90% 이상. 1교시 지각 방지 및 동선 최적화를 권고합니다.'
+          },
+          {
+            type: 'narration',
+            text: '정류장까지 뛰어가면 첫 버스를 탈 수 있는 시각. 오늘 하루의 첫 선택이 내 앞에 놓였다.'
+          }
+        ],
+        choices: [
+          {
+            id: 'c1_rush',
+            mode: 'efficient',
+            label: '세수만 대충 마치고 1분 단위로 계산된 빠른 걸음으로 정류장까지 달린다',
+            hint: '체력 -10 · 온기 -6 · 효율 +6% · 조각: 헐떡인 숨소리',
+            effects: { hp: -10, warmth: -6, wallet: 0, efficiency: 6 },
+            fragment: '헐떡인 숨소리',
+            proseFragment: '아침의 여유 대신 시계 바늘만 쫓아 정류장으로 내달리며 하루를 시작했고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '빈속이 쓰리고 숨이 턱까지 찼지만 정류장 도착 시각은 정확했다. 상태창은 만족스럽다는 듯 푸른 테두리를 반짝였다.'
+              },
+              {
+                type: 'system',
+                warn: false,
+                text: '[LIFE-OS] 이동 시간 4분 단축 성공. 현재 효율 78%로 순항 중입니다.'
+              }
+            ],
+            next: 'act2_bus'
+          },
+          {
+            id: 'c1_toast',
+            mode: 'warmth',
+            label: '식빵 한 조각을 구워 천천히 씹어 먹으며 오늘 할 일 목록을 차분히 정리한다',
+            hint: '체력 +5 · 온기 +8 · 효율 -5% · 조각: 구운 식빵 냄새',
+            effects: { hp: 5, warmth: 8, wallet: 0, efficiency: -5 },
+            fragment: '구운 식빵 냄새',
+            proseFragment: '고소한 식빵 냄새로 아침의 허기를 달래며 차분히 하루를 열었고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '따뜻한 온기가 속을 채우자 조급하던 마음이 한결 가라앉았다. 버스는 한 대 놓쳤지만 마음은 단단해졌다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 권장 출발 시각을 6분 초과했습니다.'
+              }
+            ],
+            next: 'act2_bus'
+          }
+        ]
+      },
+
+      act2_bus: {
+        id: 'act2_bus',
+        actBadge: '제2막 · 등교길',
+        actSubtitle: '제2막 · 등교길 // 08:40 AM · 캠퍼스 정문 오르막',
+        time: '08:40',
+        bgClass: 'bg-campus',
+        title: '만원 버스와 캠퍼스 언덕의 선택',
+        clue: {
+          keyword: '은행나무 가로수길',
+          innerMonologue: '강의동으로 직행하는 가파른 계단 옆으로 완만한 은행나무 오솔길이 이어져 있다. 2분쯤 더 걸리지만 햇살이 나뭇잎 사이로 부서지는 길이다.',
+          choice: {
+            id: 'c2_override',
+            mode: 'override',
+            label: '[내면 개입] 가파른 계단 대신 햇살이 부서지는 은행나무 오솔길로 천천히 걸어 올라간다',
+            hint: '체력 +4 · 온기 +11 · 효율 -4% · 조각: 노란 은행잎',
+            effects: { hp: 4, warmth: 11, wallet: 0, efficiency: -4 },
+            fragment: '노란 은행잎',
+            proseFragment: '캠퍼스 언덕에서는 가파른 계단 대신 햇살이 부서지는 은행나무 오솔길을 걸으며 숨을 골랐으며,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '발밑에서 바스락거리는 낙엽 소리가 이어폰 너머의 소음을 지웠다. 강의실 문 앞에는 종소리 1분 전에 딱 맞춰 도착했다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 최단 경로 이탈(우회 거리 +140m). 효율 지표가 하락합니다.'
+              }
+            ],
+            next: 'act3_lecture'
+          }
+        },
+        blocks: [
+          {
+            type: 'narration',
+            text: '충주 시내버스를 타고 캠퍼스 정문에 내리자 가파른 언덕길이 눈앞에 펼쳐진다. 직선 계단 옆으로는 {{은행나무 가로수길}}이 조용히 뻗어 있다.'
+          },
+          {
+            type: 'system',
+            warn: false,
+            text: '[LIFE-OS] 직선 계단 이용 시 강의실 착석까지 3분 40초 소요. 가장 효율적인 최단 경로입니다.'
+          }
+        ],
+        choices: [
+          {
+            id: 'c2_stairs',
+            mode: 'efficient',
+            label: '이어폰을 꽂고 직선 계단을 두 칸씩 뛰어올라 강의실 명당자리를 선점한다',
+            hint: '체력 -10 · 온기 -5 · 효율 +5% · 조각: 젖은 셔츠 등줄기',
+            effects: { hp: -10, warmth: -5, wallet: 0, efficiency: 5 },
+            fragment: '젖은 셔츠 등줄기',
+            proseFragment: '캠퍼스 언덕의 직선 계단을 숨차게 뛰어올라 맨 앞자리를 선점했으며,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '등줄기에 땀이 배었지만 칠판이 가장 잘 보이는 자리에 앉았다. 상태창의 효율 바가 한 칸 더 차올랐다.'
+              },
+              {
+                type: 'system',
+                warn: false,
+                text: '[LIFE-OS] 최단 동선 준수 확인. 강의 집중도 보너스가 적용됩니다.'
+              }
+            ],
+            next: 'act3_lecture'
+          },
+          {
+            id: 'c2_shuttle',
+            mode: 'warmth',
+            label: '무거운 짐을 든 앞사람을 위해 출입문을 잡아주고 한 박자 늦게 계단을 오른다',
+            hint: '체력 -4 · 온기 +8 · 효율 -4% · 조각: 고맙다는 목례',
+            effects: { hp: -4, warmth: 8, wallet: 0, efficiency: -4 },
+            fragment: '고맙다는 목례',
+            proseFragment: '강의동 입구에서 누군가를 위해 문을 잡아주고 짧은 목례를 나누었으며,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '"감사합니다!" 짧은 인사를 건네받고 나니 무겁던 가방끈이 조금 가벼워진 기분이었다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 타인 배려로 인한 18초 지연 발생.'
+              }
+            ],
+            next: 'act3_lecture'
+          }
+        ]
+      },
+
+      act3_lecture: {
+        id: 'act3_lecture',
+        actBadge: '제3막 · 오전강의',
+        actSubtitle: '제3막 · 오전강의 // 10:30 AM · 전공 강의실 뒷줄',
+        time: '10:30',
+        bgClass: 'bg-noon',
+        title: '지친 동기 지훈과 구겨진 필기 노트',
+        clue: {
+          keyword: '꾸벅꾸벅 조는 지훈의 필기장',
+          innerMonologue: '밤새 편의점 야간 알바를 뛰고 온 동기 지훈의 노트에는 글씨 대신 삐뚤어진 볼펜 선만 길게 그어져 있다. 교수님의 퀴즈 공지가 막 칠판에 적히는 중이다.',
+          choice: {
+            id: 'c3_override',
+            mode: 'override',
+            label: '[내면 개입] 내 태블릿 필기 핵심 요약본을 포스트잇 한 장과 함께 슬쩍 밀어준다',
+            hint: '체력 -2 · 온기 +13 · 효율 -4% · 조각: 지훈의 포스트잇',
+            effects: { hp: -2, warmth: 13, wallet: 0, efficiency: -4 },
+            fragment: '지훈의 포스트잇',
+            proseFragment: '오전 강의실에서는 밤새 일하고 지친 동기 지훈에게 요약 노트를 슬쩍 건네주었고,',
+            reaction: [
+              {
+                type: 'dialogue',
+                speaker: '동기 지훈',
+                text: '"야… 진짜 살았다. 나 다음 주 퀴즈 범위 아예 놓칠 뻔했어. 점심에 내가 커피라도 살게."'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 학습 자산 무상 공유로 경쟁 우위 효율이 하락했습니다.'
+              }
+            ],
+            next: 'act4_lunch'
+          }
+        },
+        blocks: [
+          {
+            type: 'narration',
+            text: '오전 전공 수업이 한창인 강의실. 옆자리를 돌아보니 밤샘 아르바이트를 마치고 온 {{꾸벅꾸벅 조는 지훈의 필기장}}이 텅 비어 있다.'
+          },
+          {
+            type: 'dialogue',
+            speaker: '동기 지훈',
+            text: '"으… 미안, 지금 교수님 몇 페이지 설명하시는 거야? 눈이 자꾸 감기네…"'
+          },
+          {
+            type: 'system',
+            warn: false,
+            text: '[LIFE-OS] 교수님 핵심 강조 구간입니다. 타인 응대를 중단하고 개인 필기에 집중하십시오.'
+          }
+        ],
+        choices: [
+          {
+            id: 'c3_focus',
+            mode: 'efficient',
+            label: '"나도 지금 받아 적느라 바빠, 끝나고 사진 찍어가"라고 짧게 답하고 화면만 본다',
+            hint: '체력 -3 · 온기 -7 · 효율 +6% · 조각: 빈틈없는 PDF',
+            effects: { hp: -3, warmth: -7, wallet: 0, efficiency: 6 },
+            fragment: '빈틈없는 PDF',
+            proseFragment: '오전 강의 시간에는 옆자리의 한숨을 뒤로한 채 한 글자도 놓치지 않으려 화면만 파고들었고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '교수님의 농담까지 빠짐없이 받아 적었다. 완벽한 필기 파일이 저장되었지만 지훈은 멋쩍게 고개를 숙였다.'
+              },
+              {
+                type: 'system',
+                warn: false,
+                text: '[LIFE-OS] 학업 효율 극대화 달성. 목표 효율 90%에 한 걸음 더 다가섰습니다.'
+              }
+            ],
+            next: 'act4_lunch'
+          },
+          {
+            id: 'c3_whisper',
+            mode: 'warmth',
+            label: '교재 모서리에 지금 진도 페이지를 크게 적어 조용히 가리켜 준다',
+            hint: '체력 -2 · 온기 +8 · 효율 -3% · 조각: 연필로 쓴 페이지 번호',
+            effects: { hp: -2, warmth: 8, wallet: 0, efficiency: -3 },
+            fragment: '연필로 쓴 페이지 번호',
+            proseFragment: '오전 강의 중에는 조는 동기의 교재 모서리에 조용히 페이지 번호를 적어 알려주었고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '지훈이 정신을 차리고 고개를 끄덕였다. 10초 남짓한 작은 손짓이었지만 강의실 공기가 조금 부드러워졌다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 수업 중 주의 분산이 감지되었습니다.'
+              }
+            ],
+            next: 'act4_lunch'
+          }
+        ]
+      },
+
+      act4_lunch: {
+        id: 'act4_lunch',
+        actBadge: '제4막 · 점심시간',
+        actSubtitle: '제4막 · 점심시간 // 12:20 PM · 학생회관 식당 앞',
+        time: '12:20',
+        bgClass: 'bg-noon',
+        title: '10분 만에 삼키는 김밥과 따뜻한 국밥 한 그릇',
+        clue: {
+          keyword: '식권 자판기 옆 벤치',
+          innerMonologue: '점심시간 인파에서 한 발 비켜난 벤치에 지훈이 앉아 편의점 삼각김밥 하나를 뜯으려다 망설이고 있다. 내 체크카드 잔고는 아직 15,000원이다.',
+          choice: {
+            id: 'c4_override',
+            mode: 'override',
+            label: '[내면 개입] "혼자 먹으면 맛없잖아"라며 따뜻한 순대국밥 두 그릇을 시켜 함께 마주 앉는다',
+            hint: '체력 +14 · 온기 +15 · 지갑 -8,500원 · 효율 -6% · 조각: 김 서린 뚝배기',
+            effects: { hp: 14, warmth: 15, wallet: -8500, efficiency: -6 },
+            fragment: '김 서린 뚝배기',
+            proseFragment: '정오에는 지갑 잔고를 계산하는 대신 동기들과 김 서린 국밥 한 그릇을 나누며 크게 웃었고,',
+            reaction: [
+              {
+                type: 'dialogue',
+                speaker: '동기 지훈',
+                text: '"야, 너 생활비도 빠듯할 텐데… 진짜 고맙다. 다음 달 알바비 들어오면 내가 무조건 쏠게!"'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 비합리적 지출(-8,500원) 및 식사 시간 초과로 효율이 급락합니다.'
+              }
+            ],
+            next: 'act5_rain'
+          }
+        },
+        blocks: [
+          {
+            type: 'narration',
+            text: '정오의 학생회관은 식권을 뽑으려는 학생들로 북적인다. {{식권 자판기 옆 벤치}} 너머로 오후 팀플 미팅 시간표가 시계처럼 재깍거린다.'
+          },
+          {
+            type: 'system',
+            warn: false,
+            text: '[LIFE-OS] 권장 점심 예산: 4,500원 이하 / 권장 식사 시간: 12분 이내. 잔고와 시간을 보존하십시오.'
+          }
+        ],
+        choices: [
+          {
+            id: 'c4_kimbap',
+            mode: 'efficient',
+            label: '4,000원짜리 참치김밥 한 줄을 사서 자리에서 10분 만에 해치우고 자료를 본다',
+            hint: '체력 -3 · 온기 -7 · 지갑 -4,000원 · 효율 +6% · 조각: 구겨진 영수증',
+            effects: { hp: -3, warmth: -7, wallet: -4000, efficiency: 6 },
+            fragment: '구겨진 영수증',
+            proseFragment: '정오에는 10분 만에 김밥 한 줄로 허기를 때우며 오후 일정표를 점검했고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '지갑 잔고도 아끼고 오후 준비 시간도 30분이나 벌었다. 다만 무슨 맛으로 먹었는지조차 기억나지 않았다.'
+              },
+              {
+                type: 'system',
+                warn: false,
+                text: '[LIFE-OS] 식비 및 시간 최적화 완료. 효율 지수가 안정적으로 상승합니다.'
+              }
+            ],
+            next: 'act5_rain'
+          },
+          {
+            id: 'c4_udon',
+            mode: 'warmth',
+            label: '창가 자리에 혼자 앉아 따뜻한 우동 한 그릇을 천천히 먹으며 창밖 구름을 본다',
+            hint: '체력 +8 · 온기 +8 · 지갑 -6,000원 · 효율 -4% · 조각: 따뜻한 우동 국물',
+            effects: { hp: 8, warmth: 8, wallet: -6000, efficiency: -4 },
+            fragment: '따뜻한 우동 국물',
+            proseFragment: '정오에는 창가 자리에 앉아 따뜻한 우동 국물로 언 몸을 녹이며 잠시 하늘을 바라보았고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '뜨끈한 국물이 목을 타고 내려가자 오전 내내 긴장했던 어깨가 서서히 풀렸다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 식사 시간 28분 소요. 권장 기준을 초과했습니다.'
+              }
+            ],
+            next: 'act5_rain'
+          }
+        ]
+      },
+
+      act5_rain: {
+        id: 'act5_rain',
+        actBadge: '제5막 · 오후소나기',
+        actSubtitle: '제5막 · 오후소나기 // 03:50 PM · 정문 앞 낡은 포장마차',
+        time: '15:50',
+        bgClass: 'bg-rain',
+        title: '예고 없는 소나기와 포장마차 할머니의 천막',
+        clue: {
+          keyword: '비에 젖은 종이박스',
+          innerMonologue: '갑작스러운 소나기에 정문 앞 붕어빵 포장마차 할머니가 빗물에 젖어가는 종이박스를 혼자 급히 옮기려 애쓰고 계신다.',
+          choice: {
+            id: 'c5_override',
+            mode: 'override',
+            label: '[내면 개입] 우산을 접어두고 할머니가 젖은 박스를 천막 안으로 옮기는 걸 함께 돕는다',
+            hint: '체력 -4 · 온기 +16 · 효율 -5% · 조각: 눅눅한 종이봉투',
+            effects: { hp: -4, warmth: 16, wallet: 0, efficiency: -5 },
+            fragment: '눅눅한 종이봉투',
+            proseFragment: '오후의 소나기 속에서는 정문 앞 포장마차 할머니의 젖은 박스를 함께 옮기고 덤으로 주신 붕어빵 온기를 손에 쥐었으며,',
+            reaction: [
+              {
+                type: 'dialogue',
+                speaker: '정문 포장마차 할머니',
+                text: '"아이고 학생, 옷 다 젖는데 고마워서 어쩌나. 이거 방금 구운 건데 주머니에 넣고 손이라도 녹여."'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 예상치 못한 물리 노동 및 귀가 지연 발생.'
+              }
+            ],
+            next: 'act6_evening'
+          }
+        },
+        blocks: [
+          {
+            type: 'narration',
+            text: '오후 수업을 마치고 정문을 나서는 순간, 먹구름에서 굵은 소나기가 쏟아졌다. 천막 아래서는 할머니가 {{비에 젖은 종이박스}}를 끌어안고 분주히 움직이고 계신다.'
+          },
+          {
+            type: 'system',
+            warn: false,
+            text: '[LIFE-OS] 기상 변수 감지. 즉시 자취방으로 복귀해 저녁 과제 블록을 시작하면 목표 효율 90% 달성이 유력합니다.'
+          }
+        ],
+        choices: [
+          {
+            id: 'c5_sprint',
+            mode: 'efficient',
+            label: '우산을 깊게 눌러쓰고 빗웅덩이를 피해 자취방 책상까지 곧장 뛰어간다',
+            hint: '체력 -10 · 온기 -6 · 효율 +6% · 조각: 젖은 운동화 끝',
+            effects: { hp: -10, warmth: -6, wallet: 0, efficiency: 6 },
+            fragment: '젖은 운동화 끝',
+            proseFragment: '오후의 소나기 속에서도 계획표가 어긋날까 걸음을 재촉해 책상 앞에 앉았으며,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '신발 끝이 축축하게 젖었지만 계획된 오후 4시 10분 공부 시작 시각을 정확히 지켜냈다.'
+              },
+              {
+                type: 'system',
+                warn: false,
+                text: '[LIFE-OS] 기상 변수 방어 성공. 효율 수치가 상승합니다.'
+              }
+            ],
+            next: 'act6_evening'
+          },
+          {
+            id: 'c5_shelter',
+            mode: 'warmth',
+            label: '천막 처마 아래 잠시 멈춰 서서 3,000원어치 붕어빵을 사며 빗소리를 듣는다',
+            hint: '체력 +4 · 온기 +10 · 지갑 -3,000원 · 효율 -4% · 조각: 처마 밑 빗소리',
+            effects: { hp: 4, warmth: 10, wallet: -3000, efficiency: -4 },
+            fragment: '처마 밑 빗소리',
+            proseFragment: '오후의 소나기 앞에서는 천막 아래 잠시 멈춰 서서 빗소리와 붕어빵의 온기를 음미했으며,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '후드득 천막을 두드리는 빗소리를 들으며 따뜻한 팥앙금을 베어 물자 하루의 피로가 잠시 멎었다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 비계획 휴식 7분 소요.'
+              }
+            ],
+            next: 'act6_evening'
+          }
+        ]
+      },
+
+      act6_evening: {
+        id: 'act6_evening',
+        actBadge: '제6막 · 저녁과제',
+        actSubtitle: '제6막 · 저녁과제 // 07:40 PM · 스탠드 불빛 아래 자취방',
+        time: '19:40',
+        bgClass: 'bg-evening',
+        title: '식어버린 캔커피와 휴대폰의 부재중 메시지',
+        clue: {
+          keyword: '화면 구석의 엄마 메시지',
+          innerMonologue: '노트북 화면 오른쪽 아래에 조용히 뜬 알림창. "충주는 비 많이 온다던데 밥은 챙겨 먹었니? 목소리 듣고 싶네." 오늘 하루 내 이름을 다정하게 불러준 첫 문장이다.',
+          choice: {
+            id: 'c6_override',
+            mode: 'override',
+            label: '[내면 개입] 리포트 창을 잠시 내리고 전화를 걸어 엄마와 10분간 시시콜콜한 안부를 나눈다',
+            hint: '체력 +9 · 온기 +16 · 효율 -5% · 조각: 수화기 너머 웃음소리',
+            effects: { hp: 9, warmth: 16, wallet: 0, efficiency: -5 },
+            fragment: '수화기 너머 웃음소리',
+            proseFragment: '저녁이 깊어서는 키보드에서 손을 떼고 다정한 목소리와 오늘의 시시콜콜한 안부를 나누었고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '"별일 없으면 됐어, 너무 애쓰지 말고 일찍 자." 수화기 너머의 다정한 목소리에 하루 종일 웅크렸던 마음이 스르르 녹는다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 과제 생산성 0% 구간이 10분간 지속되었습니다.'
+              }
+            ],
+            next: 'act7_midnight'
+          }
+        },
+        blocks: [
+          {
+            type: 'narration',
+            text: '저녁 7시 40분. 눈이 뻑뻑하고 목덜미가 뻣뻣하다. 자정 마감인 리포트는 거의 마무리되었지만, 상태창은 마지막 1%의 효율까지 채우라고 재촉한다. 그때 {{화면 구석의 엄마 메시지}}가 반짝인다.'
+          },
+          {
+            type: 'system',
+            warn: true,
+            text: '[LIFE-OS] 집중력 저하 감지. 캔커피 섭취 후 최종 오탈자 검토를 진행하면 목표 효율 90%에 바짝 다가섭니다.'
+          }
+        ],
+        choices: [
+          {
+            id: 'c6_coffee',
+            mode: 'efficient',
+            label: '"바빠서 나중에 전화할게"라고 짧게 답장하고 캔커피를 마시며 문서를 끝까지 다듬는다',
+            hint: '체력 -12 · 온기 -8 · 지갑 -2,000원 · 효율 +6% · 조각: 식어버린 캔커피',
+            effects: { hp: -12, warmth: -8, wallet: -2000, efficiency: 6 },
+            fragment: '식어버린 캔커피',
+            proseFragment: '저녁이 깊어서는 식어버린 캔커피로 피로를 누른 채 마지막 오탈자까지 지워냈고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '심장이 빠르게 뛰고 손끝이 미세하게 떨렸지만 문서는 완벽해졌다. 상태창의 효율 바가 90% 선 바로 아래까지 차올랐다.'
+              },
+              {
+                type: 'system',
+                warn: false,
+                text: '[LIFE-OS] 최종 검토 완료. 자정 결산까지 단 한 번의 선택만 남았습니다.'
+              }
+            ],
+            next: 'act7_midnight'
+          },
+          {
+            id: 'c6_stretch',
+            mode: 'warmth',
+            label: '짧은 음성 메시지를 남긴 뒤 5분간 창밖 야경을 보며 뻣뻣한 어깨를 풀어준다',
+            hint: '체력 +5 · 온기 +9 · 효율 -4% · 조각: 호암지 밤바람',
+            effects: { hp: 5, warmth: 9, wallet: 0, efficiency: -4 },
+            fragment: '호암지 밤바람',
+            proseFragment: '저녁에는 잠시 스탠드 불빛에서 벗어나 밤바람을 맞으며 지친 어깨를 다독였고,',
+            reaction: [
+              {
+                type: 'narration',
+                text: '깊게 숨을 내쉬자 모니터 화면에만 갇혀 있던 시야가 다시 넓어졌다.'
+              },
+              {
+                type: 'system',
+                warn: true,
+                text: '[WARNING: 측정 불가 데이터 감지] 야간 작업 리듬이 일시 정지되었습니다.'
+              }
+            ],
+            next: 'act7_midnight'
+          }
+        ]
+      },
+
+      act7_midnight: {
+        id: 'act7_midnight',
+        actBadge: '제7막 · 자정결산',
+        actSubtitle: '제7막 · 자정결산 // 11:45 PM · 자정 15분 전의 갈림길',
+        time: '23:45',
+        bgClass: 'bg-night',
+        title: '자정 직전, 상태창이 내민 마지막 채점표',
+        clue: {
+          keyword: '책상 위 작은 수첩',
+          innerMonologue: '상태창의 푸른 숫자들 아래로, 한 번도 펼치지 못한 내 작은 종이 수첩이 놓여 있다. 오늘 내가 누구와 웃었고 무엇을 느꼈는지 적어 내려갈 빈 페이지다.',
+          choice: {
+            id: 'c7_override',
+            mode: 'override',
+            label: '[내면 개입] 상태창의 경고를 끄고 작은 수첩을 펼쳐 오늘 내가 살아낸 다정한 문장을 적는다',
+            hint: '체력 +12 · 온기 +20 · [SYSTEM HUD: 측정 불가 강제 종료]',
+            effects: { hp: 12, warmth: 20, wallet: 0, efficiency: -20 },
+            fragment: '손글씨 일기 한 줄',
+            proseFragment: '자정 15분 전에는 차가운 상태창 대신 작은 수첩을 펼쳐 오늘 내가 살아낸 다정한 순간들을 손글씨로 눌러 적었다.',
+            isClimaxChoice: true,
+            climaxType: 'liberation'
+          }
+        },
+        blocks: [
+          {
+            type: 'narration',
+            text: '밤 11시 45분. 자정까지 남은 시간은 단 15분. 시야 한가운데 상태창이 붉고 푸른 선을 긋고 나타났다. 책상 구석에는 {{책상 위 작은 수첩}}이 조용히 놓여 있다.'
+          },
+          {
+            type: 'system',
+            warn: true,
+            text: '[LIFE-OS] 최종 결산 임박. 지금 휴식을 취할 경우 목표 효율 90% 달성이 영구적으로 불가능해집니다.'
+          },
+          {
+            type: 'narration',
+            text: '조용한 자취방 안, 노트북 팬 돌아가는 소리와 내 숨소리가 겹친다. 나는 어떤 모습으로 오늘의 마지막 페이지를 닫을까.'
+          }
+        ],
+        choices: [
+          {
+            id: 'c7_lock_efficiency',
+            mode: 'efficient',
+            label: '감긴 눈을 비비며 내일 예습 자료까지 열어 자정 종소리와 함께 효율 수치를 완성한다',
+            hint: '체력 -18 · 온기 -10 · 효율 +8% · 조각: 100% 시스템 로그',
+            effects: { hp: -18, warmth: -10, wallet: 0, efficiency: 8 },
+            fragment: '100% 시스템 로그',
+            proseFragment: '자정이 울리는 순간까지 내일의 예습창을 열어 둔 채 완벽한 효율 수치를 지켜냈다.',
+            isClimaxChoice: true,
+            climaxType: 'efficiency'
+          },
+          {
+            id: 'c7_embrace_warmth',
+            mode: 'warmth',
+            label: '노트북을 덮고 스탠드를 끈 뒤 "오늘도 충분히 잘 살았다"고 속삭이며 잠자리에 든다',
+            hint: '체력 +10 · 온기 +16 · [WARNING: 목표 효율 달성 불가]',
+            effects: { hp: 10, warmth: 16, wallet: 0, efficiency: -15 },
+            fragment: '꺼진 스탠드의 여운',
+            proseFragment: '자정 15분 전에는 기꺼이 노트북을 덮고 오늘 하루를 살아낸 나 자신에게 수고했다는 인사를 건넸다.',
+            isClimaxChoice: true,
+            climaxType: 'liberation'
+          }
+        ]
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 4. 4가지 엔딩 데이터
+     * ============================================================================
+     */
+    const ENDINGS = {
+      beyond_warmth: {
+        id: 'beyond_warmth',
+        number: '01',
+        shortTitle: '숫자 너머의 온기',
+        badge: 'ENDING 01 // BEYOND NUMBERS',
+        title: '《숫자 너머의 온기》',
+        isLiberation: true,
+        hint: '온기 75 이상 & 자정 전 상태창을 끄고 나만의 문장을 남김',
+        meaning: '세상은 너의 하루를 학점과 효율이라는 숫자로 채점하려 들지만, 정작 너를 살아가게 하는 건 시스템이 ‘오류’라고 부르는 비효율적인 온기다. 측정할 수 없는 것들이 모여 비로소 하루를 완성한다.'
+      },
+      after_rain_breath: {
+        id: 'after_rain_breath',
+        number: '02',
+        shortTitle: '비 온 뒤의 숨 고르기',
+        badge: 'ENDING 02 // AFTER THE RAIN',
+        title: '《비 온 뒤의 숨 고르기》',
+        isLiberation: true,
+        hint: '자정 전 노트북을 덮고 나만의 호흡을 되찾음',
+        meaning: '하루 종일 숫자를 쫓아 숨 가쁘게 달렸더라도, 마지막 순간에 스스로 멈춰 숨을 고를 수 있다면 그날의 주인은 여전히 너다. 완벽하지 않아도 괜찮다는 한 문장이 내일의 너를 지킨다.'
+      },
+      perfect_wrong_note: {
+        id: 'perfect_wrong_note',
+        number: '03',
+        shortTitle: '완벽한 오답노트',
+        badge: 'ENDING 03 // SYSTEM REPORT 100%',
+        title: '《완벽한 오답노트》',
+        isLiberation: false,
+        hint: '체력을 유지한 채 목표 효율 90% 이상 달성',
+        meaning: '모든 수치와 목표 효율을 완벽하게 달성했지만, 상태창의 숫자를 걷어내자 오늘 당신이 누구와 웃었고 무엇을 느꼈는지 적어 내려갈 문장은 단 한 줄도 남아 있지 않았다.'
+      },
+      dawn_sentence: {
+        id: 'dawn_sentence',
+        number: '04',
+        shortTitle: '새벽을 여는 한 문장',
+        badge: 'ENDING 04 // DAWN RECOVERY',
+        title: '《새벽을 여는 한 문장》',
+        isLiberation: true,
+        hint: '무리한 일정으로 체력(HP)이 0에 도달',
+        meaning: '숫자를 채우려 몸을 밀어붙인 끝에 결국 책상 위에서 잠들고 말았다. 0이 되어버린 체력 게이지가 알려주는 건 실패가 아니라, 이제는 너 자신을 가장 먼저 돌봐야 한다는 조용한 신호다.'
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 5. 상태 관리 & 도감 저장
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'life_os_7act_unmeasured_v5';
+
+    const state = {
+      stats: { hp: 60, warmth: 40, wallet: 15000, efficiency: 72 },
+      fragments: [],
+      proseFragments: [],
+      historyLog: [],
+      currentNodeId: 'act1_alarm',
+      phase: 'narrative',
+      clueDiscovered: false,
+      activeBlocks: [],
+      activeChoices: [],
+      nextNodeId: null,
+      typingTimer: null,
+      isTyping: false,
+      showSystemLog: true,
+      unlockedEndings: []
+    };
+
+    function loadUnlockedEndings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.unlockedEndings = parsed;
+        }
+      } catch (e) {}
+      updateCollectionCounters();
+      renderEndingPills('titleEndingPills');
+    }
+
+    function saveUnlockedEnding(endingId) {
+      const isNew = !state.unlockedEndings.includes(endingId);
+      if (isNew) {
+        state.unlockedEndings.push(endingId);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.unlockedEndings));
+        } catch (e) {}
+      }
+      updateCollectionCounters();
+      return isNew;
+    }
+
+    function updateCollectionCounters() {
+      const countText = `${state.unlockedEndings.length}/4`;
+      ['titleCollectionCount', 'hudCollectionCount', 'endingCollectionCount', 'modalCollectionCount'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = countText;
+      });
+    }
+
+    function renderEndingPills(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const keys = ['beyond_warmth', 'after_rain_breath', 'perfect_wrong_note', 'dawn_sentence'];
+      container.innerHTML = keys.map((k) => {
+        const end = ENDINGS[k];
+        const unlocked = state.unlockedEndings.includes(k);
+        return unlocked
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-400/20 text-amber-200 border border-amber-300/35">✓ ${end.shortTitle}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-900/80 text-slate-500 border border-slate-800">🔒 ???</span>`;
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 6. HUD 업데이트 & 시각 피드백
+     * ============================================================================
+     */
+    function showToast(message, tone = 'cyan') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const toneClass = tone === 'warn'
+        ? 'bg-rose-950/90 border-rose-500/60 text-rose-100'
+        : tone === 'amber'
+          ? 'bg-amber-950/90 border-amber-400/60 text-amber-100'
+          : 'bg-slate-900/90 border-sky-400/40 text-sky-100';
+
+      toast.className = `px-3.5 py-2 rounded-xl text-xs font-mono shadow-lg border backdrop-blur-md transition-all duration-300 opacity-0 ${toneClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 280);
+      }, 2200);
+    }
+
+    function setBackground(bgClass) {
+      document.getElementById('sceneBg').className = `scene-bg ${bgClass}`;
+    }
+
+    function formatShortWallet(amount) {
+      if (amount >= 10000) {
+        const man = (amount / 10000).toFixed(amount % 10000 === 0 ? 0 : 1);
+        return `${man}만`;
+      }
+      return `${amount.toLocaleString('ko-KR')}`;
+    }
+
+    function resetHudAppearance() {
+      const configs = [
+        { key: 'hp', label: '체력', labelClass: 'font-bold text-rose-300', valClass: 'font-mono font-bold text-white', barClass: 'h-full bg-rose-400 rounded-full transition-all duration-500', cardBorder: 'border-slate-700/60' },
+        { key: 'warmth', label: '온기', labelClass: 'font-bold text-amber-300', valClass: 'font-mono font-bold text-white', barClass: 'h-full bg-amber-400 rounded-full transition-all duration-500', cardBorder: 'border-slate-700/60' },
+        { key: 'wallet', label: '지갑', labelClass: 'font-bold text-emerald-300', valClass: 'font-mono font-bold text-emerald-200', barClass: 'h-full bg-emerald-400 rounded-full transition-all duration-500', cardBorder: 'border-slate-700/60' },
+        { key: 'efficiency', label: '효율', labelClass: 'font-bold text-sky-300', valClass: 'font-mono font-bold text-sky-200', barClass: 'h-full bg-sky-400 rounded-full transition-all duration-500', cardBorder: 'border-sky-500/40' }
+      ];
+      configs.forEach((c) => {
+        const card = document.getElementById(`statCard-${c.key}`);
+        card.className = `relative bg-slate-900/85 border ${c.cardBorder} rounded-xl px-2 py-1 transition-all`;
+        const lbl = document.getElementById(`statLabel-${c.key}`);
+        lbl.className = c.labelClass;
+        lbl.textContent = c.label;
+        document.getElementById(`statVal-${c.key}`).className = c.valClass;
+        document.getElementById(`statBar-${c.key}`).className = c.barClass;
+      });
+    }
+
+    function spawnStatDelta(statKey, delta) {
+      if (!delta) return;
+      const card = document.getElementById(`statCard-${statKey}`);
+      if (!card) return;
+      const badge = document.createElement('div');
+      const isPositive = delta > 0;
+      badge.className = `stat-delta-badge ${
+        isPositive
+          ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50'
+          : 'bg-rose-500/25 text-rose-300 border border-rose-400/50'
+      }`;
+      if (statKey === 'wallet') {
+        badge.textContent = `${isPositive ? '+' : ''}${delta.toLocaleString('ko-KR')}`;
+      } else if (statKey === 'efficiency') {
+        badge.textContent = `${isPositive ? '+' : ''}${delta}%`;
+      } else {
+        badge.textContent = `${isPositive ? '+' : ''}${delta}`;
+      }
+      card.appendChild(badge);
+      setTimeout(() => badge.remove(), 1300);
+    }
+
+    function updateHudUI(deltas = null) {
+      const { hp, warmth, wallet, efficiency } = state.stats;
+
+      document.getElementById('statVal-hp').textContent = hp;
+      document.getElementById('statBar-hp').style.width = `${Math.max(0, Math.min(100, hp))}%`;
+
+      document.getElementById('statVal-warmth').textContent = warmth;
+      document.getElementById('statBar-warmth').style.width = `${Math.max(0, Math.min(100, warmth))}%`;
+
+      document.getElementById('statVal-wallet').textContent = formatShortWallet(wallet);
+      const walletPct = Math.max(0, Math.min(100, Math.round((wallet / 20000) * 100)));
+      document.getElementById('statBar-wallet').style.width = `${walletPct}%`;
+
+      document.getElementById('statVal-efficiency').textContent = `${efficiency}%`;
+      document.getElementById('statBar-efficiency').style.width = `${Math.max(0, Math.min(100, efficiency))}%`;
+      document.getElementById('statBar-efficiency').className = efficiency >= 90
+        ? 'h-full bg-emerald-400 rounded-full transition-all duration-500'
+        : 'h-full bg-sky-400 rounded-full transition-all duration-500';
+
+      if (deltas) {
+        ['hp', 'warmth', 'wallet', 'efficiency'].forEach((k) => {
+          if (deltas[k]) spawnStatDelta(k, deltas[k]);
+        });
+      }
+
+      const tagsRow = document.getElementById('statusTagsRow');
+      if (state.fragments.length === 0) {
+        tagsRow.innerHTML = `
+          <span class="font-mono text-slate-500">[기억의 조각]</span>
+          <span class="text-slate-500 italic">사소한 감각과 물건이 밤의 문장으로 엮입니다.</span>
+        `;
+      } else {
+        tagsRow.innerHTML = `<span class="font-mono text-amber-300/90">[기억의 조각]</span>` +
+          state.fragments.map((f) => `<span class="px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-200 border border-amber-300/30">✦ ${f}</span>`).join('');
+      }
+    }
+
+    function applyEffects(effects, choice) {
+      const currentNode = STORY_NODES[state.currentNodeId];
+      state.stats.hp = Math.max(0, Math.min(100, state.stats.hp + (effects.hp || 0)));
+      state.stats.warmth = Math.max(0, Math.min(100, state.stats.warmth + (effects.warmth || 0)));
+      state.stats.wallet = Math.max(0, Math.min(100000, state.stats.wallet + (effects.wallet || 0)));
+      state.stats.efficiency = Math.max(0, Math.min(100, state.stats.efficiency + (effects.efficiency || 0)));
+
+      if (choice.fragment) state.fragments.push(choice.fragment);
+      if (choice.proseFragment) state.proseFragments.push(choice.proseFragment);
+
+      state.historyLog.push({
+        time: currentNode ? currentNode.time : '23:45',
+        act: currentNode ? currentNode.actBadge : '결산',
+        choiceLabel: choice.label,
+        hint: choice.hint,
+        mode: choice.mode
+      });
+
+      updateHudUI(effects);
+
+      if (choice.mode === 'warmth' || choice.mode === 'override') {
+        SoundFX.playWarmthGlitch();
+        const vp = document.getElementById('mainViewport');
+        vp.classList.remove('glitch-shake');
+        void vp.offsetWidth;
+        vp.classList.add('glitch-shake');
+        showToast('[WARNING] 측정 불가 데이터 감지 // 목표 효율 하락', 'warn');
+      } else {
+        SoundFX.playEfficient();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. 본문 타이핑 + 키워드 클릭 OVERRIDE 해금 + 선택지 렌더링
+     * ============================================================================
+     */
+    function clearTypingTimer() {
+      if (state.typingTimer) {
+        clearInterval(state.typingTimer);
+        state.typingTimer = null;
+      }
+      state.isTyping = false;
+    }
+
+    function getVisibleBlocks(blocks) {
+      if (state.showSystemLog) return blocks;
+      const filtered = blocks.filter((b) => b.type !== 'system');
+      return filtered.length > 0 ? filtered : blocks;
+    }
+
+    function formatRichText(rawText) {
+      return rawText.replace(/\{\{(.+?)\}\}/g, (_, kw) => {
+        return `<span class="clue-keyword ${state.clueDiscovered ? 'discovered' : ''}" onclick="triggerClueOverride(event)" title="클릭하여 내면의 단서 확인">${kw}</span>`;
+      });
+    }
+
+    function buildBlockElement(block) {
+      const el = document.createElement('div');
+      if (block.type === 'system') {
+        el.className = `${block.warn ? 'system-box-warn text-rose-200' : 'system-box-cyan text-sky-200'} rounded-xl px-3 py-2 font-mono text-xs leading-relaxed`;
+      } else if (block.type === 'dialogue') {
+        el.className = 'bg-slate-900/75 border-l-4 border-amber-300/85 rounded-r-xl px-3 py-2';
+        const speakerEl = document.createElement('div');
+        speakerEl.className = 'font-sans text-[11px] font-bold text-amber-300 mb-0.5';
+        speakerEl.textContent = block.speaker;
+        el.appendChild(speakerEl);
+      } else if (block.type === 'inner') {
+        el.className = 'inner-voice-box rounded-r-xl px-3 py-2 text-amber-100 text-[13px] sm:text-[14px]';
+        const tagEl = document.createElement('div');
+        tagEl.className = 'font-mono text-[10.5px] font-bold text-amber-300 mb-0.5';
+        tagEl.textContent = '✦ OVERRIDE // 내면의 목소리';
+        el.appendChild(tagEl);
+      } else {
+        el.className = 'text-slate-200';
+      }
+      const p = document.createElement('p');
+      el.appendChild(p);
+      return { wrapper: el, textTarget: p };
+    }
+
+    function renderBlocksWithTypewriter(blocks, onComplete) {
+      clearTypingTimer();
+      const visibleBlocks = getVisibleBlocks(blocks);
+      const container = document.getElementById('narrativeContent');
+      container.innerHTML = '';
+
+      const skipBadge = document.getElementById('skipHintBadge');
+      state.isTyping = true;
+      skipBadge.classList.remove('hidden');
+
+      let blockIdx = 0;
+      let charIdx = 0;
+      let currentObjs = buildBlockElement(visibleBlocks[0]);
+      currentObjs.textTarget.classList.add('typing-cursor');
+      container.appendChild(currentObjs.wrapper);
+
+      state.typingTimer = setInterval(() => {
+        const currentBlock = visibleBlocks[blockIdx];
+        const cleanText = currentBlock.text.replace(/\{\{|\}\}/g, '');
+        if (charIdx < cleanText.length) {
+          currentObjs.textTarget.textContent += cleanText[charIdx];
+          charIdx++;
+        } else {
+          currentObjs.textTarget.classList.remove('typing-cursor');
+          currentObjs.textTarget.innerHTML = formatRichText(currentBlock.text);
+          blockIdx++;
+          charIdx = 0;
+          if (blockIdx < visibleBlocks.length) {
+            currentObjs = buildBlockElement(visibleBlocks[blockIdx]);
+            currentObjs.textTarget.classList.add('typing-cursor');
+            container.appendChild(currentObjs.wrapper);
+          } else {
+            clearTypingTimer();
+            skipBadge.classList.add('hidden');
+            onComplete();
+          }
+        }
+      }, 13);
+    }
+
+    function handleNarrativeClick(event) {
+      if (event && event.target && event.target.classList.contains('clue-keyword')) return;
+      if (!state.isTyping) return;
+      clearTypingTimer();
+      const visibleBlocks = getVisibleBlocks(state.activeBlocks);
+      const container = document.getElementById('narrativeContent');
+      container.innerHTML = '';
+      visibleBlocks.forEach((block) => {
+        const { wrapper, textTarget } = buildBlockElement(block);
+        textTarget.innerHTML = formatRichText(block.text);
+        container.appendChild(wrapper);
+      });
+      document.getElementById('skipHintBadge').classList.add('hidden');
+      if (state.phase === 'narrative') {
+        renderChoices(state.activeChoices);
+      } else {
+        renderContinueButton(state.nextNodeId);
+      }
+    }
+
+    function triggerClueOverride(event) {
+      if (event) event.stopPropagation();
+      const node = STORY_NODES[state.currentNodeId];
+      if (!node || !node.clue || state.phase !== 'narrative') return;
+
+      if (state.isTyping) {
+        handleNarrativeClick(null);
+      }
+
+      if (state.clueDiscovered) return;
+      state.clueDiscovered = true;
+      SoundFX.playClueOverride();
+
+      document.querySelectorAll('.clue-keyword').forEach((el) => el.classList.add('discovered'));
+
+      const container = document.getElementById('narrativeContent');
+      const innerBlock = { type: 'inner', text: node.clue.innerMonologue };
+      const { wrapper, textTarget } = buildBlockElement(innerBlock);
+      wrapper.classList.add('choice-enter');
+      textTarget.textContent = node.clue.innerMonologue;
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+
+      state.activeChoices = [...node.choices, node.clue.choice];
+      renderChoices(state.activeChoices);
+      showToast('✦ 내면의 단서 발견! 제3의 선택지 [OVERRIDE] 해금', 'amber');
+    }
+
+    function renderChoices(choices) {
+      const container = document.getElementById('choicesContainer');
+      const isThree = choices.length >= 3;
+      container.className = isThree
+        ? 'flex-shrink-0 grid grid-cols-1 md:grid-cols-3 gap-2'
+        : 'flex-shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-2';
+      container.innerHTML = '';
+
+      choices.forEach((choice, idx) => {
+        const isOverride = choice.mode === 'override';
+        const isWarmth = choice.mode === 'warmth';
+        const btn = document.createElement('button');
+        btn.id = `choiceBtn-${idx}`;
+        btn.style.animationDelay = `${idx * 45}ms`;
+
+        let cardTheme = 'hover:bg-sky-950/40 hover:border-sky-400/60';
+        let badgeTheme = 'bg-sky-500/20 border border-sky-400/40 text-sky-300 group-hover:bg-sky-400 group-hover:text-slate-950';
+        let titleTheme = 'group-hover:text-sky-100';
+        let hintTheme = 'text-sky-300/90';
+
+        if (isOverride) {
+          cardTheme = 'bg-amber-950/35 border-amber-400/60 hover:bg-amber-900/45 hover:border-amber-300 shadow-lg shadow-amber-500/10';
+          badgeTheme = 'bg-amber-400 border border-amber-200 text-slate-950';
+          titleTheme = 'text-amber-100 group-hover:text-white';
+          hintTheme = 'text-amber-300 font-semibold';
+        } else if (isWarmth) {
+          cardTheme = 'hover:bg-amber-950/30 hover:border-amber-300/55';
+          badgeTheme = 'bg-amber-400/20 border border-amber-300/40 text-amber-200 group-hover:bg-amber-300 group-hover:text-slate-950';
+          titleTheme = 'group-hover:text-amber-100';
+          hintTheme = 'text-amber-300/90';
+        }
+
+        btn.className = `choice-enter opacity-0 text-left glass-panel rounded-2xl p-2.5 sm:p-3 transition-all group flex flex-col justify-between ${cardTheme}`;
+        btn.onclick = () => selectChoice(choice);
+
+        btn.innerHTML = `
+          <div class="flex items-start gap-2">
+            <span class="flex-shrink-0 w-5 h-5 rounded-md font-mono text-[11px] font-bold flex items-center justify-center mt-0.5 transition ${badgeTheme}">
+              ${idx + 1}
+            </span>
+            <div class="font-bold text-xs sm:text-[12.5px] text-white leading-snug ${titleTheme}">
+              ${choice.label}
+            </div>
+          </div>
+          <div class="mt-1.5 pt-1.5 border-t border-slate-700/50 font-mono text-[10px] truncate ${hintTheme}">
+            ${choice.hint}
+          </div>
+        `;
+
+        container.appendChild(btn);
+      });
+    }
+
+    function selectChoice(choice) {
+      applyEffects(choice.effects, choice);
+
+      if (state.stats.hp <= 0) {
+        triggerClimaxResolution('burnout');
+        return;
+      }
+
+      if (choice.isClimaxChoice) {
+        triggerClimaxResolution(choice.climaxType);
+        return;
+      }
+
+      state.phase = 'reaction';
+      state.activeBlocks = choice.reaction;
+      state.nextNodeId = choice.next;
+      document.getElementById('choicesContainer').innerHTML = '';
+      document.getElementById('clueHintBadge').classList.add('hidden');
+
+      renderBlocksWithTypewriter(choice.reaction, () => {
+        renderContinueButton(choice.next);
+      });
+    }
+
+    function renderContinueButton(nextNodeId) {
+      const container = document.getElementById('choicesContainer');
+      container.className = 'flex-shrink-0 grid grid-cols-1';
+      container.innerHTML = '';
+
+      const nextNode = STORY_NODES[nextNodeId];
+      const btn = document.createElement('button');
+      btn.id = 'continueBtn';
+      btn.className = 'choice-enter opacity-0 w-full py-3 px-5 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-r from-sky-500/90 to-blue-600/90 hover:from-sky-400 hover:to-blue-500 text-white shadow-lg border border-sky-300/30 transition flex items-center justify-center gap-2';
+      btn.innerHTML = `<span>다음 시간으로 : ${nextNode.actBadge} (${nextNode.time})</span><span>→</span>`;
+      btn.onclick = () => loadStoryNode(nextNodeId);
+      container.appendChild(btn);
+    }
+
+    /**
+     * ============================================================================
+     * 8. 클라이맥스 해결 & "숫자 소거 + 나만의 7문장 일기 산문 완성" 엔딩 연출
+     * ============================================================================
+     */
+    function triggerClimaxResolution(climaxType) {
+      clearTypingTimer();
+
+      let endingId = 'after_rain_breath';
+      if (climaxType === 'burnout' || state.stats.hp <= 0) {
+        endingId = 'dawn_sentence';
+      } else if (climaxType === 'efficiency' && state.stats.efficiency >= 90) {
+        endingId = 'perfect_wrong_note';
+      } else if (climaxType === 'liberation' && state.stats.warmth >= 75) {
+        endingId = 'beyond_warmth';
+      } else {
+        endingId = 'after_rain_breath';
+      }
+
+      const ending = ENDINGS[endingId];
+      const isNew = saveUnlockedEnding(endingId);
+
+      document.getElementById('storyScreen').classList.add('hidden');
+      document.getElementById('storyScreen').classList.remove('flex');
+      document.getElementById('endingScreen').classList.remove('hidden');
+
+      document.getElementById('hudChapterBadge').textContent = '23:55 · 결산';
+      document.getElementById('hudTime').textContent = '23:55';
+      document.getElementById('endingBadge').textContent = ending.badge;
+      document.getElementById('endingTitle').textContent = ending.title;
+
+      const newTagEl = document.getElementById('endingNewTag');
+      if (isNew) newTagEl.classList.remove('hidden');
+      else newTagEl.classList.add('hidden');
+
+      const endingScreenEl = document.getElementById('endingScreen');
+      const diaryBox = document.getElementById('endingDiaryBox');
+      const themeBox = document.getElementById('endingThemeBox');
+      const proseEl = document.getElementById('endingDiaryProse');
+
+      if (ending.isLiberation) {
+        SoundFX.playNumberErasure();
+        setBackground('bg-ending-paper');
+
+        endingScreenEl.className = 'my-auto paper-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-2.5 transition-all duration-700';
+        diaryBox.className = 'rounded-2xl p-3.5 sm:p-4 mb-2 bg-amber-950/20 border border-amber-300/35 max-h-[34dvh] overflow-y-auto thin-scroll';
+        themeBox.className = 'rounded-2xl p-3 sm:p-3.5 mb-2 bg-gradient-to-r from-amber-400/15 to-transparent border border-amber-300/40';
+        document.getElementById('endingDiaryHeader').innerHTML = `
+          <span class="text-amber-300">23:55 // 오늘 당신의 7가지 선택과 조각으로 쓰인 일기</span>
+          <span class="text-rose-300/90">SYSTEM HUD: ERR // 측정 불가</span>
+        `;
+        document.getElementById('endingThemeLabel').className = 'font-mono text-[11px] font-bold text-amber-300 mb-0.5';
+        document.getElementById('endingThemeLabel').textContent = '✦ 오늘 밤이 남긴 문장';
+        document.getElementById('endingMeaningText').className = 'prose-literary text-xs sm:text-sm text-amber-100 leading-relaxed';
+
+        // 상단 4개 게이지 순차적 글리치 소거 연출
+        const keys = ['hp', 'warmth', 'wallet', 'efficiency'];
+        keys.forEach((k, i) => {
+          setTimeout(() => {
+            const card = document.getElementById(`statCard-${k}`);
+            card.classList.add('stat-erased');
+            document.getElementById(`statVal-${k}`).textContent = 'ERR';
+            document.getElementById(`statVal-${k}`).className = 'font-mono font-bold text-rose-400 text-[10px]';
+            document.getElementById(`statBar-${k}`).style.width = '0%';
+          }, i * 160);
+        });
+
+        const fragmentSummary = state.fragments.length > 0
+          ? `주머니와 마음속에 남은 '${state.fragments.join(', ')}'의 기억과 함께, `
+          : '';
+
+        const wovenDiary = endingId === 'dawn_sentence'
+          ? `오늘 나는 ${state.proseFragments.join(' ')} 결국 새벽 책상 위에서 눈을 감았지만, 멈춰 선 자리에서야 비로소 내 하루를 다정히 돌봐야 한다는 사실을 깨달았다.`
+          : `오늘 나는 ${state.proseFragments.join(' ')} ${fragmentSummary}상태창의 차가운 숫자는 모두 꺼졌지만, 이 밤에 남은 다정한 문장들이 내일의 나를 다시 걷게 할 것이다.`;
+
+        typeEndingProse(proseEl, wovenDiary);
+      } else {
+        SoundFX.playColdReport();
+        setBackground('bg-ending-cold');
+
+        endingScreenEl.className = 'my-auto glass-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-2.5 border-sky-500/40';
+        diaryBox.className = 'rounded-2xl p-3.5 sm:p-4 mb-2 bg-slate-950/80 border border-sky-500/35 max-h-[34dvh] overflow-y-auto thin-scroll';
+        themeBox.className = 'rounded-2xl p-3 sm:p-3.5 mb-2 bg-sky-950/30 border border-sky-500/35';
+        document.getElementById('endingDiaryHeader').innerHTML = `
+          <span class="text-sky-300">23:55 // SYSTEM PERFORMANCE REPORT</span>
+          <span class="text-emerald-400 font-bold">EFFICIENCY: ${state.stats.efficiency}%</span>
+        `;
+        document.getElementById('endingThemeLabel').className = 'font-mono text-[11px] font-bold text-sky-300 mb-0.5';
+        document.getElementById('endingThemeLabel').textContent = '■ 시스템 최종 판정';
+        document.getElementById('endingMeaningText').className = 'prose-literary text-xs sm:text-sm text-slate-200 leading-relaxed';
+
+        const coldReport = `[완벽한 하루 달성] 오늘 당신은 7번의 선택을 모두 합리적으로 통제하여 목표 효율 ${state.stats.efficiency}%를 기록했습니다. 그러나 측정 불가한 온기와 감정 로그가 0건으로 집계되어, 오늘의 일기장에는 기록할 개인 문장이 존재하지 않습니다.`;
+        typeEndingProse(proseEl, coldReport);
+      }
+
+      document.getElementById('endingMeaningText').textContent = ending.meaning;
+      renderEndingPills('endingPillsRow');
+    }
+
+    function typeEndingProse(targetEl, fullText) {
+      targetEl.textContent = '';
+      targetEl.classList.add('typing-cursor');
+      let idx = 0;
+      state.typingTimer = setInterval(() => {
+        if (idx < fullText.length) {
+          targetEl.textContent += fullText[idx];
+          idx++;
+        } else {
+          clearTypingTimer();
+          targetEl.classList.remove('typing-cursor');
+        }
+      }, 16);
+    }
+
+    /**
+     * ============================================================================
+     * 9. 화면 전환 & 모달 제어
+     * ============================================================================
+     */
+    function startGame() {
+      clearTypingTimer();
+      SoundFX.playStart();
+      resetHudAppearance();
+
+      state.stats = { hp: 60, warmth: 40, wallet: 15000, efficiency: 72 };
+      state.fragments = [];
+      state.proseFragments = [];
+      state.historyLog = [];
+      state.currentNodeId = 'act1_alarm';
+
+      document.getElementById('bootScreen').classList.add('hidden');
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('endingScreen').classList.add('hidden');
+      document.getElementById('hudHeader').classList.remove('hidden');
+      document.getElementById('storyScreen').classList.remove('hidden');
+      document.getElementById('storyScreen').classList.add('flex');
+
+      updateHudUI();
+      loadStoryNode('act1_alarm');
+    }
+
+    function loadStoryNode(nodeId) {
+      const node = STORY_NODES[nodeId];
+      if (!node) return;
+
+      state.currentNodeId = nodeId;
+      state.phase = 'narrative';
+      state.clueDiscovered = false;
+      state.activeBlocks = node.blocks;
+      state.activeChoices = [...node.choices];
+      state.nextNodeId = null;
+
+      document.getElementById('hudChapterBadge').textContent = node.actBadge;
+      document.getElementById('hudTime').textContent = node.time;
+      document.getElementById('sceneActSubtitle').textContent = node.actSubtitle;
+      document.getElementById('sceneTitle').textContent = node.title;
+      setBackground(node.bgClass);
+
+      const clueBadge = document.getElementById('clueHintBadge');
+      if (node.clue) clueBadge.classList.remove('hidden');
+      else clueBadge.classList.add('hidden');
+
+      document.getElementById('choicesContainer').innerHTML = '';
+      renderBlocksWithTypewriter(node.blocks, () => {
+        renderChoices(state.activeChoices);
+      });
+    }
+
+    function returnToTitle() {
+      clearTypingTimer();
+      document.getElementById('hudHeader').classList.add('hidden');
+      document.getElementById('storyScreen').classList.add('hidden');
+      document.getElementById('storyScreen').classList.remove('flex');
+      document.getElementById('endingScreen').classList.add('hidden');
+      document.getElementById('titleScreen').classList.remove('hidden');
+      renderEndingPills('titleEndingPills');
+      setBackground('bg-title');
+    }
+
+    function toggleSystemLog() {
+      state.showSystemLog = !state.showSystemLog;
+      document.getElementById('systemLogStateText').textContent = state.showSystemLog ? 'ON' : 'OFF';
+      showToast(state.showSystemLog ? '[LIFE-OS] 시스템 로그가 표시됩니다.' : '서사 집중을 위해 시스템 로그를 숨겼습니다.');
+
+      if (!document.getElementById('storyScreen').classList.contains('hidden')) {
+        const container = document.getElementById('narrativeContent');
+        container.innerHTML = '';
+        getVisibleBlocks(state.activeBlocks).forEach((block) => {
+          const { wrapper, textTarget } = buildBlockElement(block);
+          textTarget.innerHTML = formatRichText(block.text);
+          container.appendChild(wrapper);
+        });
+      }
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('soundIcon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      if (SoundFX.enabled) SoundFX.playEfficient();
+      showToast(SoundFX.enabled ? '사운드가 켜졌습니다.' : '사운드가 음소거되었습니다.');
+    }
+
+    function openCollectionModal() {
+      const grid = document.getElementById('collectionGrid');
+      const allKeys = ['beyond_warmth', 'after_rain_breath', 'perfect_wrong_note', 'dawn_sentence'];
+
+      grid.innerHTML = allKeys.map((key) => {
+        const end = ENDINGS[key];
+        const unlocked = state.unlockedEndings.includes(key);
+        if (unlocked) {
+          return `
+            <div class="bg-slate-900/90 border ${end.isLiberation ? 'border-amber-300/40' : 'border-sky-400/40'} rounded-2xl p-3.5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-[10.5px] font-mono ${end.isLiberation ? 'text-amber-300' : 'text-sky-300'} mb-1">
+                  <span>${end.badge}</span>
+                  <span class="text-emerald-400 font-bold">✓ 달성</span>
+                </div>
+                <h4 class="prose-literary text-sm font-bold text-white mb-1">${end.title}</h4>
+                <p class="text-xs text-slate-300 leading-relaxed">${end.meaning}</p>
+              </div>
+              <div class="mt-2 pt-1.5 border-t border-slate-800 text-[10.5px] font-mono text-slate-400">
+                조건: ${end.hint}
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between opacity-75">
+              <div>
+                <div class="flex items-center justify-between text-[10.5px] font-mono text-slate-500 mb-1">
+                  <span>ENDING ${end.number} // LOCKED</span>
+                  <span>🔒 미해금</span>
+                </div>
+                <h4 class="prose-literary text-sm font-bold text-slate-400 mb-1">《???》</h4>
+                <p class="text-xs text-slate-500">아직 마주하지 못한 밤의 문장입니다.</p>
+              </div>
+              <div class="mt-2 pt-1.5 border-t border-slate-800/80 text-[10.5px] font-mono text-amber-300/85">
+                힌트: ${end.hint}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      document.getElementById('collectionModal').classList.remove('hidden');
+    }
+
+    function closeCollectionModal() {
+      document.getElementById('collectionModal').classList.add('hidden');
+    }
+
+    function resetCollection() {
+      state.unlockedEndings = [];
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      updateCollectionCounters();
+      renderEndingPills('titleEndingPills');
+      renderEndingPills('endingPillsRow');
+      openCollectionModal();
+      showToast('엔딩 도감이 초기화되었습니다.');
+    }
+
+    function openTimelineModal() {
+      const list = document.getElementById('timelineList');
+      if (state.historyLog.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">아직 기록된 선택이 없습니다.</p>`;
+      } else {
+        list.innerHTML = state.historyLog.map((item, idx) => `
+          <div class="bg-slate-900/90 border ${item.mode === 'override' ? 'border-amber-300/55' : item.mode === 'warmth' ? 'border-amber-400/35' : 'border-sky-400/30'} rounded-2xl p-3">
+            <div class="flex items-center justify-between font-mono text-[10.5px] mb-1">
+              <span class="${item.mode === 'override' || item.mode === 'warmth' ? 'text-amber-300' : 'text-sky-300'} font-bold">0${idx + 1}. ${item.act} (${item.time})</span>
+              <span class="text-slate-400">${item.hint}</span>
+            </div>
+            <p class="text-xs sm:text-[13px] text-white font-medium leading-snug">${item.choiceLabel}</p>
+          </div>
+        `).join('');
+      }
+      document.getElementById('timelineModal').classList.remove('hidden');
+    }
+
+    function closeTimelineModal() {
+      document.getElementById('timelineModal').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 10. 키보드 단축키 (Space/Enter 스킵 및 진행, 1/2/3 선택)
+     * ============================================================================
+     */
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('bootScreen').classList.contains('hidden')) {
+        if (['Escape', 'Enter', ' '].includes(e.key)) {
+          e.preventDefault();
+          skipBootSequence();
+        }
+        return;
+      }
+
+      if (!document.getElementById('collectionModal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeCollectionModal();
+        return;
+      }
+
+      if (!document.getElementById('timelineModal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeTimelineModal();
+        return;
+      }
+
+      const storyVisible = !document.getElementById('storyScreen').classList.contains('hidden');
+      if (!storyVisible) return;
+
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (state.isTyping) {
+          e.preventDefault();
+          handleNarrativeClick(null);
+        } else {
+          const continueBtn = document.getElementById('continueBtn');
+          if (continueBtn) {
+            e.preventDefault();
+            continueBtn.click();
+          }
+        }
+      } else if (['1', '2', '3'].includes(e.key)) {
+        if (!state.isTyping && state.phase === 'narrative') {
+          const idx = parseInt(e.key, 10) - 1;
+          const targetBtn = document.getElementById(`choiceBtn-${idx}`);
+          if (targetBtn) {
+            e.preventDefault();
+            targetBtn.click();
+          }
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUnlockedEndings();
+      runBootSequence();
+    });
+  </script>
+</body>
+</html>

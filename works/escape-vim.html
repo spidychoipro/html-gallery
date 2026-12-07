@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Escape.vim - Advanced Vim Maze</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>" />
+    <style>
+        :root {
+            --bg-color: #1e1e2e;
+            --fg-color: #cdd6f4;
+            --accent-color: #89b4fa;
+            --secondary-bg: #181825;
+            --menu-bg: #282a36;
+            --wall-color: #45475a;
+            --player-color: #f38ba8;
+            --exit-color: #a6e3a1;
+            --font-main: "Fira Code", monospace, "Courier New";
+        }
+
+        .theme-nord {
+            --bg-color: #2e3440;
+            --fg-color: #eceff4;
+            --accent-color: #88c0d0;
+            --secondary-bg: #242933;
+            --menu-bg: #3b4252;
+            --wall-color: #4c566a;
+            --player-color: #bf616a;
+            --exit-color: #a3be8c;
+        }
+
+        .theme-gruvbox {
+            --bg-color: #282828;
+            --fg-color: #ebdbb2;
+            --accent-color: #fabd2f;
+            --secondary-bg: #1d2021;
+            --menu-bg: #3c3836;
+            --wall-color: #665c54;
+            --player-color: #fb4934;
+            --exit-color: #b8bb26;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--fg-color);
+            font-family: var(--font-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            margin: 10px 0;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            max-width: 95vw; 
+            max-height: 85vh;
+            position: relative;
+        }
+
+        #stats-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1rem;
+            background: var(--secondary-bg);
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--accent-color);
+        }
+
+        #maze {
+            white-space: pre;
+            background: var(--secondary-bg);
+            padding: 15px; 
+            border: 3px solid var(--accent-color); 
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: auto;
+            line-height: 1;
+            font-variant-ligatures: none;
+        }
+
+        #cmd-buffer {
+            position: absolute;
+            bottom: -30px;
+            right: 0;
+            color: var(--accent-color);
+            font-weight: bold;
+            height: 20px;
+        }
+
+        #main-menu, #game-screen {
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--menu-bg);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+        }
+
+        #main-menu.active, #game-screen.active {
+            display: flex; 
+        }
+
+        .menu-button {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 15px 30px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+            width: 250px;
+        }
+
+        .menu-button:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        .setting-grid {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .setting-item label {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        input[type="number"], select { 
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--accent-color);
+            color: var(--fg-color);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: var(--font-main);
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--accent-color);
+            color: var(--bg-color);
+            padding: 12px 24px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+            font-weight: bold;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .help-panel {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--fg-color);
+            opacity: 0.8;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            border-top: 1px solid var(--accent-color);
+            padding-top: 15px;
+        }
+
+        .wall { color: var(--wall-color); }
+        .player { color: var(--player-color); font-weight: bold; }
+        .exit { color: var(--exit-color); font-weight: bold; }
+    </style>
+</head>
+<body class="theme-catppuccin">
+    <div id="toast-container"></div>
+    
+    <h1 data-key="gameTitle">🧠 Escape.vim</h1>
+
+    <div id="main-menu" class="active">
+        <h2 data-key="mainMenuTitle">Settings</h2>
+        <div class="setting-grid">
+            <label data-key="languageLabel">Language:</label>
+            <select id="language-select">
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+            </select>
+
+            <label data-key="themeLabel">Theme:</label>
+            <select id="theme-select">
+                <option value="catppuccin">Catppuccin</option>
+                <option value="nord">Nord</option>
+                <option value="gruvbox">Gruvbox</option>
+            </select>
+
+            <label data-key="widthLabel">Width:</label>
+            <input type="number" id="maze-width" value="31" min="15" max="101" step="2"> 
+
+            <label data-key="heightLabel">Height:</label>
+            <input type="number" id="maze-height" value="21" min="15" max="101" step="2">
+
+            <label data-key="fontSizeLabel">Font Size:</label>
+            <input type="number" id="font-size" value="16" min="10" max="30" step="1">
+        </div>
+        
+        <button class="menu-button" id="start-game-button" data-key="startGameButton">START GAME</button>
+        
+        <div class="help-panel">
+            <div>hjkl: Move</div>
+            <div>w/b/e: Word Jump</div>
+            <div>0/$: Line Start/End</div>
+            <div>gg/G: Top/Bottom</div>
+            <div>Number + Cmd: Repeat</div>
+            <div>u: Undo Move</div>
+        </div>
+    </div>
+
+    <div id="game-screen">
+        <div id="game-container">
+            <div id="stats-bar">
+                <div>Level: <span id="level-val">1</span></div>
+                <div>Moves: <span id="moves-val">0</span></div>
+                <div>Time: <span id="time-val">00:00</span></div>
+            </div>
+            <div id="maze"></div>
+            <div id="cmd-buffer"></div>
+            <div id="info" data-key="gameInfo">Use Vim commands to find the exit 'X'</div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentWidth = 31, currentHeight = 21, currentFontSize = 16;
+        let player = { x: 1, y: 1 };
+        let history = [];
+        let maze = [];
+        let level = 1, moves = 0, startTime = 0, timerInterval = null;
+        let currentLanguage = "ko", currentTheme = "catppuccin";
+        let commandBuffer = "";
+
+        // Elements
+        const elements = {
+            mainMenu: document.getElementById("main-menu"),
+            gameScreen: document.getElementById("game-screen"),
+            maze: document.getElementById("maze"),
+            levelVal: document.getElementById("level-val"),
+            movesVal: document.getElementById("moves-val"),
+            timeVal: document.getElementById("time-val"),
+            cmdBuffer: document.getElementById("cmd-buffer"),
+            languageSelect: document.getElementById("language-select"),
+            themeSelect: document.getElementById("theme-select"),
+            widthInput: document.getElementById("maze-width"),
+            heightInput: document.getElementById("maze-height"),
+            fontSizeInput: document.getElementById("font-size"),
+            startBtn: document.getElementById("start-game-button"),
+            toastContainer: document.getElementById("toast-container")
+        };
+
+        const translations = {
+            ko: {
+                gameTitle: "🧠 Escape.vim",
+                mainMenuTitle: "설정",
+                languageLabel: "언어:",
+                themeLabel: "테마:",
+                widthLabel: "너비:",
+                heightLabel: "높이:",
+                fontSizeLabel: "폰트 크기:",
+                startGameButton: "게임 시작",
+                gameInfo: "Vim 명령어로 출구 'X'를 찾으세요",
+                levelClear: "🎉 레벨 {level} 클리어!",
+                undo: "이동 취소됨",
+                noUndo: "취소할 기록이 없습니다"
+            },
+            en: {
+                gameTitle: "🧠 Escape.vim",
+                mainMenuTitle: "Settings",
+                languageLabel: "Language:",
+                themeLabel: "Theme:",
+                widthLabel: "Width:",
+                heightLabel: "Height:",
+                fontSizeLabel: "Font Size:",
+                startGameButton: "Start Game",
+                gameInfo: "Use Vim commands to find the exit 'X'",
+                levelClear: "🎉 Level {level} Cleared!",
+                undo: "Move undone",
+                noUndo: "Nothing to undo"
+            }
+        };
+
+        function showToast(msg) {
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.innerText = msg;
+            elements.toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll("[data-key]").forEach(el => {
+                const key = el.getAttribute("data-key");
+                if (translations[lang][key]) el.innerText = translations[lang][key];
+            });
+        }
+
+        function setTheme(theme) {
+            document.body.className = `theme-${theme}`;
+            currentTheme = theme;
+        }
+
+        // Maze Generation (Prim's Algorithm)
+        function generateMaze(w, h) {
+            const m = Array.from({ length: h }, () => Array(w).fill('#'));
+            const walls = [];
+            const addWalls = (x, y) => {
+                [[0,2],[0,-2],[2,0],[-2,0]].forEach(([dx, dy]) => {
+                    const nx = x + dx, ny = y + dy;
+                    if (nx > 0 && nx < w-1 && ny > 0 && ny < h-1 && m[ny][nx] === '#') {
+                        walls.push([nx, ny, x, y]);
+                    }
+                });
+            };
+
+            const startX = 1, startY = 1;
+            m[startY][startX] = ' ';
+            addWalls(startX, startY);
+
+            while (walls.length > 0) {
+                const idx = Math.floor(Math.random() * walls.length);
+                const [nx, ny, px, py] = walls.splice(idx, 1)[0];
+                if (m[ny][nx] === '#') {
+                    m[ny][nx] = ' ';
+                    m[ny + (py - ny) / 2][nx + (px - nx) / 2] = ' ';
+                    addWalls(nx, ny);
+                }
+            }
+            return m;
+        }
+
+        function drawMaze() {
+            let html = "";
+            for (let y = 0; y < maze.length; y++) {
+                for (let x = 0; x < maze[y].length; x++) {
+                    if (x === player.x && y === player.y) html += '<span class="player">@</span>';
+                    else if (maze[y][x] === '#') html += '<span class="wall">#</span>';
+                    else if (maze[y][x] === 'X') html += '<span class="exit">X</span>';
+                    else html += ' ';
+                }
+                html += "\n";
+            }
+            elements.maze.innerHTML = html;
+            elements.maze.style.fontSize = `${currentFontSize}px`;
+            elements.movesVal.innerText = moves;
+        }
+
+        function updateTimer() {
+            const diff = Math.floor((Date.now() - startTime) / 1000);
+            const m = Math.floor(diff / 60).toString().padStart(2, '0');
+            const s = (diff % 60).toString().padStart(2, '0');
+            elements.timeVal.innerText = `${m}:${s}`;
+        }
+
+        function startLevel(w, h) {
+            currentWidth = w % 2 === 0 ? w + 1 : w;
+            currentHeight = h % 2 === 0 ? h + 1 : h;
+            maze = generateMaze(currentWidth, currentHeight);
+            player = { x: 1, y: 1 };
+            maze[currentHeight - 2][currentWidth - 2] = 'X';
+            moves = 0;
+            history = [];
+            elements.levelVal.innerText = level;
+            if (level === 1) {
+                startTime = Date.now();
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(updateTimer, 1000);
+            }
+            drawMaze();
+        }
+
+        function movePlayer(dx, dy, count = 1) {
+            for (let i = 0; i < count; i++) {
+                const nx = player.x + dx;
+                const ny = player.y + dy;
+                if (ny >= 0 && ny < maze.length && nx >= 0 && nx < maze[0].length && maze[ny][nx] !== '#') {
+                    history.push({ ...player });
+                    player.x = nx;
+                    player.y = ny;
+                    moves++;
+                    if (maze[ny][nx] === 'X') {
+                        finishLevel();
+                        return;
+                    }
+                } else break;
+            }
+            drawMaze();
+        }
+
+        function finishLevel() {
+            showToast(translations[currentLanguage].levelClear.replace("{level}", level));
+            level++;
+            startLevel(currentWidth + 4, currentHeight + 2);
+        }
+
+        function wordJump(dir) {
+            history.push({ ...player });
+            let found = false;
+            let cx = player.x, cy = player.y;
+            
+            // Simplified word jump: move to next junction or corner
+            while (true) {
+                let nx = cx + (dir === 'w' || dir === 'e' ? 1 : -1);
+                let ny = cy;
+                
+                if (nx < 1 || nx >= currentWidth - 1 || maze[ny][nx] === '#') break;
+                
+                cx = nx;
+                moves++;
+                if (maze[cy][cx] === 'X') break;
+
+                // Check for junctions
+                let neighbors = 0;
+                [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dx,dy]) => {
+                    if (maze[cy+dy][cx+dx] !== '#') neighbors++;
+                });
+                if (neighbors > 2) break;
+            }
+            player.x = cx;
+            drawMaze();
+        }
+
+        const handleCommand = (cmd, count = 1) => {
+            count = Math.max(1, count);
+            switch (cmd) {
+                case 'h': movePlayer(-1, 0, count); break;
+                case 'j': movePlayer(0, 1, count); break;
+                case 'k': movePlayer(0, -1, count); break;
+                case 'l': movePlayer(1, 0, count); break;
+                case 'w': case 'e': wordJump('w'); break;
+                case 'b': wordJump('b'); break;
+                case '0': 
+                    history.push({ ...player });
+                    while (player.x > 1 && maze[player.y][player.x-1] !== '#') player.x--;
+                    drawMaze();
+                    break;
+                case '$':
+                    history.push({ ...player });
+                    while (player.x < currentWidth-2 && maze[player.y][player.x+1] !== '#') player.x++;
+                    drawMaze();
+                    break;
+                case 'gg':
+                    history.push({ ...player });
+                    player = { x: 1, y: 1 };
+                    drawMaze();
+                    break;
+                case 'G':
+                    history.push({ ...player });
+                    player = { x: currentWidth - 2, y: currentHeight - 2 };
+                    drawMaze();
+                    break;
+                case 'u':
+                    if (history.length > 0) {
+                        player = history.pop();
+                        moves++;
+                        drawMaze();
+                        showToast(translations[currentLanguage].undo);
+                    } else {
+                        showToast(translations[currentLanguage].noUndo);
+                    }
+                    break;
+            }
+        };
+
+        let lastKey = "";
+        document.addEventListener("keydown", e => {
+            if (!elements.gameScreen.classList.contains('active')) return;
+
+            if (/[0-9]/.test(e.key)) {
+                commandBuffer += e.key;
+                elements.cmdBuffer.innerText = commandBuffer;
+                return;
+            }
+
+            let count = parseInt(commandBuffer) || 1;
+            let cmd = e.key;
+            
+            // Double g for gg
+            if (cmd === 'g') {
+                if (lastKey === 'g') {
+                    handleCommand('gg', count);
+                    lastKey = "";
+                } else {
+                    lastKey = 'g';
+                }
+            } else {
+                handleCommand(cmd, count);
+                lastKey = "";
+            }
+
+            commandBuffer = "";
+            elements.cmdBuffer.innerText = "";
+        });
+
+        // Event Listeners
+        elements.startBtn.addEventListener("click", () => {
+            currentFontSize = parseInt(elements.fontSizeInput.value);
+            elements.mainMenu.classList.remove('active');
+            elements.gameScreen.classList.add('active');
+            level = 1;
+            startLevel(parseInt(elements.widthInput.value), parseInt(elements.heightInput.value));
+        });
+
+        elements.languageSelect.addEventListener("change", e => setLanguage(e.target.value));
+        elements.themeSelect.addEventListener("change", e => setTheme(e.target.value));
+
+        // Init
+        setLanguage("ko");
+        setTheme("catppuccin");
+    </script>
+</body>
+</html>
