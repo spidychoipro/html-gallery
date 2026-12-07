@@ -331,22 +331,33 @@
 
     // (door panel removed - open entrance to avoid clipping/glitches)
 
-    // sign above door (outside)
+    // sign above door (outside) - flat on the wall, text plane offset far enough
+    // to avoid z-fighting when viewed at a steep angle (looking up at it)
+    const signGroup = new THREE.Group();
+    signGroup.position.set(0, 3.5, D/2 + 0.45);
+    signGroup.rotation.x = 0.10; // tip the top slightly toward viewer, easier to read from below
+    scene.add(signGroup);
     const signBoard = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x2d2823, roughness: 0.8 }));
-    signBoard.position.set(0, 3.5, D/2 + 0.55);
-    scene.add(signBoard);
+    signGroup.add(signBoard);
     const signCanvas = document.createElement('canvas');
-    signCanvas.width = 512; signCanvas.height = 128;
+    signCanvas.width = 1024; signCanvas.height = 256;
     const sg = signCanvas.getContext('2d');
-    sg.fillStyle = '#2d2823'; sg.fillRect(0,0,512,128);
-    sg.strokeStyle = '#8a7048'; sg.lineWidth = 4; sg.strokeRect(10,10,492,108);
+    sg.fillStyle = '#2d2823'; sg.fillRect(0,0,1024,256);
+    sg.strokeStyle = '#8a7048'; sg.lineWidth = 8; sg.strokeRect(20,20,984,216);
     sg.fillStyle = '#e8dcc4'; sg.textAlign='center'; sg.textBaseline='middle';
-    sg.font = '600 44px "Noto Serif KR", Georgia, serif';
-    sg.fillText('작은 HTML 미술관', 256, 64);
-    const signTex = new THREE.CanvasTexture(signCanvas); signTex.colorSpace = THREE.SRGBColorSpace;
-    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 0.58), new THREE.MeshBasicMaterial({ map: signTex }));
-    signFace.position.set(0, 3.5, D/2 + 0.6);
-    scene.add(signFace);
+    sg.font = '600 92px "Noto Serif KR", Georgia, serif';
+    sg.fillText('작은 HTML 미술관', 512, 132);
+    const signTex = new THREE.CanvasTexture(signCanvas);
+    signTex.colorSpace = THREE.SRGBColorSpace;
+    // anisotropic filtering: keeps the text crisp when seen at an angle
+    signTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const signFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.85, 0.58),
+      new THREE.MeshBasicMaterial({ map: signTex, transparent: false })
+    );
+    // 0.09 in front of the board's front face (board half-depth 0.04) => no z-fighting
+    signFace.position.set(0, 0, 0.09);
+    signGroup.add(signFace);
     const doorLight = new THREE.PointLight(0xffe6b8, 10, 12, 1.5);
     doorLight.position.set(0, 3.3, D/2 + 1.2);
     scene.add(doorLight);
