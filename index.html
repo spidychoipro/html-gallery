@@ -323,24 +323,29 @@
     addWallBox(-3.2, 1.1, D/2 + 1.5, 0.2, 0.08, 3.1, railMat);
     addWallBox(3.2, 1.1, D/2 + 1.5, 0.2, 0.08, 3.1, railMat);
 
-    // Door frame (single frame, no overlap with wall)
+    // Door jamb / casing. It wraps over the opening edges and through the wall
+    // thickness so none of its faces sit exactly on the wall cuts. Before, the
+    // jamb faces were coplanar with the door opening edges, which z-fought and
+    // looked like a strip along the door edge "moving" whenever you turned.
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b5842, roughness: 0.75, metalness: 0.03 });
-    const frameZ = D/2 + 0.02; // just inside front wall
-    const frameD = 0.12;
-    addWallBox(-doorW/2 - 0.09, doorH/2, frameZ, 0.18, doorH, frameD, frameMat); // left jamb
-    addWallBox(doorW/2 + 0.09, doorH/2, frameZ, 0.18, doorH, frameD, frameMat);  // right jamb
-    addWallBox(0, doorH + 0.09, frameZ, doorW + 0.36, 0.18, frameD, frameMat);    // top
+    const frameZ = D/2 + T/2; // centred on the front wall slab (13.0..13.4)
+    const frameD = 0.48;      // a little deeper than the wall -> proud on both sides
+    const jambW = 0.18;
+    const jambLap = 0.05;     // laps 5cm into the opening, covering the wall cut
+    const jambX = doorW/2 - jambLap + jambW/2;
+    addWallBox(-jambX, doorH/2, frameZ, jambW, doorH, frameD, frameMat);              // left jamb
+    addWallBox(jambX, doorH/2, frameZ, jambW, doorH, frameD, frameMat);               // right jamb
+    addWallBox(0, doorH - jambLap + jambW/2, frameZ, doorW + 0.36, jambW, frameD, frameMat); // head
 
     // (door panel removed - open entrance to avoid clipping/glitches)
 
-    // sign above door (outside) - flat on the wall, text plane offset far enough
-    // to avoid z-fighting when viewed at a steep angle (looking up at it)
+    // sign above door (outside) - the text is painted directly on the box's front
+    // face. (a separate text plane floating in front caused parallax "moving" when
+    // you turned the camera, and z-fighting when looking up)
     const signGroup = new THREE.Group();
     signGroup.position.set(0, 3.5, D/2 + 0.45);
     signGroup.rotation.x = 0.10; // tip the top slightly toward viewer, easier to read from below
     scene.add(signGroup);
-    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x2d2823, roughness: 0.8 }));
-    signGroup.add(signBoard);
     const signCanvas = document.createElement('canvas');
     signCanvas.width = 1024; signCanvas.height = 256;
     const sg = signCanvas.getContext('2d');
@@ -351,15 +356,15 @@
     sg.fillText('작은 HTML 미술관', 512, 132);
     const signTex = new THREE.CanvasTexture(signCanvas);
     signTex.colorSpace = THREE.SRGBColorSpace;
-    // anisotropic filtering: keeps the text crisp when seen at an angle
     signTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const signFace = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.85, 0.58),
-      new THREE.MeshBasicMaterial({ map: signTex, transparent: false })
+    const signSideMat = new THREE.MeshStandardMaterial({ color: 0x2d2823, roughness: 0.8 });
+    const signFrontMat = new THREE.MeshBasicMaterial({ map: signTex });
+    // box face order: +x, -x, +y, -y, +z(front), -z
+    const signBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(3.0, 0.75, 0.08),
+      [signSideMat, signSideMat, signSideMat, signSideMat, signFrontMat, signSideMat]
     );
-    // 0.09 in front of the board's front face (board half-depth 0.04) => no z-fighting
-    signFace.position.set(0, 0, 0.09);
-    signGroup.add(signFace);
+    signGroup.add(signBoard);
     const doorLight = new THREE.PointLight(0xffe6b8, 10, 12, 1.5);
     doorLight.position.set(0, 3.3, D/2 + 1.2);
     scene.add(doorLight);
@@ -600,7 +605,7 @@
       const p = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), m);
       // in front of the artwork frames (frame front ~ -12.69) so looking up from
       // below can't make the frame top clip the text
-      p.position.set(0, 3.18, -12.52);
+      p.position.set(0, 3.18, -12.62);
       scene.add(p);
     }
     makeWallTitle();
@@ -784,8 +789,8 @@
       { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+5 },
       { minX: -W/2-1, maxX: W/2+1, minZ: -D/2-1, maxZ: -D/2+0.35 },
       // front wall with door opening (match wall, doorW=2.6 => opening -1.3..1.3)
-      { minX: -W/2-1, maxX: -1.35, minZ: D/2-0.1, maxZ: D/2+0.5 },
-      { minX: 1.35, maxX: W/2+1, minZ: D/2-0.1, maxZ: D/2+0.5 },
+      { minX: -W/2-1, maxX: -1.25, minZ: D/2-0.1, maxZ: D/2+0.5 },
+      { minX: 1.25, maxX: W/2+1, minZ: D/2-0.1, maxZ: D/2+0.5 },
       // porch rails
       { minX: -3.35, maxX: -3.05, minZ: D/2+0.1, maxZ: D/2+3.0 },
       { minX: 3.05, maxX: 3.35, minZ: D/2+0.1, maxZ: D/2+3.0 },
