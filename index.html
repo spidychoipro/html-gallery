@@ -230,11 +230,11 @@
     const D = 26;   // total depth (z: -D/2 .. D/2)
     const H = 4.2;  // height
 
-    // Floor
+    // Floor (extends outside front door)
     const floorMat = new THREE.MeshStandardMaterial({ color: 0x4a433b, roughness: 0.88, metalness: 0.02 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D + 6), floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0;
+    floor.position.set(0, 0, 3);
     floor.receiveShadow = true;
     scene.add(floor);
 
@@ -296,59 +296,60 @@
       new THREE.MeshStandardMaterial({ color: 0x4a3f31, roughness: 1 })
     );
     rug.rotation.x = -Math.PI/2;
-    rug.position.set(0, 0.02, 10.4);
+    rug.position.set(0, 0.015, 10.8);
     scene.add(rug);
     const rugBorder = new THREE.Mesh(
       new THREE.PlaneGeometry(2.1, 1.3),
       new THREE.MeshStandardMaterial({ color: 0x2f2821, roughness: 1 })
     );
     rugBorder.rotation.x = -Math.PI/2;
-    rugBorder.position.set(0, 0.021, 10.4);
+    rugBorder.position.set(0, 0.016, 10.8);
     scene.add(rugBorder);
 
-    // Outside entry area (same level as inside to avoid seam/glitch)
-    const outsideFloor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ color: 0x5a544c, roughness: 0.95 }));
-    outsideFloor.rotation.x = -Math.PI/2;
-    outsideFloor.position.set(0, -0.01, D/2 + 3.5);
-    scene.add(outsideFloor);
-    // step down at far edge
+    // Outside steps down at far edge
     const stepMat = new THREE.MeshStandardMaterial({ color: 0x4f4942, roughness: 0.92, metalness: 0.02 });
     for (let i=0;i<3;i++){
       const sw = 5.4 + i*0.7;
       const step = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.18, 0.8), stepMat);
-      step.position.set(0, -0.14 - i*0.18, D/2 + 6.7 + i*0.75);
+      step.position.set(0, -0.14 - i*0.18, D/2 + 3.2 + i*0.75);
       scene.add(step);
     }
-    // low side walls/rails outside
+    // low side rails outside
     const railMat = new THREE.MeshStandardMaterial({ color: 0x3f3a35, roughness: 0.9 });
-    addWallBox(-3.2, 0.55, D/2 + 2.4, 0.16, 1.1, 4.8, railMat);
-    addWallBox(3.2, 0.55, D/2 + 2.4, 0.16, 1.1, 4.8, railMat);
-    addWallBox(-3.2, 1.1, D/2 + 2.4, 0.2, 0.08, 4.9, railMat);
-    addWallBox(3.2, 1.1, D/2 + 2.4, 0.2, 0.08, 4.9, railMat);
+    addWallBox(-3.2, 0.55, D/2 + 1.5, 0.16, 1.1, 3.0, railMat);
+    addWallBox(3.2, 0.55, D/2 + 1.5, 0.16, 1.1, 3.0, railMat);
+    addWallBox(-3.2, 1.1, D/2 + 1.5, 0.2, 0.08, 3.1, railMat);
+    addWallBox(3.2, 1.1, D/2 + 1.5, 0.2, 0.08, 3.1, railMat);
 
-    // Door frame
+    // Door frame (single frame, no overlap with wall)
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b5842, roughness: 0.75, metalness: 0.03 });
-    addWallBox(-doorW/2 - 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.46, frameMat);
-    addWallBox(doorW/2 + 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.46, frameMat);
-    addWallBox(0, doorH + 0.08, D/2 + T/2, doorW + 0.32, 0.16, 0.46, frameMat);
+    const frameZ = D/2 + 0.02; // just inside front wall
+    const frameD = 0.12;
+    addWallBox(-doorW/2 - 0.09, doorH/2, frameZ, 0.18, doorH, frameD, frameMat); // left jamb
+    addWallBox(doorW/2 + 0.09, doorH/2, frameZ, 0.18, doorH, frameD, frameMat);  // right jamb
+    addWallBox(0, doorH + 0.09, frameZ, doorW + 0.36, 0.18, frameD, frameMat);    // top
 
-    // Door panel (open inward)
+    // Door panel (open inward, hinged on left) - kept simple to avoid glitches
     const doorPivot = new THREE.Group();
-    doorPivot.position.set(-doorW/2 + 0.06, 0, D/2 - 0.02);
-    doorPivot.rotation.y = -Math.PI * 0.58;
+    doorPivot.position.set(-doorW/2 + 0.05, 0, D/2 - 0.02);
+    doorPivot.rotation.y = -Math.PI / 2.1; // open inward
     scene.add(doorPivot);
-    const doorMat = new THREE.MeshStandardMaterial({ color: 0x7a5f45, roughness: 0.7, metalness: 0.04 });
-    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.12, doorH - 0.08, 0.1), doorMat);
-    doorPanel.position.set((doorW - 0.12)/2, doorH/2, 0);
+    const doorMat = new THREE.MeshStandardMaterial({ color: 0x7a5f45, roughness: 0.72, metalness: 0.04 });
+    const doorPanelW = doorW - 0.12;
+    const doorPanelH = doorH - 0.1;
+    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorPanelW, doorPanelH, 0.07), doorMat);
+    doorPanel.position.set(doorPanelW/2, doorPanelH/2 + 0.02, 0);
     doorPivot.add(doorPanel);
+    // handle
     const handleMat = new THREE.MeshStandardMaterial({ color: 0xc9b07a, roughness: 0.35, metalness: 0.5 });
-    const handle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), handleMat);
-    handle.position.set(doorW - 0.42, doorH/2 - 0.05, 0.09);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.26, 10), handleMat);
+    handle.rotation.x = Math.PI/2;
+    handle.position.set(doorPanelW - 0.28, doorH/2, 0.07);
     doorPivot.add(handle);
 
     // sign above door (outside)
     const signBoard = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x2d2823, roughness: 0.8 }));
-    signBoard.position.set(0, 3.5, D/2 + 0.35);
+    signBoard.position.set(0, 3.5, D/2 + 0.55);
     scene.add(signBoard);
     const signCanvas = document.createElement('canvas');
     signCanvas.width = 512; signCanvas.height = 128;
@@ -360,16 +361,16 @@
     sg.fillText('작은 HTML 미술관', 256, 64);
     const signTex = new THREE.CanvasTexture(signCanvas); signTex.colorSpace = THREE.SRGBColorSpace;
     const signFace = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 0.58), new THREE.MeshBasicMaterial({ map: signTex }));
-    signFace.position.set(0, 3.5, D/2 + 0.4);
+    signFace.position.set(0, 3.5, D/2 + 0.6);
     scene.add(signFace);
     const doorLight = new THREE.PointLight(0xffe6b8, 10, 12, 1.5);
     doorLight.position.set(0, 3.3, D/2 + 1.2);
     scene.add(doorLight);
 
-    // ground outside
+    // ground outside (lower than floor, beyond porch)
     const outsideGround = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), new THREE.MeshStandardMaterial({ color: 0x4a4742, roughness: 1 }));
     outsideGround.rotation.x = -Math.PI/2;
-    outsideGround.position.set(0, -0.56, D/2 + 10);
+    outsideGround.position.set(0, -0.56, D/2 + 9.5);
     scene.add(outsideGround);
 
     // Helper to make a text plaque/canvas texture
@@ -769,17 +770,19 @@
     // Collision (simple AABB against walls)
     const colliders = [
       // outer
-      { minX: -W/2-1, maxX: -W/2+0.35, minZ: -D/2-1, maxZ: D/2+7 },
-      { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+7 },
+      { minX: -W/2-1, maxX: -W/2+0.35, minZ: -D/2-1, maxZ: D/2+4 },
+      { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+4 },
       { minX: -W/2-1, maxX: W/2+1, minZ: -D/2-1, maxZ: -D/2+0.35 },
-      // front wall with door opening
-      { minX: -W/2-1, maxX: -1.3, minZ: D/2-0.35, maxZ: D/2+0.35 },
-      { minX: 1.3, maxX: W/2+1, minZ: D/2-0.35, maxZ: D/2+0.35 },
+      // front wall with door opening (doorW 2.6 => opening -1.3..1.3)
+      { minX: -W/2-1, maxX: -1.35, minZ: D/2-0.1, maxZ: D/2+0.5 },
+      { minX: 1.35, maxX: W/2+1, minZ: D/2-0.1, maxZ: D/2+0.5 },
       // porch rails
-      { minX: -3.35, maxX: -3.05, minZ: D/2+0.1, maxZ: D/2+4.8 },
-      { minX: 3.05, maxX: 3.35, minZ: D/2+0.1, maxZ: D/2+4.8 },
+      { minX: -3.35, maxX: -3.05, minZ: D/2+0.1, maxZ: D/2+3.0 },
+      { minX: 3.05, maxX: 3.35, minZ: D/2+0.1, maxZ: D/2+3.0 },
       // outside far limit
-      { minX: -4.5, maxX: 4.5, minZ: D/2+6.4, maxZ: D/2+7.0 },
+      { minX: -4.5, maxX: 4.5, minZ: D/2+3.8, maxZ: D/2+4.4 },
+      // open door panel (approx collider so you don't walk through it)
+      { minX: -1.45, maxX: -1.0, minZ: D/2-2.3, maxZ: D/2-0.05 },
       // inner partitions
       { minX: -3.4, maxX: -3.0, minZ: -8.5, maxZ: 1.5 },
       { minX: -8.4, maxX: -3.0, minZ: -8.5, maxZ: -8.1 },
