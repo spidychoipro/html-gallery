@@ -140,7 +140,7 @@
         <div><span class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> 걸어다니기</div>
         <div><span class="k">마우스</span> 둘러보기</div>
         <div><span class="k"><kbd>Shift</kbd></span> 천천히 걷기</div>
-        <div><span class="k">클릭 / <kbd>E</kbd></span> 작품 새 탭으로 열기</div>
+        <div><span class="k">클릭 / <kbd>E</kbd></span> 작품 열기 / 의자에 앉기</div>
       </div>
       <button class="start" id="startBtn" type="button">전시장에 들어가기</button>
       <div class="small" id="startNote">들어간 뒤에는 <kbd>Esc</kbd>로 마우스를 놓을 수 있어요.</div>
@@ -456,16 +456,28 @@
     });
 
     // A little bench
+    const benches = [];
     function addBench(x, z, ry=0) {
       const g = new THREE.Group();
       g.position.set(x, 0, z); g.rotation.y = ry;
       const seat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.55), new THREE.MeshStandardMaterial({color:0x5a4634, roughness:0.8}));
       seat.position.y = 0.45; g.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 0.07), new THREE.MeshStandardMaterial({color:0x4f3f30, roughness:0.85}));
+      back.position.set(0, 0.78, -0.22); g.add(back);
       for (const sx of [-0.65, 0.65]) for (const sz of [-0.2, 0.2]) {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.06), new THREE.MeshStandardMaterial({color:0x2e2722, roughness:0.9}));
         leg.position.set(sx, 0.225, sz); g.add(leg);
       }
       scene.add(g);
+      // sit position: in front of bench, facing the same way as bench forward (+z local)
+      const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0,1,0), ry);
+      benches.push({
+        x, z, ry,
+        sitX: x + forward.x * 0.05,
+        sitZ: z + forward.z * 0.05,
+        // facing direction when seated (look forward from bench)
+        viewYaw: ry + Math.PI,
+      });
     }
     addBench(0, -6.5, 0);
     addBench(-5.6, -4.5, Math.PI/2);
@@ -514,6 +526,9 @@
     let locked = false;
     let started = false;
     let currentTarget = null;
+    let currentBench = null;
+    let sitting = false;
+    let standPos = null;
     let justLocked = false;
 
     function setLocked(v) {
@@ -562,10 +577,42 @@
       pitch.rotation.x = Math.max(-limit, Math.min(limit, pitch.rotation.x));
     });
 
+    function sitOnBench(bench) {
+      if (sitting) return;
+      standPos = { x: yaw.position.x, z: yaw.position.z };
+      sitting = true;
+      yaw.position.x = bench.sitX;
+      yaw.position.z = bench.sitZ;
+      yaw.rotation.y = bench.viewYaw;
+      pitch.rotation.x = -0.05;
+      moveVec.x = 0; moveVec.y = 0; resetStick();
+    }
+    function standUp() {
+      if (!sitting) return;
+      sitting = false;
+      if (standPos) {
+        yaw.position.x = standPos.x;
+        yaw.position.z = standPos.z;
+      } else {
+        yaw.position.z += 0.8;
+      }
+      standPos = null;
+    }
+
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
-      if ((e.code === 'KeyE' || e.code === 'Enter') && currentTarget) {
-        window.open(currentTarget.url, '_blank', 'noopener');
+      if ((e.code === 'KeyE' || e.code === 'Enter')) {
+        if (currentTarget) {
+          window.open(currentTarget.url, '_blank', 'noopener');
+        } else if (sitting) {
+          standUp();
+        } else if (currentBench) {
+          sitOnBench(currentBench);
+        }
+      }
+      if ((e.code === 'Space' || e.code === 'Escape') && sitting && e.code === 'Space') {
+        e.preventDefault();
+        standUp();
       }
       if (e.code === 'Escape' && isTouch) {
         overlay.classList.toggle('hidden');
@@ -631,6 +678,8 @@
 
     touchOpen.addEventListener('click', () => {
       if (currentTarget) window.open(currentTarget.url, '_blank', 'noopener');
+      else if (sitting) standUp();
+      else if (currentBench) sitOnBench(currentBench);
     });
 
     // Collision (simple AABB against walls)
@@ -665,6 +714,15 @@
     const raycaster = new THREE.Raycaster();
     const center = new THREE.Vector2(0, 0);
 
+    function nearestBench() {
+      let best = null, bestD = 999;
+      for (const b of benches) {
+        const d = Math.hypot(yaw.position.x - b.x, yaw.position.z - b.z);
+        if (d < 1.25 && d < bestD) { best = b; bestD = d; }
+      }
+      return best;
+    }
+
     function updateFocus() {
       raycaster.setFromCamera(center, camera);
       const hits = raycaster.intersectObjects(artGroup.children, true);
@@ -677,11 +735,26 @@
         }
       }
       currentTarget = found;
+      currentBench = sitting ? null : nearestBench();
+
       if (found) {
         promptTitle.textContent = found.title;
+        prompt.querySelector('.action').textContent = isTouch ? '아래 버튼을 누르면 새 탭에서 열려요' : '클릭하거나 E를 누르면 새 탭에서 열려요';
         prompt.classList.add('on');
         touchOpen.classList.add('show');
         touchOpen.textContent = '작품 열기';
+      } else if (sitting) {
+        promptTitle.textContent = '의자에 앉아 있어요';
+        prompt.querySelector('.action').textContent = isTouch ? '버튼을 누르면 일어나요' : 'E 또는 Space를 누르면 일어나요';
+        prompt.classList.add('on');
+        touchOpen.classList.add('show');
+        touchOpen.textContent = '일어나기';
+      } else if (currentBench) {
+        promptTitle.textContent = '의자';
+        prompt.querySelector('.action').textContent = isTouch ? '버튼을 누르면 앉아요' : 'E를 누르면 앉아요';
+        prompt.classList.add('on');
+        touchOpen.classList.add('show');
+        touchOpen.textContent = '앉기';
       } else {
         prompt.classList.remove('on');
         touchOpen.classList.remove('show');
@@ -696,49 +769,49 @@
       const moving = locked || (isTouch && started);
 
       if (moving) {
-        const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.8 : 3.0;
-        let forward = 0;
-        let strafe = 0;
-        if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
-        if (keys['KeyS'] || keys['ArrowDown']) forward -= 1;
-        if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
+        if (!sitting) {
+          const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.8 : 3.0;
+          let forward = 0;
+          let strafe = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
+          if (keys['KeyS'] || keys['ArrowDown']) forward -= 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
 
-        // touch
-        if (isTouch) {
-          strafe += moveVec.x;
-          forward += -moveVec.y;
+          // touch
+          if (isTouch) {
+            strafe += moveVec.x;
+            forward += -moveVec.y;
+          }
+
+          if (forward !== 0 || strafe !== 0) {
+            const len = Math.hypot(forward, strafe) || 1;
+            forward /= Math.max(1, len);
+            strafe /= Math.max(1, len);
+            const sin = Math.sin(yaw.rotation.y);
+            const cos = Math.cos(yaw.rotation.y);
+            const fwdX = -sin;
+            const fwdZ = -cos;
+            const rightX = cos;
+            const rightZ = -sin;
+
+            const nx = yaw.position.x + (fwdX * forward + rightX * strafe) * speed * dt;
+            const nz = yaw.position.z + (fwdZ * forward + rightZ * strafe) * speed * dt;
+
+            // slide along walls
+            if (!blocked(nx, yaw.position.z)) yaw.position.x = nx;
+            if (!blocked(yaw.position.x, nz)) yaw.position.z = nz;
+          }
+
+          // head bob
+          const bob = (forward !== 0 || strafe !== 0) ? Math.sin(performance.now() * 0.006) * 0.025 : 0;
+          camera.position.y = bob;
+          yaw.position.y = 1.62;
+        } else {
+          // seated: lower camera, no movement, gentle breathing bob
+          yaw.position.y = 1.08;
+          camera.position.y = Math.sin(performance.now() * 0.0015) * 0.008;
         }
-
-        if (forward !== 0 || strafe !== 0) {
-          const len = Math.hypot(forward, strafe) || 1;
-          forward /= Math.max(1, len);
-          strafe /= Math.max(1, len);
-          const dir = new THREE.Vector3();
-          yaw.getWorldDirection(dir); // looks toward -Z local; adjust
-          // yaw.getWorldDirection gives the direction camera is facing (negative Z in local space)
-          const forwardDir = new THREE.Vector3(-dir.x, 0, -dir.z).normalize();
-          const rightDir = new THREE.Vector3().crossVectors(forwardDir, new THREE.Vector3(0,1,0)).normalize().negate();
-          // easier: compute from yaw.rotation.y
-          const sin = Math.sin(yaw.rotation.y);
-          const cos = Math.cos(yaw.rotation.y);
-          // forward in terms of yaw: moving "forward" should go where camera looks
-          const fwdX = -sin;
-          const fwdZ = -cos;
-          const rightX = cos;
-          const rightZ = -sin;
-
-          const nx = yaw.position.x + (fwdX * forward + rightX * strafe) * speed * dt;
-          const nz = yaw.position.z + (fwdZ * forward + rightZ * strafe) * speed * dt;
-
-          // slide along walls
-          if (!blocked(nx, yaw.position.z)) yaw.position.x = nx;
-          if (!blocked(yaw.position.x, nz)) yaw.position.z = nz;
-        }
-
-        // head bob
-        const bob = (forward !== 0 || strafe !== 0) ? Math.sin(performance.now() * 0.006) * 0.025 : 0;
-        camera.position.y = bob;
       }
 
       updateFocus();
@@ -757,7 +830,7 @@
       controlsEl.innerHTML = `
         <div><span class="k">왼쪽 조이스틱</span> 걸어다니기</div>
         <div><span class="k">오른쪽 드래그</span> 둘러보기</div>
-        <div><span class="k">작품 앞에서 버튼</span> 새 탭으로 열기</div>
+        <div><span class="k">작품/의자 앞 버튼</span> 열기 · 앉기 · 일어나기</div>
         <div><span class="k">가까이 다가가기</span> 작품 감상</div>
       `;
       startNote.textContent = '버튼을 누르면 바로 들어갈 수 있어요.';
