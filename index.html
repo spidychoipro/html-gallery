@@ -193,7 +193,7 @@
     scene.fog = new THREE.Fog(0x2a2622, 18, 70);
 
     const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
-    camera.position.set(0, 1.62, 16.8);
+    camera.position.set(0, 1.62, 17.2);
 
     const yaw = new THREE.Object3D();
     yaw.position.copy(camera.position);
@@ -268,8 +268,8 @@
     // Outer shell (thick slabs so collision is easy)
     const T = 0.4;
     addWallBox(0, H/2, -D/2 - T/2, W + T*2, H, T, wallDark); // back
-    // front wall with door opening (door width 2.2, height 2.9)
-    const doorW = 2.2;
+    // front wall with door opening
+    const doorW = 2.6;
     const doorH = 2.9;
     const sideW = (W - doorW) / 2;
     addWallBox(-(doorW/2 + sideW/2), H/2, D/2 + T/2, sideW, H, T, wallDark); // front left
@@ -278,16 +278,11 @@
     addWallBox(-W/2 - T/2, H/2, 0, T, H, D + T*2, wallDark);  // left
     addWallBox(W/2 + T/2, H/2, 0, T, H, D + T*2, wallDark);   // right
 
-    // Inner partitions to make rooms (leave openings)
-    // left room divider
-    addWallBox(-3.2, H/2, -3.5, T, H, 10, wallMat);
-    addWallBox(-5.8, H/2, -8.3, 5.2, H, T, wallMat); // back left small wall
-    // right room divider
-    addWallBox(3.2, H/2, -3.5, T, H, 10, wallMat);
-    addWallBox(5.8, H/2, -8.3, 5.2, H, T, wallMat);
-    // center back divider with opening
-    addWallBox(-4.2, H/2, 2.2, 5.2, H, T, wallMat);
-    addWallBox(4.2, H/2, 2.2, 5.2, H, T, wallMat);
+    // Inner partitions (open layout, room for 5 works)
+    addWallBox(-3.2, H/2, -7.5, T, H, 7.0, wallMat);   // left alcove inner
+    addWallBox(3.2, H/2, -7.5, T, H, 7.0, wallMat);    // right alcove inner
+    addWallBox(-5.8, H/2, -4.2, 5.2, H, T, wallMat);   // left mid wall
+    addWallBox(5.8, H/2, -4.2, 5.2, H, T, wallMat);    // right mid wall
 
     // ceiling beams (visual)
     const beamMat = new THREE.MeshStandardMaterial({ color: 0x3f3a35, roughness: 0.9 });
@@ -297,59 +292,58 @@
 
     // Entrance marker on floor
     const rug = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.2, 1.4),
+      new THREE.PlaneGeometry(2.4, 1.6),
       new THREE.MeshStandardMaterial({ color: 0x4a3f31, roughness: 1 })
     );
     rug.rotation.x = -Math.PI/2;
-    rug.position.set(0, 0.02, 10.2);
+    rug.position.set(0, 0.02, 10.4);
     scene.add(rug);
     const rugBorder = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.0, 1.2),
+      new THREE.PlaneGeometry(2.1, 1.3),
       new THREE.MeshStandardMaterial({ color: 0x2f2821, roughness: 1 })
     );
     rugBorder.rotation.x = -Math.PI/2;
-    rugBorder.position.set(0, 0.021, 10.2);
+    rugBorder.position.set(0, 0.021, 10.4);
     scene.add(rugBorder);
 
-    // Porch outside the front door
-    const porchMat = new THREE.MeshStandardMaterial({ color: 0x5a544c, roughness: 0.9, metalness: 0.02 });
-    const porch = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 4.2), porchMat);
-    porch.position.set(0, -0.125, D/2 + 2.1);
-    scene.add(porch);
-    // porch steps
+    // Outside entry area (same level as inside to avoid seam/glitch)
+    const outsideFloor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ color: 0x5a544c, roughness: 0.95 }));
+    outsideFloor.rotation.x = -Math.PI/2;
+    outsideFloor.position.set(0, -0.01, D/2 + 3.5);
+    scene.add(outsideFloor);
+    // step down at far edge
     const stepMat = new THREE.MeshStandardMaterial({ color: 0x4f4942, roughness: 0.92, metalness: 0.02 });
-    const step1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 0.8), stepMat);
-    step1.position.set(0, -0.28, D/2 + 4.4);
-    scene.add(step1);
-    const step2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.18, 0.8), stepMat);
-    step2.position.set(0, -0.46, D/2 + 5.1);
-    scene.add(step2);
-    // small side rails on porch
+    for (let i=0;i<3;i++){
+      const sw = 5.4 + i*0.7;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.18, 0.8), stepMat);
+      step.position.set(0, -0.14 - i*0.18, D/2 + 6.7 + i*0.75);
+      scene.add(step);
+    }
+    // low side walls/rails outside
     const railMat = new THREE.MeshStandardMaterial({ color: 0x3f3a35, roughness: 0.9 });
-    addWallBox(-2.6, 0.55, D/2 + 2.1, 0.12, 1.1, 4.0, railMat);
-    addWallBox(2.6, 0.55, D/2 + 2.1, 0.12, 1.1, 4.0, railMat);
-    addWallBox(-2.6, 1.1, D/2 + 2.1, 0.16, 0.08, 4.1, railMat);
-    addWallBox(2.6, 1.1, D/2 + 2.1, 0.16, 0.08, 4.1, railMat);
+    addWallBox(-3.2, 0.55, D/2 + 2.4, 0.16, 1.1, 4.8, railMat);
+    addWallBox(3.2, 0.55, D/2 + 2.4, 0.16, 1.1, 4.8, railMat);
+    addWallBox(-3.2, 1.1, D/2 + 2.4, 0.2, 0.08, 4.9, railMat);
+    addWallBox(3.2, 1.1, D/2 + 2.4, 0.2, 0.08, 4.9, railMat);
 
     // Door frame
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b5842, roughness: 0.75, metalness: 0.03 });
-    addWallBox(-doorW/2 - 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.5, frameMat);
-    addWallBox(doorW/2 + 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.5, frameMat);
-    addWallBox(0, doorH + 0.08, D/2 + T/2, doorW + 0.32, 0.16, 0.5, frameMat);
+    addWallBox(-doorW/2 - 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.46, frameMat);
+    addWallBox(doorW/2 + 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.46, frameMat);
+    addWallBox(0, doorH + 0.08, D/2 + T/2, doorW + 0.32, 0.16, 0.46, frameMat);
 
     // Door panel (open inward)
     const doorPivot = new THREE.Group();
-    doorPivot.position.set(-doorW/2 + 0.02, 0, D/2 + 0.08);
-    doorPivot.rotation.y = -Math.PI * 0.65; // swung open inward
+    doorPivot.position.set(-doorW/2 + 0.06, 0, D/2 - 0.02);
+    doorPivot.rotation.y = -Math.PI * 0.58;
     scene.add(doorPivot);
     const doorMat = new THREE.MeshStandardMaterial({ color: 0x7a5f45, roughness: 0.7, metalness: 0.04 });
-    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.08, doorH - 0.08, 0.1), doorMat);
-    doorPanel.position.set((doorW - 0.08)/2, doorH/2, 0);
+    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.12, doorH - 0.08, 0.1), doorMat);
+    doorPanel.position.set((doorW - 0.12)/2, doorH/2, 0);
     doorPivot.add(doorPanel);
-    // door handle
     const handleMat = new THREE.MeshStandardMaterial({ color: 0xc9b07a, roughness: 0.35, metalness: 0.5 });
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.35, 0.16), handleMat);
-    handle.position.set(doorW - 0.45, doorH/2 - 0.05, 0);
+    const handle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), handleMat);
+    handle.position.set(doorW - 0.42, doorH/2 - 0.05, 0.09);
     doorPivot.add(handle);
 
     // sign above door (outside)
@@ -368,10 +362,15 @@
     const signFace = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 0.58), new THREE.MeshBasicMaterial({ map: signTex }));
     signFace.position.set(0, 3.5, D/2 + 0.4);
     scene.add(signFace);
-    // warm light above door
-    const doorLight = new THREE.PointLight(0xffe6b8, 8, 10, 1.5);
+    const doorLight = new THREE.PointLight(0xffe6b8, 10, 12, 1.5);
     doorLight.position.set(0, 3.3, D/2 + 1.2);
     scene.add(doorLight);
+
+    // ground outside
+    const outsideGround = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), new THREE.MeshStandardMaterial({ color: 0x4a4742, roughness: 1 }));
+    outsideGround.rotation.x = -Math.PI/2;
+    outsideGround.position.set(0, -0.56, D/2 + 10);
+    scene.add(outsideGround);
 
     // Helper to make a text plaque/canvas texture
     function makeArtTexture(title, subtitle, accent) {
@@ -503,7 +502,7 @@
       title: '10초 뒤의 심연: 기억의 회랑',
       desc: '10초마다 덮쳐오는 함정을 피해 내려가는 실시간 생존 게임',
       url: 'works/abyss-v1.html',
-      x: -6.2, y: 1.85, z: -12.75, ry: 0,
+      x: -6.0, y: 1.85, z: -12.75, ry: 0,
       accent: 'rgba(120,40,40,0.35)'
     });
 
@@ -519,8 +518,25 @@
       title: 'Escape.vim',
       desc: 'Vim 명령어로 길을 여는 작은 미로 게임',
       url: 'works/escape-vim.html',
-      x: 6.2, y: 1.85, z: -12.75, ry: 0,
+      x: 6.0, y: 1.85, z: -12.75, ry: 0,
       accent: 'rgba(60,120,80,0.28)'
+    });
+
+    // slots for more works (걸어두면 바로 보이게)
+    addArtwork({
+      title: '빈 자리',
+      desc: '다음 작품이 걸릴 자리',
+      url: '#',
+      x: -8.75, y: 1.85, z: -7.2, ry: Math.PI/2,
+      accent: 'rgba(90,80,70,0.22)'
+    });
+
+    addArtwork({
+      title: '빈 자리',
+      desc: '다음 작품이 걸릴 자리',
+      url: '#',
+      x: 8.75, y: 1.85, z: -7.2, ry: -Math.PI/2,
+      accent: 'rgba(90,80,70,0.22)'
     });
 
     // A little bench
@@ -670,7 +686,7 @@
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if ((e.code === 'KeyE' || e.code === 'Enter')) {
-        if (currentTarget) {
+        if (currentTarget && currentTarget.url && currentTarget.url !== '#') {
           window.open(currentTarget.url, '_blank', 'noopener');
         } else if (sitting) {
           standUp();
@@ -692,7 +708,7 @@
     window.addEventListener('click', (e) => {
       if (isTouch) return;
       if (!locked) return;
-      if (currentTarget) window.open(currentTarget.url, '_blank', 'noopener');
+      if (currentTarget && currentTarget.url && currentTarget.url !== '#') window.open(currentTarget.url, '_blank', 'noopener');
     });
 
     // Touch controls
@@ -745,7 +761,7 @@
     lookPad.addEventListener('pointercancel', endLook);
 
     touchOpen.addEventListener('click', () => {
-      if (currentTarget) window.open(currentTarget.url, '_blank', 'noopener');
+      if (currentTarget && currentTarget.url && currentTarget.url !== '#') window.open(currentTarget.url, '_blank', 'noopener');
       else if (sitting) standUp();
       else if (currentBench) sitOnBench(currentBench);
     });
@@ -753,17 +769,17 @@
     // Collision (simple AABB against walls)
     const colliders = [
       // outer
-      { minX: -W/2-1, maxX: -W/2+0.35, minZ: -D/2-1, maxZ: D/2+6 },
-      { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+6 },
+      { minX: -W/2-1, maxX: -W/2+0.35, minZ: -D/2-1, maxZ: D/2+7 },
+      { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+7 },
       { minX: -W/2-1, maxX: W/2+1, minZ: -D/2-1, maxZ: -D/2+0.35 },
       // front wall with door opening
-      { minX: -W/2-1, maxX: -1.1, minZ: D/2-0.35, maxZ: D/2+0.35 },
-      { minX: 1.1, maxX: W/2+1, minZ: D/2-0.35, maxZ: D/2+0.35 },
+      { minX: -W/2-1, maxX: -1.3, minZ: D/2-0.35, maxZ: D/2+0.35 },
+      { minX: 1.3, maxX: W/2+1, minZ: D/2-0.35, maxZ: D/2+0.35 },
       // porch rails
-      { minX: -2.75, maxX: -2.45, minZ: D/2+0.1, maxZ: D/2+4.2 },
-      { minX: 2.45, maxX: 2.75, minZ: D/2+0.1, maxZ: D/2+4.2 },
-      // porch back/side limits
-      { minX: -3.2, maxX: 3.2, minZ: D/2+4.5, maxZ: D/2+5.6 },
+      { minX: -3.35, maxX: -3.05, minZ: D/2+0.1, maxZ: D/2+4.8 },
+      { minX: 3.05, maxX: 3.35, minZ: D/2+0.1, maxZ: D/2+4.8 },
+      // outside far limit
+      { minX: -4.5, maxX: 4.5, minZ: D/2+6.4, maxZ: D/2+7.0 },
       // inner partitions
       { minX: -3.4, maxX: -3.0, minZ: -8.5, maxZ: 1.5 },
       { minX: -8.4, maxX: -3.0, minZ: -8.5, maxZ: -8.1 },
@@ -814,10 +830,11 @@
 
       if (found) {
         promptTitle.textContent = found.title;
-        prompt.querySelector('.action').textContent = isTouch ? '아래 버튼을 누르면 새 탭에서 열려요' : '클릭하거나 E를 누르면 새 탭에서 열려요';
+        const isEmpty = !found.url || found.url === '#';
+        prompt.querySelector('.action').textContent = isEmpty ? '아직 걸릴 작품을 기다리는 자리예요' : (isTouch ? '아래 버튼을 누르면 새 탭에서 열려요' : '클릭하거나 E를 누르면 새 탭에서 열려요');
         prompt.classList.add('on');
-        touchOpen.classList.add('show');
-        touchOpen.textContent = '작품 열기';
+        if (!isEmpty) { touchOpen.classList.add('show'); touchOpen.textContent = '작품 열기'; }
+        else { touchOpen.classList.remove('show'); }
       } else if (sitting) {
         promptTitle.textContent = '의자에 앉아 있어요';
         prompt.querySelector('.action').textContent = isTouch ? '버튼을 누르면 일어나요' : 'E 또는 Space를 누르면 일어나요';
