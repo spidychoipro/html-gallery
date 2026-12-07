@@ -193,11 +193,11 @@
     scene.fog = new THREE.Fog(0x2a2622, 18, 70);
 
     const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
-    camera.position.set(0, 1.62, 10.0);
+    camera.position.set(0, 1.62, 16.8);
 
     const yaw = new THREE.Object3D();
     yaw.position.copy(camera.position);
-    yaw.rotation.y = 0; // face into gallery (-Z toward artworks)
+    yaw.rotation.y = 0; // face into gallery (-Z toward the door)
     const pitch = new THREE.Object3D();
     pitch.rotation.x = 0;
     yaw.add(pitch);
@@ -268,7 +268,13 @@
     // Outer shell (thick slabs so collision is easy)
     const T = 0.4;
     addWallBox(0, H/2, -D/2 - T/2, W + T*2, H, T, wallDark); // back
-    addWallBox(0, H/2, D/2 + T/2, W + T*2, H, T, wallDark);  // front (behind start)
+    // front wall with door opening (door width 2.2, height 2.9)
+    const doorW = 2.2;
+    const doorH = 2.9;
+    const sideW = (W - doorW) / 2;
+    addWallBox(-(doorW/2 + sideW/2), H/2, D/2 + T/2, sideW, H, T, wallDark); // front left
+    addWallBox((doorW/2 + sideW/2), H/2, D/2 + T/2, sideW, H, T, wallDark);  // front right
+    addWallBox(0, doorH + (H - doorH)/2, D/2 + T/2, doorW, H - doorH, T, wallDark); // lintel
     addWallBox(-W/2 - T/2, H/2, 0, T, H, D + T*2, wallDark);  // left
     addWallBox(W/2 + T/2, H/2, 0, T, H, D + T*2, wallDark);   // right
 
@@ -304,6 +310,68 @@
     rugBorder.rotation.x = -Math.PI/2;
     rugBorder.position.set(0, 0.021, 10.2);
     scene.add(rugBorder);
+
+    // Porch outside the front door
+    const porchMat = new THREE.MeshStandardMaterial({ color: 0x5a544c, roughness: 0.9, metalness: 0.02 });
+    const porch = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 4.2), porchMat);
+    porch.position.set(0, -0.125, D/2 + 2.1);
+    scene.add(porch);
+    // porch steps
+    const stepMat = new THREE.MeshStandardMaterial({ color: 0x4f4942, roughness: 0.92, metalness: 0.02 });
+    const step1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 0.8), stepMat);
+    step1.position.set(0, -0.28, D/2 + 4.4);
+    scene.add(step1);
+    const step2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.18, 0.8), stepMat);
+    step2.position.set(0, -0.46, D/2 + 5.1);
+    scene.add(step2);
+    // small side rails on porch
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x3f3a35, roughness: 0.9 });
+    addWallBox(-2.6, 0.55, D/2 + 2.1, 0.12, 1.1, 4.0, railMat);
+    addWallBox(2.6, 0.55, D/2 + 2.1, 0.12, 1.1, 4.0, railMat);
+    addWallBox(-2.6, 1.1, D/2 + 2.1, 0.16, 0.08, 4.1, railMat);
+    addWallBox(2.6, 1.1, D/2 + 2.1, 0.16, 0.08, 4.1, railMat);
+
+    // Door frame
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b5842, roughness: 0.75, metalness: 0.03 });
+    addWallBox(-doorW/2 - 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.5, frameMat);
+    addWallBox(doorW/2 + 0.08, doorH/2, D/2 + T/2, 0.16, doorH, 0.5, frameMat);
+    addWallBox(0, doorH + 0.08, D/2 + T/2, doorW + 0.32, 0.16, 0.5, frameMat);
+
+    // Door panel (open inward)
+    const doorPivot = new THREE.Group();
+    doorPivot.position.set(-doorW/2 + 0.02, 0, D/2 + 0.08);
+    doorPivot.rotation.y = -Math.PI * 0.65; // swung open inward
+    scene.add(doorPivot);
+    const doorMat = new THREE.MeshStandardMaterial({ color: 0x7a5f45, roughness: 0.7, metalness: 0.04 });
+    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.08, doorH - 0.08, 0.1), doorMat);
+    doorPanel.position.set((doorW - 0.08)/2, doorH/2, 0);
+    doorPivot.add(doorPanel);
+    // door handle
+    const handleMat = new THREE.MeshStandardMaterial({ color: 0xc9b07a, roughness: 0.35, metalness: 0.5 });
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.35, 0.16), handleMat);
+    handle.position.set(doorW - 0.45, doorH/2 - 0.05, 0);
+    doorPivot.add(handle);
+
+    // sign above door (outside)
+    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x2d2823, roughness: 0.8 }));
+    signBoard.position.set(0, 3.5, D/2 + 0.35);
+    scene.add(signBoard);
+    const signCanvas = document.createElement('canvas');
+    signCanvas.width = 512; signCanvas.height = 128;
+    const sg = signCanvas.getContext('2d');
+    sg.fillStyle = '#2d2823'; sg.fillRect(0,0,512,128);
+    sg.strokeStyle = '#8a7048'; sg.lineWidth = 4; sg.strokeRect(10,10,492,108);
+    sg.fillStyle = '#e8dcc4'; sg.textAlign='center'; sg.textBaseline='middle';
+    sg.font = '600 44px "Noto Serif KR", Georgia, serif';
+    sg.fillText('작은 HTML 미술관', 256, 64);
+    const signTex = new THREE.CanvasTexture(signCanvas); signTex.colorSpace = THREE.SRGBColorSpace;
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 0.58), new THREE.MeshBasicMaterial({ map: signTex }));
+    signFace.position.set(0, 3.5, D/2 + 0.4);
+    scene.add(signFace);
+    // warm light above door
+    const doorLight = new THREE.PointLight(0xffe6b8, 8, 10, 1.5);
+    doorLight.position.set(0, 3.3, D/2 + 1.2);
+    scene.add(doorLight);
 
     // Helper to make a text plaque/canvas texture
     function makeArtTexture(title, subtitle, accent) {
@@ -479,9 +547,9 @@
         viewYaw: ry + Math.PI,
       });
     }
-    addBench(0, -6.5, 0);
-    addBench(-5.6, -4.5, Math.PI/2);
-    addBench(5.6, -4.5, Math.PI/2);
+    addBench(0, -6.5, Math.PI);        // face artworks
+    addBench(-5.6, -4.5, Math.PI/2);   // face center
+    addBench(5.6, -4.5, -Math.PI/2);   // face center
 
     // Small ceiling lights
     function addCeilingLight(x, z) {
@@ -685,10 +753,17 @@
     // Collision (simple AABB against walls)
     const colliders = [
       // outer
-      { minX: -W/2-1, maxX: -W/2+0.35, minZ: -D/2-1, maxZ: D/2+1 },
-      { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+1 },
+      { minX: -W/2-1, maxX: -W/2+0.35, minZ: -D/2-1, maxZ: D/2+6 },
+      { minX: W/2-0.35, maxX: W/2+1, minZ: -D/2-1, maxZ: D/2+6 },
       { minX: -W/2-1, maxX: W/2+1, minZ: -D/2-1, maxZ: -D/2+0.35 },
-      { minX: -W/2-1, maxX: W/2+1, minZ: D/2-0.35, maxZ: D/2+1 },
+      // front wall with door opening
+      { minX: -W/2-1, maxX: -1.1, minZ: D/2-0.35, maxZ: D/2+0.35 },
+      { minX: 1.1, maxX: W/2+1, minZ: D/2-0.35, maxZ: D/2+0.35 },
+      // porch rails
+      { minX: -2.75, maxX: -2.45, minZ: D/2+0.1, maxZ: D/2+4.2 },
+      { minX: 2.45, maxX: 2.75, minZ: D/2+0.1, maxZ: D/2+4.2 },
+      // porch back/side limits
+      { minX: -3.2, maxX: 3.2, minZ: D/2+4.5, maxZ: D/2+5.6 },
       // inner partitions
       { minX: -3.4, maxX: -3.0, minZ: -8.5, maxZ: 1.5 },
       { minX: -8.4, maxX: -3.0, minZ: -8.5, maxZ: -8.1 },
