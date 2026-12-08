@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERO-ZONE — 00:00:00 구역 폭파 카운트다운</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Black Han Sans, Noto Sans KR, Noto Serif KR, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Black Han Sans"', 'sans-serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #05060a;
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      word-break: keep-all;
+    }
+
+    /* 긴박한 사이버 스릴러 배경 */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      transition: background 0.85s ease;
+    }
+    .bg-boot {
+      background: radial-gradient(circle at 50% 45%, rgba(239, 68, 68, 0.2), transparent 55%),
+                  linear-gradient(160deg, #05060a 0%, #14080c 100%);
+    }
+    .bg-gi {
+      background: radial-gradient(circle at 75% 20%, rgba(239, 68, 68, 0.18), transparent 50%),
+                  linear-gradient(155deg, #080a10 0%, #171019 55%, #07080d 100%);
+    }
+    .bg-seung {
+      background: radial-gradient(circle at 22% 24%, rgba(245, 158, 11, 0.18), transparent 50%),
+                  linear-gradient(155deg, #110f18 0%, #241922 55%, #0c0b12 100%);
+    }
+    .bg-jeon {
+      background: radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.16), transparent 50%),
+                  linear-gradient(155deg, #09131d 0%, #132232 55%, #070e16 100%);
+    }
+    .bg-gyeol {
+      background: radial-gradient(circle at 50% 20%, rgba(244, 63, 94, 0.24), transparent 54%),
+                  linear-gradient(160deg, #160912 0%, #26101c 55%, #0b060a 100%);
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      background-size: 100% 4px;
+    }
+
+    .glass-card {
+      background: rgba(15, 18, 28, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(248, 113, 113, 0.24);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .reaction-box {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.16) 0%, rgba(15, 18, 28, 0.78) 100%);
+      border-left: 3px solid #ef4444;
+    }
+
+    .dialogue-box {
+      background: rgba(15, 23, 42, 0.78);
+      border-left: 3px solid #38bdf8;
+    }
+
+    .clue-word {
+      display: inline-block;
+      color: #fca5a5;
+      font-weight: 700;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.18);
+      border-bottom: 1.5px dashed #f87171;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .clue-word:hover {
+      background: rgba(239, 68, 68, 0.34);
+      color: #ffffff;
+    }
+    .clue-word.found {
+      background: rgba(56, 189, 248, 0.2);
+      border-bottom: 1.5px solid #38bdf8;
+      color: #bae6fd;
+    }
+
+    .theme-card {
+      background: linear-gradient(145deg, rgba(239, 68, 68, 0.18) 0%, rgba(245, 158, 11, 0.12) 100%);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      box-shadow: 0 10px 28px -8px rgba(239, 68, 68, 0.24);
+    }
+
+    .typing-caret::after {
+      content: '▋';
+      color: #ef4444;
+      margin-left: 3px;
+      animation: blink 0.75s infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up {
+      animation: fadeUp 0.22s ease forwards;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+      50% { text-shadow: 0 0 18px rgba(239, 68, 68, 1); }
+    }
+    .timer-glow {
+      animation: urgentPulse 1s infinite;
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 4px; }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(248, 113, 113, 0.32);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 배경 & 스캔라인 -->
+  <div id="bgStage" class="bg-stage bg-boot"></div>
+  <div class="scanlines"></div>
+
+  <!-- 1. 긴급 경보 부팅 스크린 -->
+  <section id="bootScreen" onclick="finishBoot()"
+    class="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6 cursor-pointer select-none">
+    <div class="max-w-md w-full glass-card rounded-3xl p-6 sm:p-7 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 border border-red-400/40 font-mono text-xs text-red-300">
+        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        <span id="bootClock">EMERGENCY OVERRIDE // SECTOR-04</span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl tracking-wide text-white">
+        ZERO-ZONE : 00:00:00
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        모든 액정 화면에 붉은 카운트다운이 점등되었습니다...
+      </p>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="bootProgress" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-rose-500 transition-all duration-150" style="width: 0%"></div>
+      </div>
+      <div class="font-mono text-[11px] text-slate-400">
+        클릭 또는 SPACE / ENTER 로 경보 해제
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 단일 뷰포트 컨테이너 -->
+  <div class="relative z-10 h-[100dvh] max-w-4xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between gap-2.5 overflow-hidden">
+    <!-- 상단 HUD 바 (실시간 카운트다운 표시 포함) -->
+    <header id="hudHeader" class="hidden glass-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <span id="hudActBadge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-red-500/20 text-red-300 border border-red-400/40">
+          제1장 기(起) · T-60:00
+        </span>
+        <!-- 실시간 압박 카운트다운 타이머 -->
+        <span id="hudCountdown" class="font-mono text-xs sm:text-sm font-extrabold text-red-400 timer-glow">
+          ⏱ 59:59.0
+        </span>
+      </div>
+
+      <!-- 상태 지표 (냉정 · 구호 · 신호) -->
+      <div class="flex items-center gap-3 font-mono text-xs">
+        <div><span class="text-slate-400">냉정</span> <span id="statCalm" class="text-sky-300 font-bold">50</span></div>
+        <div><span class="text-slate-400">구호</span> <span id="statSave" class="text-emerald-300 font-bold">50</span></div>
+        <div><span class="text-slate-400">단서</span> <span id="statClue" class="text-amber-300 font-bold">0/4</span></div>
+      </div>
+
+      <!-- 유틸리티 버튼 -->
+      <div class="flex items-center gap-1.5">
+        <button id="btnCollection" type="button" title="결말 도감"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-red-400/35 font-mono text-xs text-red-200 transition">
+          📘 <span id="hudCollectionCount">0/4</span>
+        </button>
+        <button id="btnMute" type="button" title="사운드 켜기/끄기"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs transition">
+          🔊
+        </button>
+        <button id="btnQuickRestart" type="button" title="처음부터 다시하기"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">
+          ↺
+        </button>
+      </div>
+    </header>
+
+    <!-- 타이틀 화면 -->
+    <section id="titleScreen" class="hidden my-auto glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 border border-red-400/40 text-red-200 font-mono text-xs">
+        <span>T-60:00 → 00:00:00</span>
+        <span>·</span>
+        <span>기·승·전·결 8장면 재난 스릴러</span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl text-white tracking-wide leading-tight">
+        ZERO-ZONE : <span class="text-red-400">00:00:00</span>
+      </h1>
+
+      <p class="font-serif text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+        “만약 모든 전자기기 스크린에 의문의 카운트다운이 뜨고, 0이 되면 해당 구역이 폭파된다면?”<br />
+        지하철 전광판부터 스마트폰 액정까지 일제히 붉게 변한 도심 제4구역. 보안 엔지니어 <strong>강현우</strong>가<br class="hidden sm:inline" />
+        숨겨진 <strong>기폭 신호의 진실</strong>을 추적하며 시민들과 함께 탈출하는 60분의 사투.
+      </p>
+
+      <!-- 기승전결 4막 안내 카드 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl mx-auto text-left">
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-red-400 font-bold">기(起) · 1~2장</div>
+          <div class="text-xs font-bold text-white mt-0.5">T-60 ~ T-45</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">붉은 카운트다운과 패닉</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-amber-300 font-bold">승(承) · 3~4장</div>
+          <div class="text-xs font-bold text-white mt-0.5">T-45 ~ T-25</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">봉쇄된 구역과 추격</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-sky-300 font-bold">전(轉) · 5~6장</div>
+          <div class="text-xs font-bold text-white mt-0.5">T-25 ~ T-08</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">스크린 속 반전 단서</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-rose-300 font-bold">결(結) · 7~8장</div>
+          <div class="text-xs font-bold text-white mt-0.5">T-08 ~ 00:00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">마지막 10초의 선택</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2.5 pt-1 flex-wrap">
+        <button id="btnStart" type="button"
+          class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-red-500 via-rose-600 to-amber-500 text-white font-black text-sm sm:text-base shadow-lg shadow-red-600/25 hover:brightness-110 transition">
+          ▶ T-60:00 생존 시뮬레이션 시작
+        </button>
+        <button id="btnTitleCollection" type="button"
+          class="px-4 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-red-400/35 text-red-200 font-bold text-xs sm:text-sm transition">
+          📘 결말 도감 (<span id="titleCollectionCount" class="font-mono">0/4</span>)
+        </button>
+      </div>
+
+      <p class="font-mono text-[11px] text-slate-400">
+        단축키: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">Space</kbd> 즉시 출력 / 다음 장면 ·
+        <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">1~4</kbd> 선택 · 본문 <span class="text-red-300">붉은 단서</span> 클릭 시 숨은 선택지 해금
+      </p>
+    </section>
+
+    <!-- 스토리 진행 화면 -->
+    <main id="storyScreen" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-2.5">
+      <div id="narrativeCard" onclick="handleCardClick(event)"
+        class="glass-card rounded-3xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col justify-between cursor-pointer hover:border-red-400/40 transition">
+        <div class="min-h-0 flex flex-col">
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700/60 flex-shrink-0">
+            <div>
+              <div id="sceneMeta" class="font-mono text-[11px] text-red-400 font-semibold"></div>
+              <h2 id="sceneTitle" class="font-serif text-lg sm:text-2xl font-bold text-white mt-0.5"></h2>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span id="clueBadge" class="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] text-red-200 bg-red-500/20 px-2.5 py-1 rounded-full border border-red-400/40">
+                ✦ 본문 단서 탐색 가능
+              </span>
+              <span id="skipHint" class="font-mono text-[11px] text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/60">
+                클릭 / SPACE 스킵
+              </span>
+            </div>
+          </div>
+
+          <div id="sceneText" class="font-serif space-y-3 text-sm sm:text-[15.5px] leading-[1.85] text-slate-200 overflow-y-auto thin-scroll pr-1"></div>
+        </div>
+
+        <!-- 하단 행동 기록 태그 -->
+        <div class="pt-2.5 mt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 flex-wrap font-mono text-[11px] text-slate-400 flex-shrink-0">
+          <span class="text-red-400">[현우의 생존 로그]</span>
+          <span id="trailTags" class="text-slate-500">아직 기록된 행동이 없습니다.</span>
+        </div>
+      </div>
+
+      <!-- 하단 선택지 컨테이너 -->
+      <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-shrink-0"></div>
+    </main>
+
+    <!-- 결말 화면 -->
+    <section id="endingScreen" class="hidden my-auto glass-card rounded-3xl p-4 sm:p-6 space-y-3 max-h-[88dvh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span id="endingBadge" class="px-3 py-1 rounded-full font-mono text-xs font-bold bg-red-500/20 text-red-300 border border-red-400/40">
+            결(結) · 00:00:00 TERMINATED
+          </span>
+          <span id="endingNewBadge" class="hidden px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amber-300 text-slate-950">
+            NEW ENDING
+          </span>
+        </div>
+        <span id="endingStats" class="font-mono text-xs text-slate-300"></span>
+      </div>
+
+      <h2 id="endingTitle" class="font-serif text-xl sm:text-2xl font-bold text-white"></h2>
+
+      <!-- 1인칭 사건 보고서 -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+        <div class="font-mono text-[11px] text-sky-300/90 font-semibold">
+          📜 SECTOR-04 사건 기록 — 강현우의 60분 생존 보고서 (8장면)
+        </div>
+        <p id="endingMemoir" class="font-serif text-xs sm:text-[14px] text-slate-200 leading-[1.85]"></p>
+      </div>
+
+      <!-- 작품 핵심 주제 메시지 카드 -->
+      <div class="theme-card rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+        <div class="font-mono text-[11px] font-bold text-red-300">
+          ✦ 붉은 스크린 너머가 남긴 진실
+        </div>
+        <p id="endingThemeMessage" class="font-serif text-xs sm:text-[14px] text-amber-50 leading-relaxed font-medium"></p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+        <button id="btnEndCollection" type="button"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-red-400/35 text-xs font-bold text-red-200 transition">
+          📘 결말 도감 (<span id="endCollectionCount" class="font-mono">1/4</span>)
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnToTitle" type="button"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+            타이틀 화면
+          </button>
+          <button id="btnPlayAgain" type="button"
+            class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-500 to-amber-500 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-md transition">
+            🔄 다른 루트로 다시 돌파하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 푸터 -->
+    <footer class="text-center font-mono text-[10px] text-slate-500 flex-shrink-0">
+      ZERO-ZONE : 00:00:00 · 기(起) · 승(承) · 전(轉) · 결(結) 8장면 스릴러
+    </footer>
+  </div>
+
+  <!-- 결말 도감 모달 -->
+  <div id="collectionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-2xl w-full p-5 max-h-[84dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
+        <div>
+          <span class="font-mono text-[11px] text-red-300">ARCHIVE // ZERO-ZONE ENDINGS</span>
+          <h3 class="text-lg font-bold text-white">제4구역 결말 도감 (<span id="modalCollectionCount" class="text-red-300">0/4</span>)</h3>
+        </div>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="collectionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto thin-scroll pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 1. Web Audio API 긴박한 경보/비프 사운드
+     * ==========================================================================
+     */
+    const AudioFX = {
+      ctx: null,
+      muted: false,
+
+      play(freq = 580, duration = 0.08, type = 'sine', gainVal = 0.04, delay = 0) {
+        if (this.muted) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.015);
+        } catch (e) {}
+      },
+
+      alarm() {
+        this.play(880, 0.09, 'sawtooth', 0.035, 0);
+        this.play(660, 0.12, 'sawtooth', 0.035, 0.09);
+      },
+
+      select() {
+        this.play(620, 0.07, 'triangle', 0.04, 0);
+        this.play(920, 0.11, 'sine', 0.035, 0.04);
+      },
+
+      ending() {
+        this.play(440, 0.18, 'sine', 0.045, 0);
+        this.play(554.37, 0.18, 'sine', 0.045, 0.1);
+        this.play(659.25, 0.3, 'sine', 0.05, 0.2);
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 2. 기·승·전·결 8장면 스릴러 서사 데이터 (주인공 '강현우')
+     * ==========================================================================
+     */
+    const STORY_ACTS = [
+      {
+        actBadge: '제1장 기(起) · T-60:00',
+        timerBase: 60.0,
+        meta: '제1장 기(起) // T-60:00 · 도심 제4구역 지하환승센터',
+        bgClass: 'bg-gi',
+        title: '모든 액정이 붉게 변한 순간',
+        blocks: [
+          { type: 'narration', text: '퇴근길 지하환승센터. 수백 대의 스마트폰, 키오스크, 대형 LED 전광판의 화면이 일제히 검은색으로 꺼졌다가 핏빛 숫자를 토해낸다. [SECTOR-04 // 59:59].' },
+          { type: 'narration', text: '전광판 하단에는 짧은 문장이 깜빡인다. "0이 되면 이 구역의 고압 변전소와 지하 가스관 점화 장치가 동시에 개방된다." 패닉에 빠진 인파 속에서 보안 엔지니어 현우의 시선이 {{역무원실 비상 주파수 모니터}}에 꽂힌다.' }
+        ],
+        clue: {
+          monologue: '일반 상용망은 해킹당했지만, 지하철 내부 전용 광케이블 패킷 로그에 외부 송신지 MAC 주소 흔적이 남아 있다!',
+          choice: {
+            label: '[단서 해독] 역무원실 패킷 로그를 촬영해 기폭 신호의 발신 좌표를 역추적한다',
+            effects: { calm: 14, save: 6, clue: 1 },
+            tag: '기폭 발신 좌표 확보',
+            reaction: '패킷 헤더에서 제4구역 중앙 통신타워의 내부 중계기 번호가 드러났다. 무작정 도망치는 대신 카운트다운 자체를 멈출 수 있는 실마리를 쥐었다.',
+            memoirPart: '모든 액정이 붉게 물든 첫 1분 만에 역무원실 패킷 로그에서 기폭 중계기의 좌표를 낚아챘고,'
+          }
+        },
+        choices: [
+          {
+            label: '비상 방송 마이크를 잡고 시민들에게 "뛰지 말고 비상계단으로 질서 있게 이동하라"고 안내한다',
+            effects: { calm: 6, save: 16, clue: 0 },
+            tag: '비상 방송 통제',
+            reaction: '현우의 차분한 목소리가 역사 전체에 울려 퍼지자 압사 직전이던 에스컬레이터 앞 인파가 질서를 되찾으며 비상구로 향했다.',
+            memoirPart: '비상 방송 마이크로 혼란에 빠진 시민들을 진정시키며 대피 동선을 열었고,'
+          },
+          {
+            label: '전원이 꺼진 개인 무전기와 휴대용 배터리를 챙겨 지상 출구로 가장 먼저 빠져나간다',
+            effects: { calm: 14, save: 0, clue: 0 },
+            tag: '신속한 지상 탈출',
+            reaction: '혼잡이 극에 달하기 전 환기구 쪽 비상계단을 통해 지상으로 올라섰다. 거리의 모든 옥외 광고판 역시 똑같은 붉은 숫자를 세고 있었다.',
+            memoirPart: '지하가 봉쇄되기 직전 비상계단을 통해 지상으로 올라서며 상황을 냉정하게 파악했고,'
+          },
+          {
+            label: '넘어진 노인과 아이를 부축해 지하 1층 방화셔터 밖 안전 통로까지 함께 이동한다',
+            effects: { calm: 4, save: 14, clue: 0 },
+            tag: '지하 인파 구호',
+            reaction: '가방끈이 뜯어질 만큼 붐비는 계단에서 두 사람을 끝까지 부축해 지상으로 끌어올렸다. 시민 몇 명이 현우의 곁에 남아 함께 움직이기 시작했다.',
+            memoirPart: '아수라장이 된 지하 계단에서 넘어진 시민들을 부축해 지상으로 끌어올렸으며,'
+          }
+        ]
+      },
+      {
+        actBadge: '제2장 기(起) · T-48:00',
+        timerBase: 48.0,
+        meta: '제2장 기(起) // T-48:00 · 봉쇄된 4구역 외곽 교차로',
+        bgClass: 'bg-gi',
+        title: '내려진 방호벽과 가짜 대피 문자',
+        blocks: [
+          { type: 'narration', text: '지상으로 올라오자마자 제4구역 외곽 도로를 가로지르는 대형 철제 방호벽이 내려온다. 구역 밖으로 나가는 차량 통행이 전면 차단되었다.' },
+          { type: 'dialogue', speaker: '불안한 시민', text: '"방금 제 폰으로 긴급 문자가 왔어요! 지하 주차장으로 내려가야 산다는데, 이대로 뛰어내려갈까요?"' },
+          { type: 'narration', text: '하지만 현우는 방호벽 제어함 옆에 붙은 {{아날로그 전파 강도계}}의 바늘이 비정상적으로 진동하는 것을 발견한다.' }
+        ],
+        clue: {
+          monologue: '지하 주차장은 가스 배관과 직결된 최악의 밀폐 구역이다! 누군가 시민들을 지하로 몰아넣으려 가짜 기지국으로 허위 문자를 뿌리고 있다.',
+          choice: {
+            label: '[단서 해독] 가짜 기지국 전파를 차단하고 시민들에게 지하 주차장 대피가 함정임을 알린다',
+            effects: { calm: 12, save: 16, clue: 1 },
+            tag: '가짜 문자 간파',
+            reaction: '현우가 제어함의 불법 중계 안테나를 뽑아내자 시민들의 휴대폰에 뜨던 가짜 대피 문자가 즉시 끊겼다. 수십 명이 지하 함정에서 발길을 돌렸다.',
+            memoirPart: '불법 중계기의 전파 왜곡을 간파해 지하 함정으로 향하던 시민들을 구해냈으며,'
+          }
+        },
+        choices: [
+          {
+            label: '방호벽 수동 개방 레버의 위치를 찾아 틈새 비상 통로를 확보하려 시도한다',
+            effects: { calm: 12, save: 6, clue: 0 },
+            tag: '방호벽 수동 탐색',
+            reaction: '전동 잠금은 잠겨 있었지만, 보행자용 비상 탈출 해치가 정비 구역 쪽에 연결되어 있다는 설계 도면을 확인했다.',
+            memoirPart: '봉쇄된 방호벽 제어함에서 보행자용 비상 탈출 해치의 위치를 찾아냈으며,'
+          },
+          {
+            label: '스마트폰 화면을 보지 말라고 외치며 시민들을 공원 한가운데 개활지로 유도한다',
+            effects: { calm: 6, save: 14, clue: 0 },
+            tag: '개활지 집결 유도',
+            reaction: '건물 유리 파편과 붕괴 위험이 적은 중앙 공원으로 사람들을 모으자 무작정 달리던 군중이 안정을 되찾았다.',
+            memoirPart: '건물 붕괴 위험을 피해 시민들을 중앙 공원 개활지로 집결시켰으며,'
+          },
+          {
+            label: '배터리가 있는 모든 전자기기를 가방 깊숙이 끄고, 구역 중앙 통신타워 쪽 상황을 살핀다',
+            effects: { calm: 14, save: 2, clue: 0 },
+            tag: '기기 전원 차단',
+            reaction: '위치 추적과 원격 조종 가능성을 끊어내자 머릿속이 차갑게 가라앉았다. 이제 선택은 오직 하나였다.',
+            memoirPart: '모든 전자기기의 전원을 강제 차단한 채 구역의 이상 징후를 냉정하게 분석했으며,'
+          }
+        ]
+      },
+      {
+        actBadge: '제3장 승(承) · T-37:00',
+        timerBase: 37.0,
+        meta: '제3장 승(承) // T-37:00 · 제4구역 중앙 변전소 앞',
+        bgClass: 'bg-seung',
+        title: '스크린마다 다른 숫자가 뜨는 이유',
+        blocks: [
+          { type: 'narration', text: '남은 시간 37분. 현우는 이상한 점을 발견한다. 큰 길가의 전광판은 37분을 가리키는데, 골목 안쪽 편의점 POS기 화면은 42분, 고층 오피스텔 로비 모니터는 31분을 표시하고 있다.' },
+          { type: 'dialogue', speaker: '통신타워 당직 기사', text: '"이건 단순 시한폭탄이 아니에요! 구역 내 전자기기가 일정 밀도 이상 모인 곳일수록 카운트다운 속도가 빨라지고 있습니다!"' }
+        ],
+        choices: [
+          {
+            label: '시민들에게 휴대폰과 노트북 전원을 모두 끄고 한곳에 뭉치지 말라고 전파한다',
+            effects: { calm: 8, save: 16, clue: 0 },
+            tag: '기기 분산 프로토콜',
+            reaction: '사람들이 스마트폰 전원을 끄고 거리를 벌리자, 31분까지 줄어들었던 로비 모니터의 카운트다운 속도가 눈에 띄게 느려졌다.',
+            memoirPart: '전자기기 밀집도가 기폭을 가속한다는 원리를 밝혀내 시민들의 기기 전원을 끄게 했고,'
+          },
+          {
+            label: '변전소 제어실로 들어가 메인 차단기를 내려 구역 전체의 상용 전력을 강제 차단한다',
+            effects: { calm: 14, save: 8, clue: 0 },
+            tag: '변전소 전력 차단',
+            reaction: '거대한 레버를 내리자 구역의 전광판과 옥외 스크린이 일제히 암전되었다. 하지만 예비 배터리로 돌아가는 통신타워의 붉은 빛만은 살아남았다.',
+            memoirPart: '변전소 메인 차단기를 내려 거리의 대형 스크린들을 강제로 암전시켰고,'
+          },
+          {
+            label: '당직 기사와 함께 비상 발전기실에 갇힌 정비공 두 명을 먼저 구조한다',
+            effects: { calm: 4, save: 18, clue: 0 },
+            tag: '발전기실 인명 구조',
+            reaction: '철문을 지렛대로 열어 연기에 갇혀 있던 정비공들을 구출했다. 구조된 수석 엔지니어가 통신타워 마스터 키카드를 현우에게 건넸다.',
+            memoirPart: '연기가 차오르던 발전기실에서 정비공들을 구출해 타워 마스터 키를 얻었고,'
+          }
+        ]
+      },
+      {
+        actBadge: '제4장 승(承) · T-26:00',
+        timerBase: 26.0,
+        meta: '제4장 승(承) // T-26:00 · 통신타워 보안 계단',
+        bgClass: 'bg-seung',
+        title: '배후의 목소리와 드러난 조건',
+        blocks: [
+          { type: 'narration', text: '타워 14층 보안 관제실. 벽면의 거대한 멀티스크린에 가면 대신 검은 파형 그래픽이 떠오르며 변조된 음성이 울린다.' },
+          { type: 'dialogue', speaker: '시스템 점거자', text: '"제4구역의 시민들이여. 너희는 늘 화면 속 숫자만 쫓아 서로를 외면했지. 26분 뒤, 오직 100명만 통과할 수 있는 북쪽 방호문이 열린다. 서로를 짓밟고 살아남아라."' },
+          { type: 'narration', text: '관제실 콘솔 구석에서는 {{오래된 물리 백업 테이프 드라이브}}가 초록빛 LED를 깜빡이며 돌아가고 있다.' }
+        ],
+        clue: {
+          monologue: '점거자가 외부 클라우드만 장악했을 뿐, 타워 지하에 있는 물리적 방호벽 유압 펌프의 수동 오버라이드 코드는 백업 테이프에 남아 있다!',
+          choice: {
+            label: '[단서 해독] 물리 백업 테이프에서 북쪽 방호문 전체 개방 오버라이드 코드를 추출한다',
+            effects: { calm: 14, save: 14, clue: 1 },
+            tag: '방호문 오버라이드 확보',
+            reaction: '64자리 수동 해제 코드가 출력되었다! 100명만 살려 보내려던 점거자의 잔인한 선별 게임을 깨부술 열쇠가 손에 들어왔다.',
+            memoirPart: '물리 백업 테이프에서 방호벽 전체 개방 코드를 추출해 선별 탈출의 함정을 무력화했으며,'
+          }
+        },
+        choices: [
+          {
+            label: '점거자의 선동 방송을 즉시 끊고, 관제실 내선망으로 시민들에게 침착한 질서를 당부한다',
+            effects: { calm: 8, save: 14, clue: 0 },
+            tag: '선동 방송 차단',
+            reaction: '공포를 부추기던 변조 음성이 끊기자, 북쪽 문 앞에서 서로 밀치던 인파의 동요가 가라앉았다.',
+            memoirPart: '공포를 조장하던 점거자의 선동 방송을 끊어내 시민들의 충돌을 막았으며,'
+          },
+          {
+            label: '점거자의 통신 역접속 경로를 분석해 폭발 시퀀스의 핵심 서버 층수를 특정한다',
+            effects: { calm: 16, save: 4, clue: 0 },
+            tag: '기폭 서버 위치 특정',
+            reaction: '기폭 타이머의 메인 연산 장치가 지하 2층 냉각실이 아니라 옥상 위성 안테나실에 숨겨져 있다는 사실을 알아냈다.',
+            memoirPart: '통신 역접속 경로를 추적해 기폭 서버가 옥상 안테나실에 있음을 밝혀냈으며,'
+          },
+          {
+            label: '관제실에 남아 있던 비상 방독면과 구급 상자를 챙겨 북쪽 방호문 현장으로 달려간다',
+            effects: { calm: 6, save: 14, clue: 0 },
+            tag: '구호 장비 확보',
+            reaction: '부상자들을 돌볼 구급 상자와 랜턴을 짊어지고 계단을 뛰어내려갔다.',
+            memoirPart: '관제실의 구급 상자와 방독면을 챙겨 가장 위험한 북쪽 방호문으로 달려갔으며,'
+          }
+        ]
+      },
+      {
+        actBadge: '제5장 전(轉) · T-18:00',
+        timerBase: 18.0,
+        meta: '제5장 전(轉) // T-18:00 · 북쪽 방호문 앞 광장',
+        bgClass: 'bg-jeon',
+        title: '100명의 문 앞에서 멈춰 선 사람들',
+        blocks: [
+          { type: 'narration', text: '남은 시간 18분. 북쪽 방호문의 좁은 틈이 열리며 스크린에 [잔여 통과 인원: 100 / 100]이라는 숫자가 뜬다. 하지만 수백 명의 시민들은 서로 먼저 나가려 밀치는 대신, 아이들과 부상자들을 앞줄로 보내며 멈춰 서 있다.' },
+          { type: 'dialogue', speaker: '소방관 출신 시민', text: '"숫자 놀음에 놀아나지 맙시다! 아이들과 다친 분들부터 먼저 보내고, 나머지 문을 열 방법을 같이 찾읍시다!"' }
+        ],
+        choices: [
+          {
+            label: '시민들과 스크럼을 짜서 노약자와 어린이 100명을 질서 있게 먼저 대피시킨다',
+            effects: { calm: 6, save: 18, clue: 0 },
+            tag: '노약자 우선 대피',
+            reaction: '단 한 명의 낙오자도 없이 100명의 아이와 부상자가 방호문을 통과했다. 남은 시민들의 눈빛에는 두려움 대신 결연한 연대가 자리 잡았다.',
+            memoirPart: '시민들과 인간 띠를 만들어 아이들과 부상자 100명을 단 한 명의 사고 없이 먼저 대피시켰고,'
+          },
+          {
+            label: '유압 제어반의 수동 밸브를 시민들과 함께 돌려 방호문 전체를 강제로 들어 올린다',
+            effects: { calm: 12, save: 16, clue: 0 },
+            tag: '방호문 수동 개방',
+            reaction: '수십 명의 손이 함께 유압 펌프를 돌리자 굉음과 함께 거대한 철문이 완전히 열렸다! 구역 내 모든 시민이 빠져나갈 탈출로가 열렸다.',
+            memoirPart: '시민들과 힘을 합쳐 수동 유압 밸브를 돌려 거대한 방호문 전체를 열어젖혔고,'
+          },
+          {
+            label: '대피 지휘를 시민 대표에게 맡기고, 카운트다운을 완전히 멈추기 위해 옥상 안테나실로 향한다',
+            effects: { calm: 16, save: 8, clue: 0 },
+            tag: '옥상 기폭장치 돌입',
+            reaction: '시민들이 안전하게 빠져나가는 모습을 뒤로하고, 현우는 폭발 자체를 막기 위해 타워 최상층으로 향했다.',
+            memoirPart: '시민들의 대피를 맡긴 채 카운트다운 자체를 멈추기 위해 타워 최상층으로 향했고,'
+          }
+        ]
+      },
+      {
+        actBadge: '제6장 전(轉) · T-10:00',
+        timerBase: 10.0,
+        meta: '제6장 전(轉) // T-10:00 · 통신타워 옥상 안테나실',
+        bgClass: 'bg-jeon',
+        title: '화면 없는 아날로그 기폭 회로',
+        blocks: [
+          { type: 'narration', text: '남은 시간 10분. 타워 옥상 안테나실 중앙에는 디지털 스크린 대신 수십 가닥의 물리 케이블이 얽힌 기폭 중계 박스가 붉은 경고등을 뿜고 있다.' },
+          { type: 'narration', text: '원격 해킹으로는 멈출 수 없는 하드웨어 직결 회로다. 박스 옆 철제 캐비닛 문짝 안쪽에는 {{붉은 절연 테이프가 감긴 회로 배선도}}가 붙어 있다.' }
+        ],
+        clue: {
+          monologue: '배선도 하단에 엔지니어의 필체로 적혀 있다: "긴급 시 3번 접지선을 먼저 끊고, 안테나 전원을 내려야 역전류 폭발을 막는다."',
+          choice: {
+            label: '[단서 해독] 배선도 지침대로 3번 접지선을 먼저 절단해 역전류 기폭 회로를 무력화한다',
+            effects: { calm: 18, save: 12, clue: 1 },
+            tag: '접지선 완벽 차단',
+            reaction: '스파크가 튀었지만 역전류 점화 신호가 정확히 끊어졌다! 고압 변전소와 가스관으로 향하던 기폭 펄스가 그 자리에서 소멸했다.',
+            memoirPart: '배선도의 경고 문구를 읽어내 3번 접지선을 정확히 절단함으로써 기폭 회로를 무력화했으며,'
+          }
+        },
+        choices: [
+          {
+            label: '메인 안테나 동력 케이블을 도끼로 내려쳐 외부 기폭 신호 수신 자체를 끊어버린다',
+            effects: { calm: 14, save: 10, clue: 0 },
+            tag: '안테나 케이블 절단',
+            reaction: '거대한 불꽃과 함께 송수신 안테나가 멈춰 섰다. 외부에서 들어오던 카운트다운 동기화 신호가 완전히 두절되었다.',
+            memoirPart: '메인 안테나 동력선을 물리적으로 절단해 외부 기폭 신호를 끊어냈으며,'
+          },
+          {
+            label: '냉각수 밸브를 최대로 개방해 과열된 기폭 중계 서버를 침수시켜 정지시킨다',
+            effects: { calm: 12, save: 12, clue: 0 },
+            tag: '냉각수 서버 침수',
+            reaction: '차가운 냉각수가 쏟아지자 붉게 달아오르던 중계 서버가 하얀 수증기를 내뿜으며 정지했다.',
+            memoirPart: '냉각수 밸브를 열어 과열된 중계 서버를 정지시키며 연쇄 폭발을 저지했으며,'
+          },
+          {
+            label: '무전기로 외곽 소방대에게 현재 회로 상태와 잔여 위험 구역을 정확히 보고한다',
+            effects: { calm: 10, save: 14, clue: 0 },
+            tag: '소방대 정밀 브리핑',
+            reaction: '현우의 정확한 브리핑 덕분에 구역 밖에서 대기하던 특수 구조대가 즉시 진입해 잔여 가스 밸브를 잠갔다.',
+            memoirPart: '특수 구조대에 정확한 회로 위치를 전달해 구역 외곽 가스 밸브를 모두 잠그게 했으며,'
+          }
+        ]
+      },
+      {
+        actBadge: '제7장 결(結) · T-02:30',
+        timerBase: 2.5,
+        meta: '제7장 결(結) // T-02:30 · 제4구역 경계선 밖',
+        bgClass: 'bg-gyeol',
+        title: '마지막 2분 30초, 구역 밖의 재회',
+        blocks: [
+          { type: 'narration', text: '남은 시간 2분 30초. 현우는 마지막으로 타워 계단을 뛰어내려 제4구역 경계선 밖으로 발을 내디뎠다. 뒤돌아본 제4구역의 모든 전광판이 마지막 카운트다운을 향해 치닫고 있다.' },
+          { type: 'dialogue', speaker: '먼저 탈출한 시민들', text: '"저기 나온다! 타워에서 뛰어내려온 사람이야! 다들 무사히 나왔어요!"' },
+          { type: 'narration', text: '수백 명의 시민들이 서로의 손을 맞잡고 붉게 빛나는 구역 경계선 너머를 숨죽여 바라본다.' }
+        ],
+        choices: [
+          {
+            label: '마지막까지 남아 있던 구조대원들과 악수하며 구역 내 잔류 인원이 0명임을 최종 확인한다',
+            effects: { calm: 10, save: 16, clue: 0 },
+            tag: '잔류 인원 제로 확인',
+            reaction: '무전 너머로 "제4구역 전원 대피 완료"라는 보고가 울려 퍼졌다. 모두가 함께 살아남았다는 안도감이 광장을 감쌌다.',
+            memoirPart: '경계선 밖에서 마지막 잔류 인원 제로를 확인하며 모두가 무사함을 지켜보았고,'
+          },
+          {
+            label: '지쳐 주저앉은 시민들에게 물을 건네며 마지막 10초의 초침을 함께 견딘다',
+            effects: { calm: 8, save: 16, clue: 0 },
+            tag: '경계선 밖의 위로',
+            reaction: '떨리는 어깨를 감싸 안으며 사람들은 스크린 속 숫자가 아니라 서로의 체온에 기대어 마지막 순간을 기다렸다.',
+            memoirPart: '불안에 떨던 시민들의 어깨를 감싸 안은 채 마지막 초침을 함께 건넜고,'
+          },
+          {
+            label: '안전 거리를 확보한 채 구역 전체의 전력과 가스 압력 게이지가 안정되는 것을 끝까지 주시한다',
+            effects: { calm: 16, save: 8, clue: 0 },
+            tag: '안전 압력 최종 감시',
+            reaction: '압력 게이지 바늘이 안전 구역으로 내려앉는 것을 확인하자, 현우는 비로소 긴 숨을 내쉬었다.',
+            memoirPart: '가스 압력 게이지가 안전선으로 내려오는 것을 끝까지 확인하며 숨을 고른 뒤,'
+          }
+        ]
+      },
+      {
+        actBadge: '제8장 결(結) · 00:00:10',
+        timerBase: 0.16,
+        meta: '제8장 결(結) // 00:00:10 · 카운트다운 종료 직전',
+        bgClass: 'bg-gyeol',
+        title: '00:00:00 — 붉은 숫자가 사라진 자리',
+        blocks: [
+          { type: 'narration', text: '10, 9, 8... 거대한 전광판의 붉은 숫자가 마지막 10초를 세기 시작한다. 사람들의 숨소리마저 멎은 정적 속에서 초침이 00:00:00에 닿는다.' },
+          { type: 'narration', text: '폭발음 대신 붉은 숫자가 하얗게 부서지며 사라지고, 모든 스크린에 원래의 시계 화면이 돌아온다. 기나긴 60분의 사투가 끝난 순간, 현우는 무엇을 가장 먼저 바라볼까.' }
+        ],
+        choices: [
+          {
+            label: '다시 켜진 스마트폰 알림 대신, 곁에서 함께 버텨낸 시민들과 구조대원들을 향해 고개 숙여 인사한다',
+            effects: { calm: 10, save: 18, clue: 0 },
+            tag: '사람을 향한 인사',
+            reaction: '수많은 액정이 다시 밝아졌지만, 광장의 사람들은 화면을 내려다보는 대신 서로를 끌어안고 환호했다. 어떤 위협도 사람의 연대를 이길 수 없었다.',
+            memoirPart: '00:00:00의 정적 끝에 폭파 대신 평온이 찾아온 순간, 화면이 아닌 서로를 끌어안은 사람들의 얼굴을 가장 먼저 바라보았다.'
+          },
+          {
+            label: '무전기를 내려놓고 밤하늘을 올려다보며, 숫자가 지배하지 못하는 인간의 의지를 되새긴다',
+            effects: { calm: 18, save: 10, clue: 0 },
+            tag: '밤하늘의 여운',
+            reaction: '붉은 경고등이 꺼진 도심 위로 맑은 새벽 공기가 불어왔다. 카운트다운은 끝났고, 내일은 다시 우리가 만들어 갈 시간이었다.',
+            memoirPart: '붉은 숫자가 사라진 도심의 밤하늘 아래서, 어떤 타이머도 인간의 판단과 용기를 가둘 수 없음을 확인했다.'
+          },
+          {
+            label: '잠들어 있던 가족의 연락처를 열어 "무사히 살아 돌아왔다"는 짧은 목소리를 전한다',
+            effects: { calm: 10, save: 16, clue: 0 },
+            tag: '무사 귀환의 목소리',
+            reaction: '수화기 너머로 들려오는 반가운 울음소리에 현우의 눈시울도 뜨거워졌다. 살아 있다는 사실 하나만으로 충분한 밤이었다.',
+            memoirPart: '카운트다운이 멈춘 직후 가족에게 무사하다는 목소리를 전하며 60분의 사투를 매듭지었다.'
+          }
+        ]
+      }
+    ];
+
+    const ENDINGS_DB = {
+      zero_casualty: {
+        id: 'zero_casualty',
+        number: '01',
+        title: '결말 ① · 단 한 명의 희생도 없는 기적 (완전 해체)',
+        condition: '구호 115 이상 & 핵심 단서 3개 이상 해독',
+        theme: '“공포의 카운트다운은 사람들을 서로 밀쳐내게 만들려 했지만, 제4구역의 사람들은 손을 맞잡아 그 숫자를 무력화했습니다. 위기의 순간 우리를 구하는 것은 차가운 시스템이 아니라 서로를 포기하지 않는 연대입니다.”'
+      },
+      iron_engineer: {
+        id: 'iron_engineer',
+        number: '02',
+        title: '결말 ② · 침묵의 회로를 멈춘 냉철한 설계자',
+        condition: '냉정 115 이상 달성',
+        theme: '“모든 액정이 붉은 공포로 번뜩일 때, 현실의 물리 회로를 읽어낸 냉정한 이성이 거대한 재난을 멈춰 세웠습니다. 보이지 않는 위협 앞에서도 끝까지 원인을 추적하는 힘이 도시를 지켰습니다.”'
+      },
+      dawn_survivors: {
+        id: 'dawn_survivors',
+        number: '03',
+        title: '결말 ③ · 경계선 너머에서 맞이한 푸른 새벽',
+        condition: '냉정과 구호의 균형 잡힌 돌파',
+        theme: '“질서 있는 대피와 침착한 대응이 맞물려 구역 전체가 위기를 건넜습니다. 00:00:00의 붉은 숫자는 사라졌고, 함께 그 시간을 견뎌낸 사람들의 기억만이 새로운 아침을 열었습니다.”'
+      },
+      scarred_victory: {
+        id: 'scarred_victory',
+        number: '04',
+        title: '결말 ④ · 잿빛 연기 속에 남은 생존의 기록',
+        condition: '카운트다운 00:00:00 생존 완주',
+        theme: '“일부 시설은 멈춰 섰지만 사람은 살아남았습니다. 편리한 스크린 뒤에 숨어 있던 취약함을 목격한 오늘 이후, 우리는 더 단단한 준비와 서로를 향한 경계심으로 내일을 살아갈 것입니다.”'
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 3. 상태 및 실시간 타이머 · DOM 제어
+     * ==========================================================================
+     */
+    const STORAGE_KEY = 'zero_zone_endings_v1';
+
+    const state = {
+      actIndex: 0,
+      calm: 50,
+      save: 50,
+      clues: 0,
+      tags: [],
+      memoirParts: [],
+      clueFound: false,
+      activeChoices: [],
+      phase: 'narrative',
+      isTyping: false,
+      typingTimer: null,
+      bootTimer: null,
+      countdownSeconds: 3600,
+      countdownInterval: null,
+      unlockedEndings: []
+    };
+
+    const dom = {
+      bgStage: document.getElementById('bgStage'),
+      bootScreen: document.getElementById('bootScreen'),
+      bootProgress: document.getElementById('bootProgress'),
+      bootClock: document.getElementById('bootClock'),
+      hudHeader: document.getElementById('hudHeader'),
+      hudActBadge: document.getElementById('hudActBadge'),
+      hudCountdown: document.getElementById('hudCountdown'),
+      statCalm: document.getElementById('statCalm'),
+      statSave: document.getElementById('statSave'),
+      statClue: document.getElementById('statClue'),
+      titleScreen: document.getElementById('titleScreen'),
+      storyScreen: document.getElementById('storyScreen'),
+      sceneMeta: document.getElementById('sceneMeta'),
+      sceneTitle: document.getElementById('sceneTitle'),
+      sceneText: document.getElementById('sceneText'),
+      clueBadge: document.getElementById('clueBadge'),
+      skipHint: document.getElementById('skipHint'),
+      trailTags: document.getElementById('trailTags'),
+      choicesGrid: document.getElementById('choicesGrid'),
+      endingScreen: document.getElementById('endingScreen'),
+      endingBadge: document.getElementById('endingBadge'),
+      endingNewBadge: document.getElementById('endingNewBadge'),
+      endingStats: document.getElementById('endingStats'),
+      endingTitle: document.getElementById('endingTitle'),
+      endingMemoir: document.getElementById('endingMemoir'),
+      endingThemeMessage: document.getElementById('endingThemeMessage'),
+      collectionModal: document.getElementById('collectionModal'),
+      collectionGrid: document.getElementById('collectionGrid')
+    };
+
+    function loadEndings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.unlockedEndings = parsed;
+        }
+      } catch (e) {}
+      syncCollectionCounts();
+    }
+
+    function saveEnding(id) {
+      const isNew = !state.unlockedEndings.includes(id);
+      if (isNew) {
+        state.unlockedEndings.push(id);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.unlockedEndings));
+        } catch (e) {}
+      }
+      syncCollectionCounts();
+      return isNew;
+    }
+
+    function syncCollectionCounts() {
+      const label = `${state.unlockedEndings.length}/4`;
+      ['hudCollectionCount', 'titleCollectionCount', 'endCollectionCount', 'modalCollectionCount'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+    }
+
+    // 부팅 경보 시퀀스
+    function startBoot() {
+      let progress = 0;
+      dom.bootScreen.classList.remove('hidden');
+      dom.titleScreen.classList.add('hidden');
+      dom.hudHeader.classList.add('hidden');
+      dom.storyScreen.classList.add('hidden');
+      dom.endingScreen.classList.add('hidden');
+      dom.bgStage.className = 'bg-stage bg-boot';
+
+      clearInterval(state.bootTimer);
+      state.bootTimer = setInterval(() => {
+        progress += 20;
+        dom.bootProgress.style.width = `${Math.min(100, progress)}%`;
+        AudioFX.play(680 + progress * 2, 0.05, 'sawtooth', 0.02);
+        if (progress >= 100) {
+          finishBoot();
+        }
+      }, 200);
+    }
+
+    function finishBoot() {
+      clearInterval(state.bootTimer);
+      dom.bootScreen.classList.add('hidden');
+      dom.titleScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gi';
+      AudioFX.alarm();
+    }
+
+    // 상단 실시간 압박 타이머 루프
+    function startCountdownTicker() {
+      clearInterval(state.countdownInterval);
+      state.countdownInterval = setInterval(() => {
+        if (state.countdownSeconds > 0.2) {
+          state.countdownSeconds = Math.max(0.1, state.countdownSeconds - 0.1);
+          const mins = Math.floor(state.countdownSeconds / 60);
+          const secs = (state.countdownSeconds % 60).toFixed(1).padStart(4, '0');
+          dom.hudCountdown.textContent = `⏱ ${String(mins).padStart(2, '0')}:${secs}`;
+        }
+      }, 100);
+    }
+
+    function startGame() {
+      state.actIndex = 0;
+      state.calm = 50;
+      state.save = 50;
+      state.clues = 0;
+      state.tags = [];
+      state.memoirParts = [];
+      state.phase = 'narrative';
+      state.countdownSeconds = 3600;
+
+      dom.titleScreen.classList.add('hidden');
+      dom.endingScreen.classList.add('hidden');
+      dom.hudHeader.classList.remove('hidden');
+      dom.storyScreen.classList.remove('hidden');
+
+      dom.hudCountdown.className = 'font-mono text-xs sm:text-sm font-extrabold text-red-400 timer-glow';
+      AudioFX.select();
+      startCountdownTicker();
+      updateHud();
+      loadAct(0);
+    }
+
+    function updateHud() {
+      dom.statCalm.textContent = state.calm;
+      dom.statSave.textContent = state.save;
+      dom.statClue.textContent = `${state.clues}/4`;
+      dom.trailTags.textContent = state.tags.length > 0
+        ? state.tags.join(' → ')
+        : '아직 기록된 행동이 없습니다.';
+    }
+
+    function clearTyping() {
+      if (state.typingTimer) {
+        clearInterval(state.typingTimer);
+        state.typingTimer = null;
+      }
+      state.isTyping = false;
+      dom.skipHint.classList.add('hidden');
+    }
+
+    function formatClueMarkup(text) {
+      return text.replace(/\{\{(.+?)\}\}/g, (_, word) => {
+        return `<span class="clue-word ${state.clueFound ? 'found' : ''}" onclick="discoverClue(event)" title="클릭하여 기폭 단서 해독">${word}</span>`;
+      });
+    }
+
+    function buildBlockNode(block) {
+      const wrap = document.createElement('div');
+      if (block.type === 'dialogue') {
+        wrap.className = 'dialogue-box rounded-r-xl px-3.5 py-2.5';
+        const sp = document.createElement('div');
+        sp.className = 'font-sans text-[11px] font-bold text-sky-300 mb-0.5';
+        sp.textContent = block.speaker;
+        wrap.appendChild(sp);
+      } else {
+        wrap.className = 'text-slate-200';
+      }
+      const p = document.createElement('p');
+      wrap.appendChild(p);
+      return { wrap, p };
+    }
+
+    function loadAct(index) {
+      clearTyping();
+      const act = STORY_ACTS[index];
+      state.actIndex = index;
+      state.phase = 'narrative';
+      state.clueFound = false;
+      state.activeChoices = [...act.choices];
+      state.countdownSeconds = act.timerBase * 60;
+
+      dom.bgStage.className = `bg-stage ${act.bgClass}`;
+      dom.hudActBadge.textContent = act.actBadge;
+      dom.sceneMeta.textContent = act.meta;
+      dom.sceneTitle.textContent = act.title;
+      dom.sceneText.innerHTML = '';
+      dom.choicesGrid.innerHTML = '';
+      dom.skipHint.classList.remove('hidden');
+
+      if (act.clue) dom.clueBadge.classList.remove('hidden');
+      else dom.clueBadge.classList.add('hidden');
+
+      let blockIdx = 0;
+      let charIdx = 0;
+      let current = buildBlockNode(act.blocks[0]);
+      current.p.classList.add('typing-caret');
+      dom.sceneText.appendChild(current.wrap);
+
+      state.isTyping = true;
+      state.typingTimer = setInterval(() => {
+        const blk = act.blocks[blockIdx];
+        const plain = blk.text.replace(/\{\{|\}\}/g, '');
+        if (charIdx < plain.length) {
+          current.p.textContent += plain[charIdx];
+          charIdx++;
+        } else {
+          current.p.classList.remove('typing-caret');
+          current.p.innerHTML = formatClueMarkup(blk.text);
+          blockIdx++;
+          charIdx = 0;
+          if (blockIdx < act.blocks.length) {
+            current = buildBlockNode(act.blocks[blockIdx]);
+            current.p.classList.add('typing-caret');
+            dom.sceneText.appendChild(current.wrap);
+          } else {
+            clearTyping();
+            renderChoices(state.activeChoices);
+          }
+        }
+      }, 12);
+    }
+
+    function handleCardClick(event) {
+      if (event && event.target && event.target.classList.contains('clue-word')) return;
+      if (state.isTyping) {
+        const act = STORY_ACTS[state.actIndex];
+        clearTyping();
+        dom.sceneText.innerHTML = '';
+        act.blocks.forEach((blk) => {
+          const { wrap, p } = buildBlockNode(blk);
+          wrap.classList.add('anim-up');
+          p.innerHTML = formatClueMarkup(blk.text);
+          dom.sceneText.appendChild(wrap);
+        });
+        renderChoices(state.activeChoices);
+      } else if (state.phase === 'reaction') {
+        advanceNextStep();
+      }
+    }
+
+    function discoverClue(event) {
+      if (event) event.stopPropagation();
+      const act = STORY_ACTS[state.actIndex];
+      if (!act || !act.clue || state.phase !== 'narrative') return;
+
+      if (state.isTyping) {
+        handleCardClick(null);
+      }
+      if (state.clueFound) return;
+
+      state.clueFound = true;
+      AudioFX.play(880, 0.12, 'triangle', 0.045, 0);
+      AudioFX.play(1174.66, 0.18, 'sine', 0.04, 0.05);
+
+      document.querySelectorAll('.clue-word').forEach((el) => el.classList.add('found'));
+
+      const clueBox = document.createElement('div');
+      clueBox.className = 'anim-up reaction-box rounded-r-xl px-3.5 py-2.5 text-red-100 text-xs sm:text-[14px] leading-relaxed';
+      clueBox.innerHTML = `
+        <div class="font-mono text-[10.5px] font-bold text-red-300 mb-0.5">✦ 기폭 단서 포착 // 숨겨진 돌파 루트 해금</div>
+        <p>${act.clue.monologue}</p>
+      `;
+      dom.sceneText.appendChild(clueBox);
+      dom.sceneText.scrollTop = dom.sceneText.scrollHeight;
+
+      state.activeChoices = [...act.choices, act.clue.choice];
+      renderChoices(state.activeChoices);
+    }
+
+    function renderChoices(choices) {
+      const isFour = choices.length >= 4;
+      dom.choicesGrid.className = isFour
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 flex-shrink-0'
+        : 'grid grid-cols-1 sm:grid-cols-3 gap-2 flex-shrink-0';
+      dom.choicesGrid.innerHTML = '';
+
+      choices.forEach((choice, idx) => {
+        const isClueChoice = idx >= 3;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isClueChoice
+          ? 'anim-up text-left glass-card border-red-400/65 bg-red-950/35 hover:bg-red-900/50 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5 transition'
+          : 'anim-up text-left glass-card hover:border-red-300/60 hover:bg-slate-800/90 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5 transition';
+
+        const clueDelta = choice.effects.clue ? ` · 단서 +${choice.effects.clue}` : '';
+
+        btn.innerHTML = `
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-md ${isClueChoice ? 'bg-red-500 text-white' : 'bg-red-500/20 border border-red-400/40 text-red-300'} font-mono text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <span class="text-xs sm:text-[13px] font-bold ${isClueChoice ? 'text-red-100' : 'text-white'} leading-snug">
+              ${choice.label}
+            </span>
+          </div>
+          <div class="pt-1 border-t border-slate-700/50 font-mono text-[10px] ${isClueChoice ? 'text-red-300' : 'text-slate-400'}">
+            냉정 ${choice.effects.calm >= 0 ? '+' : ''}${choice.effects.calm} · 구호 ${choice.effects.save >= 0 ? '+' : ''}${choice.effects.save}${clueDelta}
+          </div>
+        `;
+        btn.onclick = () => chooseOption(choice);
+        dom.choicesGrid.appendChild(btn);
+      });
+    }
+
+    function chooseOption(choice) {
+      AudioFX.select();
+      state.calm = Math.max(0, Math.min(160, state.calm + choice.effects.calm));
+      state.save = Math.max(0, Math.min(160, state.save + choice.effects.save));
+      state.clues = Math.min(4, state.clues + (choice.effects.clue || 0));
+      state.tags.push(choice.tag);
+      state.memoirParts.push(choice.memoirPart);
+      updateHud();
+
+      state.phase = 'reaction';
+      dom.clueBadge.classList.add('hidden');
+      const reactionEl = document.createElement('div');
+      reactionEl.className = 'anim-up reaction-box rounded-r-xl px-3.5 py-2.5 text-amber-100 text-xs sm:text-[14.5px] leading-relaxed';
+      reactionEl.innerHTML = `
+        <div class="font-mono text-[10.5px] font-bold text-red-300 mb-0.5">✦ 현장 상황 전개</div>
+        <p>${choice.reaction}</p>
+      `;
+      dom.sceneText.appendChild(reactionEl);
+      dom.sceneText.scrollTop = dom.sceneText.scrollHeight;
+
+      const isLastAct = state.actIndex + 1 >= STORY_ACTS.length;
+      const nextLabel = isLastAct
+        ? '00:00:00 카운트다운 종료 순간 확인하기 →'
+        : `다음 장면으로 (${STORY_ACTS[state.actIndex + 1].actBadge}) →`;
+
+      dom.choicesGrid.className = 'grid grid-cols-1 flex-shrink-0';
+      dom.choicesGrid.innerHTML = `
+        <button id="btnNextStep" type="button" onclick="advanceNextStep()"
+          class="anim-up w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-red-500 to-amber-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg transition">
+          ${nextLabel}
+        </button>
+      `;
+    }
+
+    function advanceNextStep() {
+      if (state.actIndex + 1 < STORY_ACTS.length) {
+        loadAct(state.actIndex + 1);
+      } else {
+        showEnding();
+      }
+    }
+
+    function showEnding() {
+      clearTyping();
+      clearInterval(state.countdownInterval);
+      dom.storyScreen.classList.add('hidden');
+      dom.endingScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gyeol';
+      AudioFX.ending();
+
+      dom.hudActBadge.textContent = '00:00:00 · ZERO-ZONE CLEARED';
+      dom.hudCountdown.textContent = '✓ DISARMED';
+      dom.hudCountdown.className = 'font-mono text-xs sm:text-sm font-extrabold text-emerald-400';
+
+      dom.endingStats.textContent = `냉정 ${state.calm} · 구호 ${state.save} · 해독 단서 ${state.clues}/4`;
+
+      let endingObj = ENDINGS_DB.scarred_victory;
+      if (state.save >= 115 && state.clues >= 3) {
+        endingObj = ENDINGS_DB.zero_casualty;
+      } else if (state.calm >= 115) {
+        endingObj = ENDINGS_DB.iron_engineer;
+      } else if (state.save >= 95 && state.calm >= 90) {
+        endingObj = ENDINGS_DB.dawn_survivors;
+      }
+
+      const isNew = saveEnding(endingObj.id);
+      dom.endingBadge.textContent = `ENDING ${endingObj.number} // 00:00:00`;
+      if (isNew) dom.endingNewBadge.classList.remove('hidden');
+      else dom.endingNewBadge.classList.add('hidden');
+
+      dom.endingTitle.textContent = endingObj.title;
+      dom.endingThemeMessage.textContent = endingObj.theme;
+
+      const wovenMemoir =
+        `모든 액정이 붉은 카운트다운으로 뒤덮였던 그날 밤, 나는 ${state.memoirParts.join(' ')} ` +
+        `마침내 초침이 00:00:00에 닿았을 때 붉은 경고등은 폭음 대신 하얀 정적 속으로 사라졌고, 제4구역의 사람들은 화면이 아닌 서로의 손을 맞잡은 채 새로운 아침을 맞이했다.`;
+
+      dom.endingMemoir.textContent = wovenMemoir;
+    }
+
+    function openCollection() {
+      const keys = ['zero_casualty', 'iron_engineer', 'dawn_survivors', 'scarred_victory'];
+      dom.collectionGrid.innerHTML = keys.map((k) => {
+        const item = ENDINGS_DB[k];
+        const unlocked = state.unlockedEndings.includes(k);
+        if (unlocked) {
+          return `
+            <div class="bg-slate-900/90 border border-red-400/40 rounded-2xl p-3.5 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between font-mono text-[11px] text-red-300 mb-1">
+                  <span>ENDING ${item.number}</span>
+                  <span class="text-emerald-400 font-bold">✓ 달성</span>
+                </div>
+                <h4 class="font-serif text-sm font-bold text-white mb-1">${item.title}</h4>
+                <p class="font-serif text-xs text-slate-300 leading-relaxed">${item.theme}</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-800 font-mono text-[10.5px] text-slate-400">
+                달성 조건: ${item.condition}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between gap-2 opacity-75">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] text-slate-500 mb-1">
+                <span>ENDING ${item.number}</span>
+                <span>🔒 미해금</span>
+              </div>
+              <h4 class="font-serif text-sm font-bold text-slate-400 mb-1">결말 ${item.number} · ???</h4>
+              <p class="text-xs text-slate-500">아직 도달하지 못한 00:00:00의 결말입니다.</p>
+            </div>
+            <div class="pt-1.5 border-t border-slate-800 font-mono text-[10.5px] text-red-300/80">
+              힌트: ${item.condition}
+            </div>
+          </div>
+        `;
+      }).join('');
+      dom.collectionModal.classList.remove('hidden');
+    }
+
+    // 버튼 이벤트 바인딩
+    document.getElementById('btnStart').addEventListener('click', startGame);
+    document.getElementById('btnPlayAgain').addEventListener('click', startGame);
+    document.getElementById('btnQuickRestart').addEventListener('click', startGame);
+    document.getElementById('btnCollection').addEventListener('click', openCollection);
+    document.getElementById('btnTitleCollection').addEventListener('click', openCollection);
+    document.getElementById('btnEndCollection').addEventListener('click', openCollection);
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      dom.collectionModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnToTitle').addEventListener('click', () => {
+      clearTyping();
+      clearInterval(state.countdownInterval);
+      dom.endingScreen.classList.add('hidden');
+      dom.hudHeader.classList.add('hidden');
+      dom.storyScreen.classList.add('hidden');
+      dom.titleScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gi';
+    });
+
+    document.getElementById('btnMute').addEventListener('click', (e) => {
+      AudioFX.muted = !AudioFX.muted;
+      e.currentTarget.textContent = AudioFX.muted ? '🔇' : '🔊';
+    });
+
+    // 키보드 단축키
+    window.addEventListener('keydown', (e) => {
+      if (!dom.collectionModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') dom.collectionModal.classList.add('hidden');
+        return;
+      }
+
+      if (!dom.bootScreen.classList.contains('hidden')) {
+        if ([' ', 'Enter', 'Escape'].includes(e.key)) {
+          e.preventDefault();
+          finishBoot();
+        }
+        return;
+      }
+
+      if (!dom.storyScreen.classList.contains('hidden')) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          handleCardClick(null);
+        } else if (['1', '2', '3', '4'].includes(e.key) && !state.isTyping && state.phase === 'narrative') {
+          const buttons = dom.choicesGrid.querySelectorAll('button');
+          const idx = Number(e.key) - 1;
+          if (buttons[idx]) {
+            e.preventDefault();
+            buttons[idx].click();
+          }
+        }
+      }
+    });
+
+    // 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      loadEndings();
+      startBoot();
+    });
+  </script>
+</body>
+</html>

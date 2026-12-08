@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>작은 HTML 미술관</title>
   <meta name="description" content="3D로 걸어 다니며 HTML 작품을 감상하는 작은 온라인 미술관" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,9 @@
     #c{ display:block; width:100%; height:100%; outline:none; }
 
     .overlay{
-      position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+      position:fixed; inset:0; z-index:40; display:flex; align-items:flex-start; justify-content:center;
+      overflow-y:auto; -webkit-overflow-scrolling:touch;
+      padding:max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
       background:radial-gradient(ellipse 70% 60% at 50% 45%, rgba(30,26,22,.35), rgba(10,9,8,.72));
       transition:opacity .45s ease, visibility .45s ease;
     }
@@ -25,13 +27,13 @@
       padding:38px 34px 30px 34px;
       background:rgba(20,18,16,.72); border:1px solid #3a3530;
       box-shadow:0 20px 80px rgba(0,0,0,.5); backdrop-filter:blur(8px);
-      text-align:center;
+      text-align:center; margin-block:auto;
     }
     .eyebrow{ font-size:10px; letter-spacing:.34em; color:var(--gold); text-transform:uppercase; margin-bottom:18px; display:flex; align-items:center; justify-content:center; gap:14px; }
     .eyebrow::before,.eyebrow::after{ content:""; width:26px; height:1px; background:#7a6540; }
     h1{ font-family:"Noto Serif KR",Georgia,serif; font-size:clamp(28px,5vw,42px); line-height:1.3; margin:0 0 16px 0; color:var(--paper); font-weight:600; }
-    .lead{ font-size:14px; line-height:1.95; color:#b8aea0; margin:0 0 24px 0; font-weight:300; word-break:keep-all; }
-    .controls{ display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; text-align:left; margin:0 auto 24px auto; max-width:360px; font-size:12px; color:#a9a095; }
+    .lead{ font-size:16px; line-height:1.85; color:#c0b6a8; margin:0 0 22px 0; font-weight:300; word-break:keep-all; }
+    .controls{ display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; text-align:left; margin:0 auto 22px auto; max-width:380px; font-size:13px; color:#b3aa9f; }
     .controls .k{ color:#d8ccb8; }
     .controls kbd{ font:inherit; font-size:10px; color:var(--gold2); border:1px solid #3a332b; border-bottom-color:#2a2520; background:#1a1714; padding:2px 6px; border-radius:3px; margin-right:4px; }
     .start{
@@ -41,7 +43,56 @@
       transition:transform .2s, background .2s;
     }
     .start:hover{ background:#dcc487; transform:translateY(-1px); }
-    .small{ margin-top:16px; font-size:10px; color:#6f685f; letter-spacing:.08em; line-height:1.8; }
+
+    /* keyboard focus: browser default ring is nearly invisible on the gold button */
+    :focus-visible{ outline:2px solid var(--gold2); outline-offset:3px; }
+
+    /* closed by default, so the walk-in stays the main path, but the works are
+       still reachable by keyboard / screen reader / people who skip the 3D */
+    .work-index{ margin:16px auto 0; max-width:360px; text-align:center; }
+    .work-index summary{
+      display:inline-block; cursor:pointer; font-size:11.5px; letter-spacing:.08em;
+      color:#b9a67f; padding:6px 4px; border-bottom:1px solid transparent;
+    }
+    .work-index summary:hover{ color:var(--gold2); border-bottom-color:#5a4a32; }
+    .work-index summary::marker{ color:#8a7048; }
+    .work-index ul{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:7px; text-align:left; }
+    .work-index li a{
+      display:flex; justify-content:space-between; gap:12px; align-items:baseline;
+      padding:9px 12px; font-size:12.5px; color:#e8e2d9; text-decoration:none;
+      background:rgba(255,255,255,.03); border:1px solid #332e28; border-radius:2px;
+    }
+    .work-index li a:hover{ background:rgba(201,169,106,.10); border-color:#5a4a32; }
+    .work-index li a span{ flex:none; font-size:9.5px; letter-spacing:.06em; color:#9a8c74; }
+    .work-index .note{ margin:10px 0 0; font-size:10.5px; line-height:1.7; color:#9a9186; }
+
+    .small{ margin-top:14px; font-size:11px; color:#a79f93; letter-spacing:.06em; line-height:1.85; }
+
+    /* shown when the browser dropped pointer lock - before, the mouse silently
+       stopped turning the view and it looked like the page had frozen */
+    .lock-hint{
+      position:fixed; left:50%; top:64px; z-index:26; transform:translateX(-50%) translateY(-6px);
+      padding:8px 14px; background:rgba(20,18,16,.82); border:1px solid #4a4137;
+      color:#d8ccb8; font-size:11.5px; letter-spacing:.02em; border-radius:2px;
+      backdrop-filter:blur(6px); box-shadow:0 8px 24px rgba(0,0,0,.4);
+      pointer-events:none; opacity:0; visibility:hidden;
+      transition:opacity .25s, transform .25s, visibility .25s;
+    }
+    .lock-hint.show{ opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+
+    /* if the Three.js CDN never loads, the start button would do nothing forever */
+    .boot-error{
+      position:fixed; left:50%; bottom:max(18px, env(safe-area-inset-bottom)); z-index:60;
+      transform:translateX(-50%); width:min(520px, calc(100vw - 32px));
+      padding:14px 16px; background:#1a1714; border:1px solid #6b5842;
+      color:#e8e2d9; font-size:12.5px; line-height:1.7; border-radius:2px;
+      box-shadow:0 12px 40px rgba(0,0,0,.6);
+    }
+    .boot-error a{ color:var(--gold2); }
+
+    @media (prefers-reduced-motion: reduce){
+      .overlay, .prompt, .crosshair, .help-btn, .start, .lock-hint, .work-index summary{ transition:none; }
+    }
 
     /* HUD */
     .hud{ position:fixed; inset:0; z-index:20; pointer-events:none; }
@@ -60,7 +111,7 @@
       padding:12px 18px; background:rgba(20,18,16,.72); border:1px solid #3a3530;
       color:#e8e2d9; font-size:13px; letter-spacing:.02em; border-radius:2px;
       backdrop-filter:blur(6px); opacity:0; transition:opacity .2s, transform .2s;
-      white-space:nowrap; text-align:center;
+      white-space:normal; text-align:center; max-width:min(560px, calc(100vw - 32px)); line-height:1.6;
       box-shadow:0 8px 24px rgba(0,0,0,.35);
     }
     .prompt.on{ opacity:1; transform:translateX(-50%) translateY(-4px); }
@@ -68,12 +119,13 @@
     .prompt .action{ font-size:11px; color:#cdbb96; letter-spacing:.06em; }
 
     .top-ui{
-      position:fixed; top:0; left:0; right:0; z-index:30; padding:16px 22px;
+      position:fixed; top:0; left:0; right:0; z-index:30;
+      padding:max(16px, env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 16px calc(22px + env(safe-area-inset-left));
       display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none;
     }
     .brand{ pointer-events:auto; }
     .brand .logo{ font-family:"Noto Serif KR",Georgia,serif; font-size:18px; font-weight:600; letter-spacing:.12em; color:var(--paper); text-shadow:0 2px 12px rgba(0,0,0,.6); }
-    .brand .tag{ display:block; margin-top:4px; font-size:9px; letter-spacing:.22em; color:#a79f93; text-transform:uppercase; }
+    .brand .tag{ display:block; margin-top:4px; font-size:10px; letter-spacing:.22em; color:#a79f93; text-transform:uppercase; text-shadow:0 1px 8px rgba(0,0,0,.8); }
     .help-btn{
       pointer-events:auto; background:rgba(20,18,16,.55); color:#d8ccb8; border:1px solid #3a3530;
       padding:9px 14px; font:inherit; font-size:11px; letter-spacing:.06em; border-radius:2px; cursor:pointer;
@@ -86,7 +138,7 @@
     }
     .touch-ui.on{ display:block; }
     .stick{
-      position:absolute; left:28px; bottom:28px; width:130px; height:130px; border-radius:50%;
+      position:absolute; left:calc(28px + env(safe-area-inset-left)); bottom:calc(28px + env(safe-area-inset-bottom)); width:130px; height:130px; border-radius:50%;
       background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12);
       pointer-events:auto; touch-action:none; backdrop-filter:blur(2px);
     }
@@ -101,7 +153,7 @@
       pointer-events:auto; touch-action:none;
     }
     .touch-open{
-      position:absolute; right:28px; bottom:170px; min-width:120px;
+      position:absolute; right:calc(28px + env(safe-area-inset-right)); bottom:calc(170px + env(safe-area-inset-bottom)); min-width:120px;
       padding:14px 18px; border-radius:4px; pointer-events:auto;
       background:rgba(201,169,106,.18); border:1px solid rgba(201,169,106,.55);
       color:#f0e2c2; font:inherit; font-size:13px; letter-spacing:.04em;
@@ -117,11 +169,17 @@
     @media (max-width: 700px){
       .controls{ grid-template-columns:1fr; gap:8px; }
       .panel{ padding:28px 22px 24px 22px; }
+      .top-ui{ padding:max(12px, env(safe-area-inset-top)) 16px 12px 16px; }
+      .brand .logo{ font-size:16px; }
+      .prompt{ width:calc(100vw - 28px); }
+      .lock-hint{ top:auto; bottom:calc(190px + env(safe-area-inset-bottom)); font-size:11px; }
     }
   </style>
 </head>
 <body>
-  <canvas id="c"></canvas>
+  <canvas id="c" aria-label="3D로 만든 작은 미술관 내부. 입구에서 작품이 걸린 복도가 이어진다.">
+    3D 전시장을 표시하는 화면입니다. 작품은 아래 작품 목록에서 바로 열 수 있어요.
+  </canvas>
 
   <div class="top-ui">
     <div class="brand">
@@ -135,7 +193,7 @@
     <div class="panel">
       <div class="eyebrow">ONLINE GALLERY</div>
       <h1>작은 HTML 미술관</h1>
-      <p class="lead">문을 열고 들어가서, 벽에 걸린 작품들 앞을 천천히 걸어보세요. 마음에 드는 작품은 가까이서 볼 수 있어요.</p>
+      <p class="lead">문을 지나 들어가서, 벽에 걸린 작품들 앞을 천천히 걸어보세요. 마음에 드는 작품은 가까이서 볼 수 있어요.</p>
       <div class="controls" id="controls">
         <div><span class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> 걸어다니기</div>
         <div><span class="k">마우스</span> 둘러보기</div>
@@ -143,12 +201,22 @@
         <div><span class="k">클릭 / <kbd>E</kbd></span> 작품 열기 / 의자에 앉기</div>
       </div>
       <button class="start" id="startBtn" type="button">전시장에 들어가기</button>
+      <details class="work-index">
+        <summary>작품 목록 바로 열기</summary>
+        <ul>
+          <li><a href="works/abyss-v1.html" target="_blank" rel="noopener">10초 뒤의 심연: 기억의 회랑 <span>새 탭</span></a></li>
+          <li><a href="works/numeric-day.html" target="_blank" rel="noopener">수치로 쓰인 하루, 문장으로 남은 밤 <span>새 탭</span></a></li>
+          <li><a href="works/zero-zone.html" target="_blank" rel="noopener">ZERO ZONE <span>새 탭</span></a></li>
+        </ul>
+        <p class="note">전시장을 걷지 않고 작품만 바로 볼 수도 있어요.</p>
+      </details>
       <div class="small" id="startNote">들어간 뒤에는 <kbd>Esc</kbd>로 마우스를 놓을 수 있어요. 마우스가 안 잡히면 화면을 한 번 클릭해요.</div>
     </div>
   </div>
 
   <div class="hud">
     <div class="crosshair" id="crosshair"><div class="dot"></div></div>
+    <div class="lock-hint" id="lockHint">마우스가 풀렸어요 · 화면을 클릭하면 다시 둘러볼 수 있어요</div>
     <div class="prompt" id="prompt">
       <span class="title" id="promptTitle"></span>
       <span class="action">클릭하거나 E를 누르면 새 탭에서 열려요</span>
@@ -161,6 +229,33 @@
     <div class="look-pad" id="lookPad"></div>
     <button class="touch-open" id="touchOpen" type="button">작품 열기</button>
   </div>
+
+  <div class="boot-error" id="bootError" role="alert" hidden>
+    3D 전시장을 불러오지 못했어요. 잠시 뒤 새로고침하거나, 아래 작품을 바로 열어보세요.
+    <a href="works/abyss-v1.html" target="_blank" rel="noopener">심연</a> ·
+    <a href="works/numeric-day.html" target="_blank" rel="noopener">수치로 쓰인 하루</a> ·
+    <a href="works/zero-zone.html" target="_blank" rel="noopener">ZERO ZONE</a>
+  </div>
+
+  <noscript>
+    <div class="boot-error">
+      이 미술관은 자바스크립트가 필요해요. 아래 링크로 작품을 바로 볼 수 있어요.
+      <a href="works/abyss-v1.html">심연</a> ·
+      <a href="works/numeric-day.html">수치로 쓰인 하루</a> ·
+      <a href="works/zero-zone.html">ZERO ZONE</a>
+    </div>
+  </noscript>
+
+  <script>
+    // if the Three.js module never boots (offline / CDN blocked), don't leave
+    // the start button doing nothing forever
+    window.__galleryBooted = false;
+    setTimeout(function () {
+      if (window.__galleryBooted) return;
+      var n = document.getElementById('bootError');
+      if (n) n.hidden = false;
+    }, 8000);
+  </script>
 
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
@@ -179,10 +274,16 @@
     const nub = document.getElementById('nub');
     const lookPad = document.getElementById('lookPad');
     const touchOpen = document.getElementById('touchOpen');
+    const lockHint = document.getElementById('lockHint');
 
-    const isTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    // A touchscreen laptop also reports touch points, but it still has a mouse.
+    // Only treat it as touch-first when there's no hover-capable pointer.
+    const isTouch = matchMedia('(pointer: coarse)').matches
+      || (navigator.maxTouchPoints > 0 && matchMedia('(hover: none)').matches);
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    window.__galleryBooted = true;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(innerWidth, innerHeight);
     renderer.setClearColor(0x2a2622, 1);
@@ -518,11 +619,11 @@
     });
 
     addArtwork({
-      title: 'Escape.vim',
-      desc: 'Vim 명령어로 길을 여는 작은 미로 게임',
-      url: 'works/escape-vim.html',
+      title: 'ZERO ZONE',
+      desc: '공간의 결함을 타고 중심의 고요에 닿는 감각적 여정',
+      url: 'works/zero-zone.html',
       x: 6.0, y: 1.85, z: -12.75, ry: 0,
-      accent: 'rgba(60,120,80,0.28)'
+      accent: 'rgba(170,110,70,0.30)'
     });
 
     // slots for more works (걸어두면 바로 보이게)
@@ -619,6 +720,7 @@
     let sitting = false;
     let standPos = null;
     let justLocked = false;
+    let startedAt = 0;
 
     function setLocked(v) {
       locked = v;
@@ -628,8 +730,14 @@
       crosshair.classList.toggle('on', v || started);
     }
 
+    function clearKeys() {
+      for (const k in keys) keys[k] = false;
+      resetStick();
+    }
+
     function startExperience() {
       started = true;
+      startedAt = performance.now();
       overlay.classList.add('hidden');
       crosshair.classList.add('on');
       if (isTouch) {
@@ -645,6 +753,7 @@
       if (!started) return;
       if (overlay.classList.contains('hidden')) {
         if (document.pointerLockElement) document.exitPointerLock();
+        clearKeys();
         overlay.classList.remove('hidden');
         crosshair.classList.remove('on');
       } else {
@@ -829,6 +938,13 @@
     }
 
     function updateFocus() {
+      // pointer lock can be dropped by Esc or by switching tabs. Without this
+      // note the view silently stops turning and looks frozen.
+      lockHint.classList.toggle('show',
+        started && !locked && !isTouch && !sitting &&
+        overlay.classList.contains('hidden') &&
+        performance.now() - startedAt > 1200);
+
       raycaster.setFromCamera(center, camera);
       const hits = raycaster.intersectObjects(artGroup.children, true);
       let found = null;
@@ -872,7 +988,7 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
-      const moving = started;
+      const moving = started && overlay.classList.contains('hidden');
 
       if (moving) {
         if (!sitting) {
@@ -910,13 +1026,13 @@
           }
 
           // head bob
-          const bob = (forward !== 0 || strafe !== 0) ? Math.sin(performance.now() * 0.006) * 0.025 : 0;
+          const bob = (forward !== 0 || strafe !== 0) && !reduceMotion ? Math.sin(performance.now() * 0.006) * 0.025 : 0;
           camera.position.y = bob;
           yaw.position.y = 1.62;
         } else {
           // seated: lower camera, no movement, gentle breathing bob
           yaw.position.y = 1.08;
-          camera.position.y = Math.sin(performance.now() * 0.0015) * 0.008;
+          camera.position.y = reduceMotion ? 0 : Math.sin(performance.now() * 0.0015) * 0.008;
         }
       }
 
