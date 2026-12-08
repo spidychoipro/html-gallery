@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLIND HOUR — 세 가지 감각의 방</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Black Han Sans"', 'sans-serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #06080f;
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      word-break: keep-all;
+    }
+
+    /* 배경 레이어 */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      transition: background 0.85s ease;
+    }
+    .bg-boot {
+      background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.2), transparent 56%),
+                  linear-gradient(160deg, #06080f 0%, #130b20 100%);
+    }
+    .bg-gi {
+      background: radial-gradient(circle at 75% 20%, rgba(168, 85, 247, 0.18), transparent 50%),
+                  linear-gradient(155deg, #080b14 0%, #171226 55%, #070911 100%);
+    }
+    .bg-seung {
+      background: radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.17), transparent 50%),
+                  linear-gradient(155deg, #0b1420 0%, #142538 55%, #08101a 100%);
+    }
+    .bg-jeon {
+      background: radial-gradient(circle at 80% 75%, rgba(245, 158, 11, 0.17), transparent 50%),
+                  linear-gradient(155deg, #16111c 0%, #261b29 55%, #0e0b12 100%);
+    }
+    .bg-gyeol {
+      background: radial-gradient(circle at 50% 20%, rgba(52, 211, 153, 0.2), transparent 54%),
+                  linear-gradient(160deg, #0a191c 0%, #132c30 55%, #071113 100%);
+    }
+
+    /* 시력 차단 상태 시각 효과 (어둠 비네트 + 미세 블러) */
+    .sight-blind-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(3, 5, 10, 0.18) 0%, rgba(2, 4, 8, 0.86) 72%, rgba(0, 0, 0, 0.96) 100%);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    body.deprived-sight .sight-blind-overlay {
+      opacity: 1;
+    }
+    body.deprived-sight #sceneText {
+      text-shadow: 0 0 6px rgba(248, 250, 252, 0.35);
+      color: #cbd5e1;
+    }
+
+    /* 청력 차단 상태 시각 효과 (고주파 이명 파형 테두리) */
+    body.deprived-hearing .glass-card {
+      border-color: rgba(56, 189, 248, 0.38);
+      box-shadow: 0 18px 42px -12px rgba(2, 132, 199, 0.35), inset 0 0 24px rgba(56, 189, 248, 0.08);
+    }
+
+    /* 촉각 차단 상태 시각 효과 (서늘한 무감각 청회색 톤) */
+    body.deprived-touch .glass-card {
+      border-color: rgba(244, 114, 182, 0.38);
+      box-shadow: 0 18px 42px -12px rgba(219, 39, 119, 0.28), inset 0 0 24px rgba(244, 114, 182, 0.07);
+    }
+
+    .glass-card {
+      background: rgba(15, 20, 34, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .reaction-box {
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.16) 0%, rgba(15, 20, 34, 0.78) 100%);
+      border-left: 3px solid #a855f7;
+    }
+
+    .dialogue-box {
+      background: rgba(15, 23, 42, 0.78);
+      border-left: 3px solid #38bdf8;
+    }
+
+    .clue-word {
+      display: inline-block;
+      color: #e9d5ff;
+      font-weight: 700;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: rgba(168, 85, 247, 0.2);
+      border-bottom: 1.5px dashed #c084fc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .clue-word:hover {
+      background: rgba(168, 85, 247, 0.36);
+      color: #ffffff;
+    }
+    .clue-word.found {
+      background: rgba(52, 211, 153, 0.2);
+      border-bottom: 1.5px solid #34d399;
+      color: #a7f3d0;
+    }
+
+    .theme-card {
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.18) 0%, rgba(52, 211, 153, 0.12) 100%);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      box-shadow: 0 10px 28px -8px rgba(168, 85, 247, 0.22);
+    }
+
+    .typing-caret::after {
+      content: '▋';
+      color: #c084fc;
+      margin-left: 3px;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up {
+      animation: fadeUp 0.22s ease forwards;
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 4px; }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(192, 132, 252, 0.32);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 배경 & 시력 차단 비네트 -->
+  <div id="bgStage" class="bg-stage bg-boot"></div>
+  <div class="sight-blind-overlay"></div>
+
+  <!-- 1. 부팅 스플래시 스크린 -->
+  <section id="bootScreen" onclick="finishBoot()"
+    class="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6 cursor-pointer select-none">
+    <div class="max-w-md w-full glass-card rounded-3xl p-6 sm:p-7 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 font-mono text-xs text-purple-300">
+        <span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
+        <span>SENSORY-LOCK PROTOCOL // 60 MIN CYCLE</span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl tracking-wide text-white">
+        BLIND HOUR : 세 가지 감각의 방
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        1시간마다 시력·청력·촉각 중 하나가 무작위로 차단됩니다.<br />
+        남은 두 감각과 도구만으로 폐쇄된 연구시설을 탈출하세요.
+      </p>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="bootProgress" class="h-full bg-gradient-to-r from-purple-500 via-sky-400 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+      </div>
+      <div class="font-mono text-[11px] text-slate-400">
+        클릭 또는 SPACE / ENTER 로 신경 동기화 시작
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 단일 뷰포트 컨테이너 -->
+  <div class="relative z-10 h-[100dvh] max-w-4xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between gap-2.5 overflow-hidden">
+    <!-- 상단 HUD 바 (현재 차단된 감각 배지 + 남은 2감각 & 정신력 표시) -->
+    <header id="hudHeader" class="hidden glass-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <span id="hudActBadge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">
+          제1장 기(起) · 01:00
+        </span>
+        <!-- 현재 1시간 동안 차단된 감각 룰렛 결과 -->
+        <span id="hudDeprivedBadge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/50">
+          🚫 시력 차단 중
+        </span>
+      </div>
+
+      <!-- 3감각 상태 + 집중력 지표 -->
+      <div class="flex items-center gap-2.5 font-mono text-xs">
+        <span id="pillSight" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-emerald-400/30">👁️ 시력 ON</span>
+        <span id="pillHearing" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-emerald-400/30">👂 청력 ON</span>
+        <span id="pillTouch" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-emerald-400/30">✋ 촉각 ON</span>
+        <div class="pl-1 border-l border-slate-700">
+          <span class="text-slate-400">집중</span> <span id="statFocus" class="text-amber-300 font-bold">60</span>
+        </div>
+      </div>
+
+      <!-- 유틸리티 버튼 -->
+      <div class="flex items-center gap-1.5">
+        <button id="btnCollection" type="button" title="결말 도감"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-purple-400/35 font-mono text-xs text-purple-200 transition">
+          📘 <span id="hudCollectionCount">0/4</span>
+        </button>
+        <button id="btnMute" type="button" title="사운드 켜기/끄기"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs transition">
+          🔊
+        </button>
+        <button id="btnQuickRestart" type="button" title="처음부터 다시하기"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">
+          ↺
+        </button>
+      </div>
+    </header>
+
+    <!-- 타이틀 화면 -->
+    <section id="titleScreen" class="hidden my-auto glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 font-mono text-xs">
+        <span>👁️ SIGHT · 👂 HEARING · ✋ TOUCH</span>
+        <span>·</span>
+        <span>기·승·전·결 8장면 감각 서바이벌</span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl text-white tracking-wide leading-tight">
+        BLIND HOUR : <span class="text-purple-400">세 가지 감각의 방</span>
+      </h1>
+
+      <p class="font-serif text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+        “만약 내 몸의 특정 감각(시력, 청력, 촉각 중 하나)이 1시간마다 랜덤으로 차단된다면?”<br />
+        지하 신경공학 연구소 '오르페우스'에 갇힌 조향사 겸 음향 복원가 <strong>윤서하</strong>.<br class="hidden sm:inline" />
+        매 시간 무작위로 감각이 꺼지는 극한 속에서 <strong>남은 두 감각과 도구</strong>로 동료와 함께 탈출하세요.
+      </p>
+
+      <!-- 기승전결 4막 구성 카드 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl mx-auto text-left">
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-purple-300 font-bold">기(起) · 1~2장</div>
+          <div class="text-xs font-bold text-white mt-0.5">01:00 ~ 02:00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">첫 감각 상실과 봉쇄</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-sky-300 font-bold">승(承) · 3~4장</div>
+          <div class="text-xs font-bold text-white mt-0.5">03:00 ~ 04:00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">남은 감각과 도구 조합</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-amber-300 font-bold">전(轉) · 5~6장</div>
+          <div class="text-xs font-bold text-white mt-0.5">05:00 ~ 06:00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">서로의 결핍을 채우는 연대</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-emerald-300 font-bold">결(結) · 7~8장</div>
+          <div class="text-xs font-bold text-white mt-0.5">07:00 ~ 08:00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">마지막 관문과 감각의 깨달음</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2.5 pt-1 flex-wrap">
+        <button id="btnStart" type="button"
+          class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 via-indigo-500 to-sky-500 text-white font-black text-sm sm:text-base shadow-lg shadow-purple-600/25 hover:brightness-110 transition">
+          ▶ 01:00 감각 차단 서바이벌 시작
+        </button>
+        <button id="btnTitleCollection" type="button"
+          class="px-4 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-purple-400/35 text-purple-200 font-bold text-xs sm:text-sm transition">
+          📘 결말 도감 (<span id="titleCollectionCount" class="font-mono">0/4</span>)
+        </button>
+      </div>
+
+      <p class="font-mono text-[11px] text-slate-400">
+        단축키: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">Space</kbd> 즉시 출력 / 다음 시간 ·
+        <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">1~4</kbd> 선택 · 본문 <span class="text-purple-300">보라색 단서</span> 클릭 시 숨은 도구 활용 해금
+      </p>
+    </section>
+
+    <!-- 스토리 진행 화면 -->
+    <main id="storyScreen" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-2.5">
+      <div id="narrativeCard" onclick="handleCardClick(event)"
+        class="glass-card rounded-3xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col justify-between cursor-pointer hover:border-purple-400/45 transition">
+        <div class="min-h-0 flex flex-col">
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700/60 flex-shrink-0">
+            <div>
+              <div id="sceneMeta" class="font-mono text-[11px] text-purple-300 font-semibold"></div>
+              <h2 id="sceneTitle" class="font-serif text-lg sm:text-2xl font-bold text-white mt-0.5"></h2>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span id="clueBadge" class="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] text-purple-200 bg-purple-500/20 px-2.5 py-1 rounded-full border border-purple-400/40">
+                ✦ 잔존 감각 단서 발견 가능
+              </span>
+              <span id="skipHint" class="font-mono text-[11px] text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/60">
+                클릭 / SPACE 스킵
+              </span>
+            </div>
+          </div>
+
+          <!-- 감각 차단 상태 안내 배너 -->
+          <div id="sensoryAlertBanner" class="mb-3 rounded-xl px-3.5 py-2 bg-rose-950/50 border border-rose-400/40 font-mono text-xs text-rose-200 flex items-center justify-between gap-2 flex-shrink-0">
+            <span id="sensoryAlertText"></span>
+            <span id="sensoryRemainText" class="text-emerald-300 font-bold flex-shrink-0"></span>
+          </div>
+
+          <div id="sceneText" class="font-serif space-y-3 text-sm sm:text-[15.5px] leading-[1.85] text-slate-200 overflow-y-auto thin-scroll pr-1"></div>
+        </div>
+
+        <!-- 하단 확보한 생존 도구 인벤토리 -->
+        <div class="pt-2.5 mt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 flex-wrap font-mono text-[11px] text-slate-400 flex-shrink-0">
+          <span class="text-purple-300">[보유 도구 & 감각 기록]</span>
+          <span id="inventoryTags" class="text-slate-500">아직 확보한 생존 도구가 없습니다.</span>
+        </div>
+      </div>
+
+      <!-- 하단 선택지 컨테이너 -->
+      <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-shrink-0"></div>
+    </main>
+
+    <!-- 결말 화면 -->
+    <section id="endingScreen" class="hidden my-auto glass-card rounded-3xl p-4 sm:p-6 space-y-3 max-h-[88dvh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span id="endingBadge" class="px-3 py-1 rounded-full font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+            결(結) · ALL SENSES RESTORED
+          </span>
+          <span id="endingNewBadge" class="hidden px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amber-300 text-slate-950">
+            NEW ENDING
+          </span>
+        </div>
+        <span id="endingStats" class="font-mono text-xs text-slate-300"></span>
+      </div>
+
+      <h2 id="endingTitle" class="font-serif text-xl sm:text-2xl font-bold text-white"></h2>
+
+      <!-- 8시간 감각 생존 회고록 -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+        <div class="font-mono text-[11px] text-sky-300/90 font-semibold">
+          📜 ORPHEUS LAB 탈출 일지 — 윤서하의 8시간 감각 생존기
+        </div>
+        <p id="endingMemoir" class="font-serif text-xs sm:text-[14px] text-slate-200 leading-[1.85]"></p>
+      </div>
+
+      <!-- 핵심 메시지 카드 -->
+      <div class="theme-card rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+        <div class="font-mono text-[11px] font-bold text-purple-300">
+          ✦ 결핍의 시간이 남긴 감각의 진실
+        </div>
+        <p id="endingThemeMessage" class="font-serif text-xs sm:text-[14px] text-amber-50 leading-relaxed font-medium"></p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+        <button id="btnEndCollection" type="button"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-purple-400/35 text-xs font-bold text-purple-200 transition">
+          📘 결말 도감 (<span id="endCollectionCount" class="font-mono">1/4</span>)
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnToTitle" type="button"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+            타이틀 화면
+          </button>
+          <button id="btnPlayAgain" type="button"
+            class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-sky-500 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-md transition">
+            🔄 새로운 랜덤 감각 차단으로 다시 도전
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 푸터 -->
+    <footer class="text-center font-mono text-[10px] text-slate-500 flex-shrink-0">
+      BLIND HOUR · 1시간마다 랜덤 감각 차단 서바이벌 (기 · 승 · 전 · 결 8장면)
+    </footer>
+  </div>
+
+  <!-- 결말 도감 모달 -->
+  <div id="collectionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-2xl w-full p-5 max-h-[84dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
+        <div>
+          <span class="font-mono text-[11px] text-purple-300">ARCHIVE // SENSORY SURVIVAL ENDINGS</span>
+          <h3 class="text-lg font-bold text-white">세 가지 감각의 방 도감 (<span id="modalCollectionCount" class="text-purple-300">0/4</span>)</h3>
+        </div>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="collectionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto thin-scroll pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 1. Web Audio API 사운드 (청력 차단 시 자동 음소거 효과 반영)
+     * ==========================================================================
+     */
+    const AudioFX = {
+      ctx: null,
+      muted: false,
+      hearingBlocked: false,
+
+      play(freq = 540, duration = 0.08, type = 'sine', gainVal = 0.04, delay = 0) {
+        if (this.muted || this.hearingBlocked) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.015);
+        } catch (e) {}
+      },
+
+      senseShift() {
+        this.play(320, 0.14, 'triangle', 0.045, 0);
+        this.play(220, 0.22, 'sine', 0.04, 0.08);
+      },
+
+      select() {
+        this.play(587.33, 0.08, 'triangle', 0.04, 0);
+        this.play(880, 0.12, 'sine', 0.035, 0.05);
+      },
+
+      ending() {
+        this.play(523.25, 0.16, 'sine', 0.04, 0);
+        this.play(659.25, 0.16, 'sine', 0.04, 0.09);
+        this.play(783.99, 0.28, 'sine', 0.045, 0.18);
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 2. 감각 메타 정보 & 기·승·전·결 8장면 서바이벌 데이터
+     * ==========================================================================
+     */
+    const SENSE_META = {
+      sight: {
+        key: 'sight',
+        icon: '👁️',
+        name: '시력',
+        blockedBadge: '🚫 시력(SIGHT) 차단됨',
+        alertMsg: '시야가 칠흑처럼 어두워졌습니다! 오직 귀로 들리는 소리와 손끝의 감촉에만 의지해야 합니다.',
+        remainMsg: '잔존 감각: 👂 청력 + ✋ 촉각'
+      },
+      hearing: {
+        key: 'hearing',
+        icon: '👂',
+        name: '청력',
+        blockedBadge: '🚫 청력(HEARING) 차단됨',
+        alertMsg: '모든 소리가 진공처럼 멎었습니다! 경고음도, 동료의 목소리도 들리지 않으니 시야와 진동으로 읽어야 합니다.',
+        remainMsg: '잔존 감각: 👁️ 시력 + ✋ 촉각'
+      },
+      touch: {
+        key: 'touch',
+        icon: '✋',
+        name: '촉각',
+        blockedBadge: '🚫 촉각(TOUCH) 차단됨',
+        alertMsg: '손끝의 온도·압력·통증 감각이 사라졌습니다! 눈으로 보고 귀로 들으며 기구를 정밀하게 다뤄야 합니다.',
+        remainMsg: '잔존 감각: 👁️ 시력 + 👂 청력'
+      }
+    };
+
+    // 각 장면마다 차단된 감각(sight / hearing / touch)에 맞춘 전용 묘사 & 선택지 제공
+    const STORY_ACTS = [
+      {
+        actBadge: '제1장 기(起) · 01:00 AM',
+        meta: '제1장 기(起) // 01:00 AM · 지하 3층 음향 복원실',
+        bgClass: 'bg-gi',
+        title: '첫 번째 종소리, 사라진 감각 하나',
+        sensoryIntro: {
+          sight: '갑작스러운 신경 펄스 경보와 함께 서하의 눈앞이 새까만 암전으로 덮였다. 모니터의 불빛도, 문손잡이의 위치도 보이지 않는다. 대신 냉각팬의 회전음과 책상 모서리의 차가운 금속 감촉만이 또렷하게 살아난다.',
+          hearing: '삐— 하는 짧은 이명 뒤로 세상의 모든 소리가 완전히 꺼졌다. 비상 경보등이 붉게 번쩍이는데도 사이렌 소리가 전혀 들리지 않는다. 서하는 눈으로 보이는 빛의 점멸과 바닥을 울리는 미세한 진동만으로 상황을 파악한다.',
+          touch: '손에 쥐고 있던 금속 튜닝 포크의 무게가 갑자기 허공처럼 사라졌다. 손가락이 키보드에 닿아도 감촉이 없다. 서하는 눈으로 손끝의 위치를 확인하고, 스피커에서 흘러나오는 안내 음성에 귀를 곤두세운다.'
+        },
+        blocks: [
+          { type: 'narration', text: '지하 신경공학 연구소 오르페우스. 실험실 격벽이 자동으로 내려앉으며 스피커와 전광판에 긴급 프로토콜이 가동된다. "생체 감각 제어 테스트 개시. 1시간마다 피험자의 시력·청력·촉각 중 하나를 무작위로 차단한다."' },
+          { type: 'narration', text: '책상 위에는 서하가 평소 작업에 쓰던 {{황동 튜닝 포크와 점자 라벨 키트}}가 놓여 있다.' }
+        ],
+        clue: {
+          monologue: '튜닝 포크는 두드리면 440Hz의 일정한 진동과 소리를 내고, 점자 라벨 키트에는 비상구 방향과 약품 번호가 양각으로 새겨져 있다!',
+          choice: {
+            label: '[도구 활용] 황동 튜닝 포크와 점자 라벨 키트를 허리춤에 챙겨 첫 감각 공백에 대비한다',
+            effects: { focus: 14, trust: 8, tool: '튜닝포크·점자키트' },
+            reaction: '남은 두 감각으로 도구의 위치와 기능을 완벽히 익혔다. 어떤 감각이 다음에 끊기더라도 길을 더듬을 기준점이 생겼다.',
+            memoirPart: '첫 감각이 차단된 순간에도 황동 튜닝 포크와 점자 키트를 챙겨 기준점을 세웠고,'
+          }
+        },
+        choicesBySense: {
+          sight: [
+            {
+              label: '[청력 활용] 비상등 변압기의 웅웅거리는 주파수 소리를 따라 방화문 제어반 위치를 찾아낸다',
+              effects: { focus: 12, trust: 4, tool: '변압기 주파수 지도' },
+              reaction: '어둠 속에서도 전기 험(Hum) 소리가 가장 짙게 울리는 벽면을 찾아내 방화문 옆 비상 인터폰에 손을 얹었다.',
+              memoirPart: '어둠 속에서 변압기의 미세한 주파수 소리를 추적해 방화문 제어반을 찾아냈고,'
+            },
+            {
+              label: '[촉각 활용] 벽면의 타일 줄눈과 바닥 유도 블록을 손끝으로 짚으며 복도 밖 대피로를 더듬어 나간다',
+              effects: { focus: 10, trust: 6, tool: '유도 블록 경로' },
+              reaction: '손끝에 전해지는 점자 유도 블록의 요철을 따라 한 걸음씩 나아가자 넘어지지 않고 복도 교차점에 도달했다.',
+              memoirPart: '벽면 타일과 바닥 점자 블록의 요철을 손끝으로 읽어 어둠 속 복도를 건넜고,'
+            },
+            {
+              label: '[호흡 안정] 섣불리 움직이지 않고 3분간 호흡을 고르며 남은 청력과 촉각의 예민도를 끌어올린다',
+              effects: { focus: 14, trust: 2, tool: '감각 집중 호흡' },
+              reaction: '공포를 가라앉히자 복도 저편에서 누군가 문을 두드리는 소리와 공기 흐름의 방향이 선명하게 잡히기 시작했다.',
+              memoirPart: '암전 속에서도 호흡을 가라앉혀 남은 청력과 촉각의 해상도를 극한으로 끌어올렸고,'
+            }
+          ],
+          hearing: [
+            {
+              label: '[시력 활용] 벽면 비상등의 반사광과 바닥에 떨어지는 그림자 각도를 읽어 통풍구 개방 레버를 찾는다',
+              effects: { focus: 12, trust: 4, tool: '반사광 시야 탐색' },
+              reaction: '소리 없는 정적 속에서 눈을 크게 뜨고 비상등 빛이 꺾이는 벽면 틈새를 포착해 수동 개방 레버를 당겼다.',
+              memoirPart: '완전한 정적 속에서 비상등 반사광의 각도를 읽어 수동 개방 레버를 찾아냈고,'
+            },
+            {
+              label: '[촉각 활용] 철제 벽면에 손바닥을 대고 저주파 진동이 전해지는 방향으로 걸음을 옮긴다',
+              effects: { focus: 10, trust: 6, tool: '벽면 진동 감지' },
+              reaction: '귀로 들리지 않던 환기 팬의 회전 진동이 손바닥 뼈를 타고 전해졌다. 진동이 강해지는 쪽에 출구가 있었다.',
+              memoirPart: '소리가 끊긴 복도에서 철제 벽면의 진동을 손바닥으로 느끼며 출구 방향을 잡았고,'
+            },
+            {
+              label: '[시력+촉각] 메모장과 펜을 꺼내 현재 차단된 감각과 주변 위험 요소를 글로 적어 머리를 정리한다',
+              effects: { focus: 14, trust: 2, tool: '생존 수첩 기록' },
+              reaction: '손끝의 필압을 눈으로 확인하며 상황을 글로 옮기자 고요함이 주던 막막한 공포가 사라졌다.',
+              memoirPart: '침묵 속에서 수첩에 상황을 적어 내려가며 흔들리던 집중력을 붙잡았고,'
+            }
+          ],
+          touch: [
+            {
+              label: '[시력 활용] 손끝의 감각이 없는 만큼 눈으로 손가락 위치를 끝까지 주시하며 보안 키패드를 입력한다',
+              effects: { focus: 12, trust: 4, tool: '시각 정밀 제어' },
+              reaction: '버튼이 눌리는 감촉은 전혀 없었지만, LED 점등과 숫자를 눈으로 확인하며 오타 없이 격벽 잠금을 해제했다.',
+              memoirPart: '손끝의 감촉이 사라진 상태에서도 눈으로 키패드 점등을 확인하며 잠금을 해제했고,'
+            },
+            {
+              label: '[청력 활용] 문손잡이와 바닥에 닿는 발소리의 울림을 귀로 들으며 지면의 경사와 재질을 판별한다',
+              effects: { focus: 10, trust: 6, tool: '반향음 보행법' },
+              reaction: '발바닥이 바닥에 닿는 감촉은 없었지만 구두 굽이 부딪히는 소리의 높낮이로 계단과 평지를 구분해 걸었다.',
+              memoirPart: '발바닥의 감각 대신 발소리의 반향음을 귀로 들으며 미끄러운 복도를 건넜고,'
+            },
+            {
+              label: '[시력+청력] 소매 끝으로 손목을 단단히 감싸 부상을 눈과 귀로 점검하며 천천히 이동한다',
+              effects: { focus: 14, trust: 2, tool: '시각 안전 점검' },
+              reaction: '통증을 느끼지 못해 다칠 위험이 크다는 점을 깨닫고, 매 동작마다 눈으로 손과 발의 안전을 확인했다.',
+              memoirPart: '통증조차 느끼지 못하는 위험을 경계하며 매 걸음을 눈과 귀로 이중 확인했고,'
+            }
+          ]
+        }
+      },
+      {
+        actBadge: '제2장 기(起) · 02:00 AM',
+        meta: '제2장 기(起) // 02:00 AM · 중앙 복도 격리 구역',
+        bgClass: 'bg-gi',
+        title: '1시간의 종소리, 뒤바뀐 감각과 갇힌 동료',
+        blocks: [
+          { type: 'narration', text: '정각 2시를 알리는 전자음이 울리자 신경 펄스가 다시 한 번 몸을 훑고 지나간다. 방금 전까지 살아 있던 감각이 닫히고, 다른 감각이 돌아오며 세상의 질서가 통째로 뒤바뀐다.' },
+          { type: 'dialogue', speaker: '연구원 지안', text: '"거기 누구 있어요?! 저도 한 시간마다 감각이 하나씩 끊기고 있어요! 방화문 너머 제어 레버 좀 열어 주세요!"' }
+        ],
+        choicesBySense: {
+          sight: [
+            {
+              label: '[청력 활용] 지안의 목소리가 울리는 방향과 철문 두드리는 소리를 기준 삼아 레버 위치를 짚어낸다',
+              effects: { focus: 8, trust: 16, tool: '목소리 방향 추적' },
+              reaction: '"조금 더 오른쪽, 가슴 높이예요!" 지안의 음성 안내와 서하의 손끝 감촉이 맞물리며 무거운 방화문이 열렸다.',
+              memoirPart: '시력이 끊긴 두 번째 시간에는 동료 지안의 목소리에 의지해 방화문 레버를 열어 함께 합류했으며,'
+            },
+            {
+              label: '[촉각 활용] 지안과 서로의 손목을 맞잡아 물리적인 연결을 만든 뒤 벽을 짚으며 함께 이동한다',
+              effects: { focus: 10, trust: 16, tool: '동료와 촉각 연결' },
+              reaction: '어둠 속에서 맞잡은 따뜻한 손목이 어떤 손전등보다 확실한 길잡이가 되었다. 두 사람은 서로의 눈과 귀가 되기로 약속했다.',
+              memoirPart: '어둠 속에서 동료 지안의 손목을 맞잡아 서로의 감각을 보완하는 동행을 시작했으며,'
+            },
+            {
+              label: '[청력+촉각] 주변의 파이프 온도와 공기 소리를 먼저 점검해 가스 누출 여부를 확인한 뒤 문을 연다',
+              effects: { focus: 14, trust: 10, tool: '배관 안전 진단' },
+              reaction: '쉬익거리는 가스 누출음이 없음을 귀로 확인하고 배관의 차가운 온도를 만져 본 뒤 안전하게 격벽을 개방했다.',
+              memoirPart: '배관의 온도와 새어 나오는 소리를 먼저 점검한 뒤 안전하게 동료의 격벽을 개방했으며,'
+            }
+          ],
+          hearing: [
+            {
+              label: '[시력 활용] 지안의 입 모양과 손짓을 눈으로 읽고, 손바닥에 글씨를 써서 탈출 계획을 공유한다',
+              effects: { focus: 10, trust: 16, tool: '수기 필담 소통' },
+              reaction: '소리가 들리지 않는 대신 서하가 지안의 손바닥 위에 손가락으로 글씨를 적자, 지안이 환하게 고개를 끄덕였다.',
+              memoirPart: '청력이 멎은 시간에는 지안의 입 모양을 읽고 손바닥에 글씨를 적어 침묵 속 대화를 이어갔으며,'
+            },
+            {
+              label: '[촉각 활용] 방화문 잠금장치의 톱니 걸림을 손끝으로 느끼며 열쇠 없이 수동 핀을 풀어낸다',
+              effects: { focus: 14, trust: 12, tool: '잠금장치 촉각 해제' },
+              reaction: '찰칵거리는 소리는 들리지 않았지만, 손끝으로 전해지는 걸쇠의 미세한 풀림 감각을 정확히 포착해 문을 열었다.',
+              memoirPart: '소리 없는 복도에서 잠금장치 걸쇠가 풀리는 미세한 손끝 감촉으로 문을 열어냈으며,'
+            },
+            {
+              label: '[시력+촉각] 손전등 점멸 신호(짧게 두 번, 길게 한 번)를 정해 소리가 없어도 소통할 규칙을 만든다',
+              effects: { focus: 12, trust: 14, tool: '빛 신호 약속' },
+              reaction: '청각이 차단되어도 빛과 진동만으로 의사소통할 수 있는 신호 체계를 세우자 두 사람의 이동 속도가 빨라졌다.',
+              memoirPart: '소리가 없어도 소통할 수 있도록 손전등 점멸 신호 규칙을 정해 동료와 호흡을 맞췄으며,'
+            }
+          ],
+          touch: [
+            {
+              label: '[시력+청력] 지안에게 레버의 저항감을 대신 만져 보게 하고, 서하는 계기판 눈금과 작동음을 판독한다',
+              effects: { focus: 12, trust: 16, tool: '감각 역할 분담' },
+              reaction: '서하가 눈으로 압력 게이지를 읽고 지안이 손으로 밸브 장력을 조절하자 잠겨 있던 격벽이 부드럽게 열렸다.',
+              memoirPart: '촉각이 사라진 대신 지안에게 밸브 장력을 맡기고 눈과 귀로 계기판을 읽어 격벽을 열었으며,'
+            },
+            {
+              label: '[청력 활용] 지안의 음성 지시에 맞춰 정확한 위치의 비상 버튼을 눈으로 확인하며 누른다',
+              effects: { focus: 10, trust: 14, tool: '음성 가이드 조작' },
+              reaction: '손끝에 버튼 감촉은 없었지만 지안의 외침과 릴레이 스위치 작동음을 듣고 정확히 3초간 눌러 잠금을 풀었다.',
+              memoirPart: '손끝의 감각 대신 동료의 음성 가이드와 스위치 작동음을 듣고 비상 버튼을 제어했으며,'
+            },
+            {
+              label: '[시력 활용] 지안이 다치지 않도록 먼저 앞장서서 시야에 보이는 날카로운 파편과 장애물을 치운다',
+              effects: { focus: 12, trust: 14, tool: '시야 경로 확보' },
+              reaction: '서하가 밝은 시야로 바닥의 유리 파편을 미리 치워 준 덕분에 두 사람 모두 무사히 중앙 홀로 나아갔다.',
+              memoirPart: '선명한 시야로 바닥의 위험물을 미리 치워 동료와 함께 안전하게 중앙 홀에 진입했으며,'
+            }
+          ]
+        }
+      },
+      {
+        actBadge: '제3장 승(承) · 03:00 AM',
+        meta: '제3장 승(承) // 03:00 AM · 지하 2층 냉각 배관 통로',
+        bgClass: 'bg-seung',
+        title: '증기가 뿜어져 나오는 미로와 도구 조합',
+        blocks: [
+          { type: 'narration', text: '새벽 3시. 또다시 감각 룰렛이 회전하며 새로운 감각이 차단된다. 지하 2층으로 올라오는 길목에는 파열된 고압 증기 배관과 잠긴 보안 카드 리더기가 가로막고 있다.' },
+          { type: 'narration', text: '바닥에는 연구원들이 남기고 간 {{아날로그 온도계와 방열 장갑}}이 떨어져 있다.' }
+        ],
+        clue: {
+          monologue: '아날로그 수은 온도계는 눈으로 열기를 확인할 수 있고, 방열 장갑은 촉각이 없거나 뜨거운 증기 속을 지날 때 화상을 막아 준다!',
+          choice: {
+            label: '[도구 활용] 아날로그 온도계와 방열 장갑을 조합해 고온 증기 구간을 안전하게 돌파한다',
+            effects: { focus: 16, trust: 10, tool: '온도계·방열장갑' },
+            reaction: '감각이 하나 결핍되어도 도구가 빈자리를 완벽히 메웠다. 화상이나 오판 없이 증기 밸브 구역을 통과했다.',
+            memoirPart: '증기 배관 통로에서는 아날로그 온도계와 방열 장갑을 조합해 결핍된 감각의 공백을 메웠고,'
+          }
+        },
+        choicesBySense: {
+          sight: [
+            {
+              label: '[청력 활용] 증기가 새어 나오는 압력음의 피치(높낮이)를 구별해 안전하게 지나갈 타이밍을 잡는다',
+              effects: { focus: 14, trust: 6, tool: '증기 피치 판독' },
+              reaction: '음향 복원가답게 증기 분출음이 낮아지는 4초 주기를 정확히 포착해 지안과 함께 안전하게 통과했다.',
+              memoirPart: '시력 없이 증기 분출음의 주파수 주기를 읽어 4초의 안전 틈새를 돌파했고,'
+            },
+            {
+              label: '[촉각 활용] 지안이 시야로 경로를 안내하고 서하는 손등으로 열기 경계선을 느끼며 밸브를 잠근다',
+              effects: { focus: 10, trust: 14, tool: '열기 경계 탐색' },
+              reaction: '공기가 뜨거워지는 경계를 피부로 느끼며 우회한 끝에 메인 차단 밸브를 손으로 잠그는 데 성공했다.',
+              memoirPart: '피부에 닿는 공기의 온도 변화를 감지하며 우회해 메인 증기 밸브를 잠갔고,'
+            },
+            {
+              label: '[청력+촉각] 튜닝 포크로 철제 배관을 두드려 속이 빈 안전한 우회 덕트를 찾아낸다',
+              effects: { focus: 14, trust: 8, tool: '배관 음향 타진' },
+              reaction: '맑게 울리는 공명음과 손끝의 진동으로 고압 가스가 없는 빈 덕트를 찾아내 안전하게 이동했다.',
+              memoirPart: '튜닝 포크의 공명음과 진동으로 안전한 빈 덕트를 찾아내 위험 구역을 우회했고,'
+            }
+          ],
+          hearing: [
+            {
+              label: '[시력 활용] 수증기가 흩어지는 방향과 바닥 물방울의 파문을 눈으로 보고 안전 발판을 고른다',
+              effects: { focus: 14, trust: 6, tool: '증기 기류 시각화' },
+              reaction: '고압 증기가 뿜어져 나오는 소리는 들리지 않았지만 하얀 수증기의 소용돌이를 눈으로 읽어 틈새를 빠져나갔다.',
+              memoirPart: '청력 없이 하얀 수증기의 소용돌이 방향을 눈으로 읽어 고압 구간을 빠져나갔고,'
+            },
+            {
+              label: '[촉각 활용] 바닥 격자 발판의 진동 세기를 발바닥으로 느끼며 고압 배관 위를 피해 걷는다',
+              effects: { focus: 12, trust: 8, tool: '발바닥 진동 보행' },
+              reaction: '발밑에서 떨리는 압력 진동이 약한 쪽만 밟으며 짙은 수증기 통로를 무사히 건넜다.',
+              memoirPart: '발바닥으로 전해지는 배관 진동의 세기를 구별하며 짙은 수증기 속을 건넜고,'
+            },
+            {
+              label: '[시력+촉각] 지안에게 소리를 들어 달라고 신호를 보내고, 서하는 보안 카드 리더기 회로를 직접 연결한다',
+              effects: { focus: 12, trust: 14, tool: '바이패스 회로 연결' },
+              reaction: '지안이 주변 경보를 살피는 동안 서하가 시력과 손끝 감각으로 단자를 연결해 보안문을 열었다.',
+              memoirPart: '지안에게 청각 경계를 맡긴 채 시력과 손끝 감촉으로 보안 리더기 회로를 연결했고,'
+            }
+          ],
+          touch: [
+            {
+              label: '[시력+청력] 겉옷 소매로 손을 감싼 뒤 눈으로 거리를 재고 귀로 밸브 회전 마찰음을 들으며 잠근다',
+              effects: { focus: 14, trust: 8, tool: '비접촉 밸브 제어' },
+              reaction: '뜨거움을 느낄 수 없기에 겹겹이 천을 두르고 눈과 귀로만 밸브를 돌려 화상 없이 증기를 차단했다.',
+              memoirPart: '촉각이 없는 위험을 피하려 옷소매로 손을 감싼 채 눈과 귀로만 밸브를 잠갔고,'
+            },
+            {
+              label: '[시력 활용] 벽면 온도 게이지 바늘과 경고 LED 색깔 변화만을 주시하며 안전한 통로를 선택한다',
+              effects: { focus: 14, trust: 6, tool: '게이지 시각 주시' },
+              reaction: '피부 감각 대신 계기판의 객관적인 수치만을 믿고 이동해 과열 구역을 완벽히 피했다.',
+              memoirPart: '피부 감각 대신 벽면 온도 게이지의 눈금만을 신뢰하며 과열 통로를 피해 갔고,'
+            },
+            {
+              label: '[청력 활용] 지안이 뜨거운 곳을 손으로 짚어 알려 주면 서하가 귀로 주변 경보음을 감시하며 이동한다',
+              effects: { focus: 10, trust: 14, tool: '감각 교차 방어' },
+              reaction: '서로의 사라진 감각을 정확히 맞바꾸어 보완하자 위험한 배관 통로가 더 이상 두렵지 않았다.',
+              memoirPart: '지안이 온도를 짚어 주고 서하가 경보음을 듣는 감각 교차 방어로 통로를 건넜고,'
+            }
+          ]
+        }
+      },
+      {
+        actBadge: '제4장 승(承) · 04:00 AM',
+        meta: '제4장 승(承) // 04:00 AM · 중앙 신경 제어실 앞',
+        bgClass: 'bg-seung',
+        title: '세 가지 감각의 자물쇠',
+        blocks: [
+          { type: 'narration', text: '새벽 4시. 중앙 엘리베이터 홀 앞 마지막 방호문에는 빛(색상 패턴), 소리(음계 주파수), 촉각(점자 숫자 배열) 세 가지 입력장치가 동시에 달려 있다.' },
+          { type: 'dialogue', speaker: '연구원 지안', text: '"혼자선 절대 못 열어요! 지금 제 감각도 하나가 막혀 있거든요. 우리가 가진 감각을 나눠서 동시에 입력해야 해요!"' }
+        ],
+        choicesBySense: {
+          sight: [
+            {
+              label: '지안에게 빛 패턴 입력을 맡기고, 서하는 귀로 음계를 맞추며 손끝으로 점자 다이얼을 돌린다',
+              effects: { focus: 12, trust: 18, tool: '3감각 협동 해독' },
+              reaction: '서하의 청력·촉각과 지안의 시력이 하나의 몸처럼 움직였다. 세 개의 잠금장치가 동시에 초록빛을 뿜으며 열렸다!',
+              memoirPart: '세 가지 감각 자물쇠 앞에서는 지안에게 빛 패턴을 맡기고 소리와 점자를 직접 맞춰 문을 열었으며,'
+            },
+            {
+              label: '[청력 활용] 음계 주파수 퍼즐을 먼저 완벽히 풀어 지안이 나머지 두 장치에 집중할 시간을 벌어 준다',
+              effects: { focus: 16, trust: 12, tool: '음계 주파수 해독' },
+              reaction: '음향 복원가인 서하의 귀가 반음 차이까지 정확히 잡아내자 보안 시스템의 첫 번째 봉인이 풀렸다.',
+              memoirPart: '음향 복원가의 예민한 귀로 반음 차이의 주파수 잠금을 단번에 풀어냈으며,'
+            },
+            {
+              label: '[촉각 활용] 점자 다이얼의 마모된 흔적을 손끝으로 읽어 연구소장이 남긴 비상 마스터 코드를 찾아낸다',
+              effects: { focus: 16, trust: 10, tool: '점자 마스터 코드' },
+              reaction: '자주 눌려 닳아 있는 점자 돌기의 미세한 차이를 손끝으로 판독해 비상 해제 코드를 입력했다.',
+              memoirPart: '마모된 점자 다이얼의 미세한 높낮이를 손끝으로 읽어 비상 코드를 찾아냈으며,'
+            }
+          ],
+          hearing: [
+            {
+              label: '지안에게 음계 주파수 입력을 맡기고, 서하는 눈으로 빛 패턴을 읽으며 손으로 점자 다이얼을 맞춘다',
+              effects: { focus: 12, trust: 18, tool: '3감각 협동 해독' },
+              reaction: '소리가 들리지 않는 서하가 빛과 점자를 책임지고, 지안이 음계를 완성하자 거대한 방호문이 열렸다!',
+              memoirPart: '청력이 차단된 상태에서도 지안에게 음계를 맡기고 빛과 점자를 동시에 맞춰 봉인을 풀었으며,'
+            },
+            {
+              label: '[시력 활용] 암호 패널의 미세한 전압 파형 그래프를 눈으로 읽어 소리 대신 시각으로 음계를 맞춘다',
+              effects: { focus: 16, trust: 12, tool: '파형 시각 변환' },
+              reaction: '소리를 듣지 못해도 모니터에 그려지는 사인파의 주기를 눈으로 계산해 정확한 음계 버튼을 눌러 냈다.',
+              memoirPart: '소리가 들리지 않아도 화면의 주파수 파형을 눈으로 계산해 음계 암호를 풀어냈으며,'
+            },
+            {
+              label: '[촉각 활용] 스피커 진동판에 손끝을 대고 울림의 박자를 느껴 숨겨진 모스 부호 암호를 해독한다',
+              effects: { focus: 16, trust: 10, tool: '스피커 진동 독해' },
+              reaction: '귀로 들리지 않던 비프음이 손끝의 진동으로 전해지며 네 자리 해제 번호가 드러났다.',
+              memoirPart: '스피커 진동판에 손끝을 대어 울림의 박자로 모스 부호 암호를 읽어냈으며,'
+            }
+          ],
+          touch: [
+            {
+              label: '지안에게 점자 다이얼 조작을 맡기고, 서하는 눈으로 빛 패턴을 보고 귀로 음계 암호를 맞춘다',
+              effects: { focus: 12, trust: 18, tool: '3감각 협동 해독' },
+              reaction: '손끝 감각이 없는 서하 대신 지안이 점자를 돌리고, 서하가 빛과 소리를 지휘해 완벽한 협동을 이뤘다!',
+              memoirPart: '촉각이 사라진 대신 지안에게 점자를 맡기고 빛과 소리를 동시에 지휘해 방호문을 열었으며,'
+            },
+            {
+              label: '[시력+청력] 다이얼이 돌아갈 때 나는 톱니 딸깍 소리를 귀로 세면서 눈으로 눈금을 맞춘다',
+              effects: { focus: 16, trust: 12, tool: '청각 클릭 카운팅' },
+              reaction: '손끝 감촉은 없었지만 다이얼의 미세한 클릭음 횟수를 귀로 세어 정확한 위치에 멈춰 세웠다.',
+              memoirPart: '손끝 감촉 대신 다이얼의 클릭음 횟수를 귀로 세며 정확한 암호 눈금을 맞췄으며,'
+            },
+            {
+              label: '[청력 활용] 지안이 손으로 만진 점자 숫자를 말로 불러 주면 서하가 암호 표와 대조해 입력한다',
+              effects: { focus: 12, trust: 16, tool: '구술 점자 번역' },
+              reaction: '두 사람의 목소리와 시선이 톱니바퀴처럼 맞물리며 마지막 자물쇠가 해제되었다.',
+              memoirPart: '지안이 손끝으로 읽은 점자를 귀로 듣고 암호 표와 대조해 잠금을 해제했으며,'
+            }
+          ]
+        }
+      },
+      {
+        actBadge: '제5장 전(轉) · 05:00 AM',
+        meta: '제5장 전(轉) // 05:00 AM · 지하 1층 신경 제어 아카이브',
+        bgClass: 'bg-jeon',
+        title: '실험의 진짜 목적 — 왜 감각을 빼앗았는가',
+        blocks: [
+          { type: 'narration', text: '새벽 5시. 지하 1층 중앙 제어실에 들어선 두 사람은 메인 터미널에서 충격적인 연구 로그를 발견한다. 이번 봉쇄는 테러가 아니라, 인공지능 감각 보조 시스템의 폭주로 연구소 전체가 비상 격리된 사고였다.' },
+          { type: 'narration', text: '화면에 경고가 뜬다: "오전 7시 정각, 산소 순환이 종료됩니다. 수동 해제하려면 2층 변전실의 물리 레버를 내려야 합니다." 콘솔 옆에는 {{휴대용 골전도 진동기}}가 놓여 있다.' }
+        ],
+        clue: {
+          monologue: '골전도 진동기는 귀가 막혀도 뼈를 통해 소리를 전달하고, 눈이 안 보일 때는 진동 패턴으로 방향을 알려 주는 만능 감각 변환기다!',
+          choice: {
+            label: '[도구 활용] 휴대용 골전도 진동기를 착용해 어떤 감각이 차단되더라도 신호를 변환할 준비를 마친다',
+            effects: { focus: 16, trust: 12, tool: '골전도 진동기' },
+            reaction: '결핍된 감각을 다른 감각으로 번역해 주는 장치를 확보했다. 이제 두 사람은 어떤 조건에서도 끝까지 나아갈 수 있다.',
+            memoirPart: '중앙 제어실에서는 골전도 진동기를 확보해 결핍된 감각을 다른 감각으로 번역할 수단을 손에 넣었고,'
+          }
+        },
+        choicesBySense: {
+          sight: [
+            {
+              label: '[청력+촉각] 지안에게 터미널 화면의 지도를 읽어 달라고 부탁하고, 서하는 비상 발전기 소리로 2층 계단을 찾는다',
+              effects: { focus: 12, trust: 16, tool: '음성 지도 브리핑' },
+              reaction: '어둠 속에서도 지안의 설명과 2층 발전기 진동음이 겹쳐지며 최단 탈출 경로가 머릿속에 그려졌다.',
+              memoirPart: '암전 속에서 지안의 화면 설명과 발전기 진동음을 결합해 2층 계단 경로를 확정했고,'
+            },
+            {
+              label: '[촉각 활용] 제어 콘솔의 양각 도면을 손끝으로 훑어 2층 변전실까지의 구조를 머릿속에 각인한다',
+              effects: { focus: 16, trust: 8, tool: '양각 도면 암기' },
+              reaction: '손끝에 닿는 복도와 계단의 굴곡을 머릿속 지도로 완벽하게 옮겨 담았다.',
+              memoirPart: '콘솔의 양각 도면을 손끝으로 훑어 2층 변전실까지의 입체 지도를 머릿속에 그렸고,'
+            },
+            {
+              label: '[청력 활용] 연구소 내선 방송 마이크를 켜서 다른 층에 갇혀 있을 생존자들에게 탈출 방법을 알린다',
+              effects: { focus: 10, trust: 18, tool: '전 층 생존자 방송' },
+              reaction: '서하의 차분한 목소리가 연구소 전체에 울려 퍼지며 고립되어 있던 다른 연구원들에게도 희망의 길잡이가 되었다.',
+              memoirPart: '내선 방송 마이크를 통해 연구소 곳곳에 고립된 다른 생존자들에게도 탈출 경로를 전파했고,'
+            }
+          ],
+          hearing: [
+            {
+              label: '[시력 활용] 터미널의 모든 시스템 경고 로그를 눈으로 빠르게 스캔해 변전실 차단 순서를 메모한다',
+              effects: { focus: 16, trust: 10, tool: '로그 정밀 분석' },
+              reaction: '소음이 없는 고요함 덕분에 방대한 기술 문서를 평소보다 두 배 빠르게 읽어 핵심 해법을 찾아냈다.',
+              memoirPart: '고요한 정적 속에서 터미널 로그를 정밀하게 읽어 변전실 차단 순서를 파악했고,'
+            },
+            {
+              label: '[시력+촉각] 지안의 어깨를 두드려 출발 신호를 보내고, 벽면 비상 안내 화살표를 따라 2층으로 향한다',
+              effects: { focus: 12, trust: 14, tool: '무언의 동행' },
+              reaction: '말 한마디 오가지 않았지만 눈빛과 손짓만으로 두 사람은 망설임 없이 2층 계단을 올랐다.',
+              memoirPart: '말없이 눈빛과 손짓을 주고받으며 지안과 함께 2층 변전실 계단을 올랐고,'
+            },
+            {
+              label: '[시력 활용] 전광판의 문자 안내 기능을 활성화해 소리가 들리지 않는 구역에도 탈출 경로를 띄운다',
+              effects: { focus: 12, trust: 16, tool: '전광판 문자 안내' },
+              reaction: '청각이 차단된 다른 생존자들도 복도 전광판의 화살표를 보고 안전 구역으로 이동하기 시작했다.',
+              memoirPart: '복도 전광판에 문자 안내를 띄워 청각이 차단된 다른 생존자들까지 이끌었고,'
+            }
+          ],
+          touch: [
+            {
+              label: '[시력+청력] 지안에게 물리 백업 디스크를 꺼내 달라고 요청하고, 서하는 터미널의 오디오 로그를 분석한다',
+              effects: { focus: 14, trust: 16, tool: '오디오 로그 해독' },
+              reaction: '손끝 감각 대신 귀로 음성 기록을 듣고 눈으로 회로도를 확인해 변전실 복구 절차를 완성했다.',
+              memoirPart: '촉각 대신 오디오 로그와 회로도를 분석해 변전실 복구 절차를 완성했고,'
+            },
+            {
+              label: '[시력 활용] 모니터에 표시된 생체 신호 그래프를 확인해 지안과 자신의 피로도를 점검하며 속도를 조절한다',
+              effects: { focus: 14, trust: 12, tool: '생체 그래프 관리' },
+              reaction: '몸의 통증이 느껴지지 않는 상태에서도 객관적인 수치를 확인하며 무리하지 않고 계단을 올랐다.',
+              memoirPart: '통증을 못 느끼는 상태를 보완하려 생체 그래프를 확인하며 페이스를 조절했고,'
+            },
+            {
+              label: '[청력 활용] 비상 벨의 울림을 따라 2층 산소 순환실의 위치를 귀로 추적하며 앞장선다',
+              effects: { focus: 14, trust: 10, tool: '경보음 위치 추적' },
+              reaction: '산소 부족 경보음이 울리는 방향을 정확히 찾아내 지안과 함께 마지막 계단을 넘어섰다.',
+              memoirPart: '산소 부족 경보음의 울림을 귀로 추적하며 마지막 층 계단을 넘어섰고,'
+            }
+          ]
+        }
+      },
+      {
+        actBadge: '제6장 전(轉) · 06:00 AM',
+        meta: '제6장 전(轉) // 06:00 AM · 지상 2층 변전실',
+        bgClass: 'bg-jeon',
+        title: '흔들리는 다리 위에서 서로의 감각이 되다',
+        blocks: [
+          { type: 'narration', text: '오전 6시. 탈출구 직전 변전실 내부는 낙하한 천장 구조물과 노출된 전선으로 가로막혀 있다. 설상가상으로 지안마저 마지막 감각 전환 충격으로 발목을 접질린 상태다.' },
+          { type: 'dialogue', speaker: '연구원 지안', text: '"저 때문에 늦어지면 둘 다 위험해요. 먼저 가서 차단기 내리세요…!"' }
+        ],
+        choicesBySense: {
+          sight: [
+            {
+              label: '지안을 부축한 채 지안의 눈이 되어 달라고 부탁하고, 서하는 귀와 발끝 감각으로 전선을 피해 걷는다',
+              effects: { focus: 12, trust: 20, tool: '이인삼각 감각 융합' },
+              reaction: '"한 걸음 앞, 왼쪽으로 반 보!" 지안의 시력과 서하의 청력·촉각이 완벽히 하나가 되어 전선 지대를 무사히 건넜다!',
+              memoirPart: '어둠 속에서 발목 다친 지안을 부축한 채 서로의 눈과 귀가 되어 전선 지대를 건넜으며,'
+            },
+            {
+              label: '[청력 활용] 지안을 안전한 기둥 뒤에 앉힌 뒤, 전선의 전기 스파크 소리를 귀로 피하며 차단기로 돌진한다',
+              effects: { focus: 16, trust: 12, tool: '스파크 청각 회피' },
+              reaction: '지지직거리는 고압 전류 소리를 귀로 감지하며 한 치의 오차도 없이 메인 차단기 앞에 도달했다.',
+              memoirPart: '지안을 안전지대에 보호한 뒤 전선의 스파크 소리를 귀로 피하며 차단기로 돌진했으며,'
+            },
+            {
+              label: '[촉각 활용] 지안이 건넨 절연 지팡이로 바닥을 두드리며 전선과 장애물을 짚어 함께 건넌다',
+              effects: { focus: 14, trust: 16, tool: '절연 지팡이 탐색' },
+              reaction: '지팡이 끝에서 전해지는 금속과 콘크리트의 감촉 차이를 구별하며 끝까지 지안과 함께 걸었다.',
+              memoirPart: '절연 지팡이 끝에 전해지는 감촉을 구별하며 끝까지 지안과 함께 변전실을 건넜으며,'
+            }
+          ],
+          hearing: [
+            {
+              label: '지안에게 주변 전선 스파크 소리를 들어 달라고 신호하고, 서하는 밝은 시야로 안전한 징검다리를 찾는다',
+              effects: { focus: 12, trust: 20, tool: '시각·청각 교차 돌파' },
+              reaction: '지안이 위험한 소리가 나는 곳에서 손목을 꽉 쥐어 신호를 보내자, 서하가 즉시 안전한 우회로를 찾아 부축해 건넜다!',
+              memoirPart: '청각이 없는 대신 지안의 손목 신호와 자신의 시야를 합쳐 위험한 변전실을 함께 돌파했으며,'
+            },
+            {
+              label: '[시력+촉각] 고무 절연 매트를 바닥에 깔아 안전 통로를 만든 뒤 지안을 업고 차단기까지 이동한다',
+              effects: { focus: 14, trust: 18, tool: '절연 매트 가교' },
+              reaction: '소리는 들리지 않았지만 눈으로 전선 피복 상태를 확인하며 한 걸음씩 나아가 지안과 함께 변전실을 통과했다.',
+              memoirPart: '바닥에 절연 매트를 깔아 안전 통로를 만든 뒤 지안을 업고 차단기 앞까지 나아갔으며,'
+            },
+            {
+              label: '[시력 활용] 차단기 제어반의 비상 우회 스위치를 눈으로 찾아 원격으로 전력을 먼저 차단한다',
+              effects: { focus: 16, trust: 12, tool: '원격 전력 차단' },
+              reaction: '고압 전류가 끊기자 지안도 안심하고 서하의 어깨에 기대어 안전하게 발걸음을 옮겼다.',
+              memoirPart: '비상 우회 스위치를 눈으로 찾아 전류를 먼저 끊은 뒤 지안을 안전하게 부축했으며,'
+            }
+          ],
+          touch: [
+            {
+              label: '지안을 부축하며 지안의 손끝 감각으로 전선 열기를 확인하게 하고, 서하는 눈과 귀로 경로를 이끈다',
+              effects: { focus: 12, trust: 20, tool: '완전 상호 보완' },
+              reaction: '서하의 눈과 귀, 지안의 손끝이 맞물리며 두 사람은 마치 온전한 세 감각을 모두 가진 한 사람처럼 움직였다!',
+              memoirPart: '촉각이 사라진 대신 지안의 손끝 감각과 자신의 눈·귀를 합쳐 함께 위기를 넘어섰으며,'
+            },
+            {
+              label: '[시력+청력] 바닥의 마른 콘크리트 구역만을 눈으로 밟으며 지안과 함께 천천히 차단기로 접근한다',
+              effects: { focus: 14, trust: 16, tool: '시청각 정밀 보행' },
+              reaction: '물기가 고인 곳의 반사광과 전류음을 동시에 피하며 단 한 번의 실수도 없이 차단기 앞에 섰다.',
+              memoirPart: '물기의 반사광과 전류음을 동시에 피하며 지안과 함께 메인 차단기 앞에 도달했으며,'
+            },
+            {
+              label: '[시력 활용] 천장 케이블 트레이를 이용해 바닥 전선을 건너지 않고 차단기 레버를 당긴다',
+              effects: { focus: 16, trust: 12, tool: '상부 구조물 활용' },
+              reaction: '시야 확보의 이점을 살려 안전하게 전원을 내린 뒤 지안을 부축해 출구 쪽으로 향했다.',
+              memoirPart: '천장 구조물의 위치를 눈으로 파악해 안전하게 전원을 내린 뒤 출구로 향했으며,'
+            }
+          ]
+        }
+      },
+      {
+        actBadge: '제7장 결(結) · 07:00 AM',
+        meta: '제7장 결(結) // 07:00 AM · 지상 1층 최종 출구 게이트',
+        bgClass: 'bg-gyeol',
+        title: '마지막 1시간, 차단기 해제와 지상 출구',
+        blocks: [
+          { type: 'narration', text: '오전 7시 정각. 마지막 감각 펄스와 함께 최종 비상 출구 게이트가 모습을 드러낸다. 메인 전원 차단기를 내리자 폭주하던 신경 펄스 발생기가 서서히 멈추기 시작한다.' },
+          { type: 'narration', text: '이제 육중한 수동 비상문을 밀어 올리면 바깥의 아침 햇살과 구조대가 기다리는 지상으로 나갈 수 있다.' }
+        ],
+        choicesBySense: {
+          sight: [
+            {
+              label: '지안의 안내에 맞춰 수동 비상문 핸들을 함께 돌리며 어둠 너머로 쏟아지는 아침 바람을 맞이한다',
+              effects: { focus: 14, trust: 18, tool: '암전 속 지상 돌파' },
+              reaction: '철문이 열리자 시원한 아침 공기와 구조대의 외침이 밀려왔다. 아직 시야는 어두웠지만 서하는 웃으며 지안의 손을 잡았다.',
+              memoirPart: '마지막까지 시력이 가려진 상태에서도 지안과 함께 비상문을 열어젖히며 바깥 공기를 맞이했고,'
+            },
+            {
+              label: '[청력+촉각] 문을 연 뒤에도 혹시 뒤에 남은 연구원이 없는지 귀를 기울여 마지막까지 주변을 확인한다',
+              effects: { focus: 16, trust: 16, tool: '잔류 인원 청각 확인' },
+              reaction: '복도 안쪽에서 들려오는 다른 연구원들의 발소리를 확인하고 출구 위치를 외쳐 안내한 뒤 마지막으로 빠져나왔다.',
+              memoirPart: '출구를 연 뒤에도 복도 안쪽의 발소리에 귀를 기울여 다른 연구원들까지 모두 이끌어냈고,'
+            }
+          ],
+          hearing: [
+            {
+              label: '눈앞에 쏟아지는 눈부신 아침 햇살과 구조대의 반가운 표정을 바라보며 지안과 함께 문을 나선다',
+              effects: { focus: 14, trust: 18, tool: '침묵 속 아침 햇살' },
+              reaction: '환호성은 들리지 않았지만 구조대원들의 안도하는 얼굴과 따뜻한 아침 햇살이 온몸을 감쌌다.',
+              memoirPart: '소리가 멎은 고요 속에서 눈부신 아침 햇살과 구조대의 미소를 마주하며 지상으로 나섰고,'
+            },
+            {
+              label: '[시력+촉각] 메모장에 구조 대원들에게 알릴 지하 잔류 인원 정보를 빠르게 적어 건네준다',
+              effects: { focus: 16, trust: 16, tool: '구조 브리핑 메모' },
+              reaction: '소리를 낼 수 없는 대신 정확한 층별 상황을 글로 전달해 후속 구조 작업이 즉시 시작되었다.',
+              memoirPart: '즉시 지하에 남은 시설 상태를 메모로 적어 구조대에 전달하며 마지막 책임을 다했고,'
+            }
+          ],
+          touch: [
+            {
+              label: '지안과 어깨를 나란히 하고 비상문을 밀어 낸 뒤, 구조대의 안내 음성을 들으며 안전 구역으로 걸어 나온다',
+              effects: { focus: 14, trust: 18, tool: '감각 너머의 귀환' },
+              reaction: '땅을 밟는 감촉은 아직 희미했지만, 눈으로 보이는 푸른 하늘과 귀에 들리는 안도의 목소리가 귀환을 증명했다.',
+              memoirPart: '발끝의 감각이 돌아오기 전에도 푸른 하늘과 구조대의 목소리를 마주하며 안전 구역에 섰고,'
+            },
+            {
+              label: '[시력+청력] 의료진에게 감각 차단 경과를 정확히 설명해 다른 피험자들의 회복 치료를 돕는다',
+              effects: { focus: 16, trust: 16, tool: '감각 회복 프로토콜' },
+              reaction: '서하의 정확한 기록 덕분에 의료진이 신경 안정제를 즉시 투여할 수 있었다.',
+              memoirPart: '의료진에게 감각 차단 주기를 정확히 설명해 모든 피험자의 안전한 회복을 도왔고,'
+            }
+          ]
+        }
+      },
+      {
+        actBadge: '제8장 결(結) · 08:00 AM',
+        meta: '제8장 결(結) // 08:00 AM · 세 가지 감각이 돌아온 아침',
+        bgClass: 'bg-gyeol',
+        title: '모두 돌아온 감각, 결핍이 가르쳐 준 것',
+        blocks: [
+          { type: 'narration', text: '오전 8시 정각. 신경 차단 효과가 완전히 해제되며 시력, 청력, 촉각 세 가지 감각이 모두 제자리로 돌아온다. 나뭇잎이 흔들리는 소리, 아침 햇살의 빛깔, 손끝에 닿는 따뜻한 머그컵의 온기가 한꺼번에 밀려온다.' },
+          { type: 'narration', text: '8시간 동안 매번 하나의 감각을 잃어가며 싸웠던 서하는, 온전해진 세상 앞에서 무엇을 가장 먼저 느낄까.' }
+        ],
+        choicesBySense: {
+          all: [
+            {
+              label: '곁에서 함께 버텨낸 동료 지안과 마주 보며 "서로의 빈 감각이 되어 주어 고마웠다"고 인사를 건넨다',
+              effects: { focus: 12, trust: 20, tool: '완전한 연대' },
+              reaction: '혼자서는 결코 열 수 없었던 문들을 함께 열었던 기억. 부족함을 채워 주는 타인의 존재가 가장 강력한 감각임을 깨달았다.',
+              memoirPart: '모든 감각이 돌아온 아침, 결핍의 순간마다 서로의 눈과 귀와 손이 되어 준 동료에게 진심 어린 감사를 전했다.'
+            },
+            {
+              label: '튜닝 포크를 가볍게 두드려 그 소리와 진동, 금속의 반짝임을 세 가지 감각으로 동시에 음미한다',
+              effects: { focus: 20, trust: 10, tool: '감각의 재발견' },
+              reaction: '당연하게 여겼던 빛과 소리와 감촉이 얼마나 경이로운 선물인지, 8시간의 결핍을 건넌 서하는 온몸으로 이해했다.',
+              memoirPart: '모든 감각이 돌아온 아침, 튜닝 포크의 빛과 소리와 진동을 동시에 느끼며 일상의 경이로움을 되새겼다.'
+            },
+            {
+              label: '오늘 겪은 감각 변환 생존 기록을 정리해, 감각 장애를 겪는 이들을 돕는 보조 기술 연구에 남기기로 결심한다',
+              effects: { focus: 16, trust: 16, tool: '감각 보조의 사명' },
+              reaction: '결핍을 직접 통과한 사람만이 만들 수 있는 따뜻한 기술. 서하의 새로운 목표가 아침 햇살 아래 선명해졌다.',
+              memoirPart: '모든 감각이 돌아온 아침, 결핍의 경험을 넘어 누군가의 감각을 이어 주는 기술을 만들겠다는 새로운 길을 택했다.'
+            }
+          ]
+        }
+      }
+    ];
+
+    const ENDINGS_DB = {
+      synergy_escape: {
+        id: 'synergy_escape',
+        number: '01',
+        title: '결말 ① · 서로의 빈 감각이 되어 건넌 어둠',
+        condition: '유대(동료 협동) 115 이상 달성',
+        theme: '“하나의 감각이 닫힐 때마다 우리를 지탱한 것은 남은 두 감각과 도구, 그리고 서로의 빈자리를 기꺼이 채워 준 동료의 손길이었습니다. 결핍은 고립이 아니라 연대의 시작이었습니다.”'
+      },
+      sensory_master: {
+        id: 'sensory_master',
+        number: '02',
+        title: '결말 ② · 결핍을 번역해 낸 감각의 설계자',
+        condition: '집중력 115 이상 달성',
+        theme: '“시력이 꺼지면 소리와 진동으로, 소리가 멎으면 빛과 파형으로 세상을 읽어 냈습니다. 하나의 문이 닫혀도 우리 안에는 다른 감각으로 길을 열어내는 놀라운 적응력이 살아 있습니다.”'
+      },
+      balanced_awakening: {
+        id: 'balanced_awakening',
+        number: '03',
+        title: '결말 ③ · 세 가지 감각이 다시 만난 아침',
+        condition: '집중력과 유대의 조화로운 탈출',
+        theme: '“당연하게 누리던 빛과 소리와 온기가 얼마나 소중한 선물인지, 8시간의 감각 차단은 그 사실을 온몸으로 일깨워 주었습니다. 결핍을 통과한 눈으로 바라본 세상은 이전보다 훨씬 선명했습니다.”'
+      },
+      dawn_survivor: {
+        id: 'dawn_survivor',
+        number: '04',
+        title: '결말 ④ · 침묵과 암전을 뚫고 나온 생존자',
+        condition: '8시간 감각 차단 서바이벌 완주',
+        theme: '“예고 없이 감각이 사라지는 공포 속에서도 끝까지 포기하지 않고 남은 감각과 도구로 문을 열었습니다. 한계를 마주하고도 멈추지 않은 발걸음이 결국 아침의 빛을 만났습니다.”'
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 3. 상태 관리 (1시간마다 랜덤 감각 차단 로직) & DOM 제어
+     * ==========================================================================
+     */
+    const STORAGE_KEY = 'blind_hour_endings_v1';
+
+    const state = {
+      actIndex: 0,
+      currentBlockedSense: 'sight', // 'sight' | 'hearing' | 'touch'
+      senseHistory: [],
+      focus: 60,
+      trust: 50,
+      tools: [],
+      memoirParts: [],
+      clueFound: false,
+      activeChoices: [],
+      phase: 'narrative',
+      isTyping: false,
+      typingTimer: null,
+      bootTimer: null,
+      unlockedEndings: []
+    };
+
+    const dom = {
+      bgStage: document.getElementById('bgStage'),
+      bootScreen: document.getElementById('bootScreen'),
+      bootProgress: document.getElementById('bootProgress'),
+      hudHeader: document.getElementById('hudHeader'),
+      hudActBadge: document.getElementById('hudActBadge'),
+      hudDeprivedBadge: document.getElementById('hudDeprivedBadge'),
+      pillSight: document.getElementById('pillSight'),
+      pillHearing: document.getElementById('pillHearing'),
+      pillTouch: document.getElementById('pillTouch'),
+      statFocus: document.getElementById('statFocus'),
+      titleScreen: document.getElementById('titleScreen'),
+      storyScreen: document.getElementById('storyScreen'),
+      sceneMeta: document.getElementById('sceneMeta'),
+      sceneTitle: document.getElementById('sceneTitle'),
+      sensoryAlertText: document.getElementById('sensoryAlertText'),
+      sensoryRemainText: document.getElementById('sensoryRemainText'),
+      sceneText: document.getElementById('sceneText'),
+      clueBadge: document.getElementById('clueBadge'),
+      skipHint: document.getElementById('skipHint'),
+      inventoryTags: document.getElementById('inventoryTags'),
+      choicesGrid: document.getElementById('choicesGrid'),
+      endingScreen: document.getElementById('endingScreen'),
+      endingBadge: document.getElementById('endingBadge'),
+      endingNewBadge: document.getElementById('endingNewBadge'),
+      endingStats: document.getElementById('endingStats'),
+      endingTitle: document.getElementById('endingTitle'),
+      endingMemoir: document.getElementById('endingMemoir'),
+      endingThemeMessage: document.getElementById('endingThemeMessage'),
+      collectionModal: document.getElementById('collectionModal'),
+      collectionGrid: document.getElementById('collectionGrid')
+    };
+
+    function loadEndings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.unlockedEndings = parsed;
+        }
+      } catch (e) {}
+      syncCollectionCounts();
+    }
+
+    function saveEnding(id) {
+      const isNew = !state.unlockedEndings.includes(id);
+      if (isNew) {
+        state.unlockedEndings.push(id);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.unlockedEndings));
+        } catch (e) {}
+      }
+      syncCollectionCounts();
+      return isNew;
+    }
+
+    function syncCollectionCounts() {
+      const label = `${state.unlockedEndings.length}/4`;
+      ['hudCollectionCount', 'titleCollectionCount', 'endCollectionCount', 'modalCollectionCount'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+    }
+
+    // 1시간마다 시력/청력/촉각 중 하나를 무작위로 선택 (직전 시간과 겹치지 않도록 우선 순환 후 완전 랜덤)
+    function pickRandomBlockedSense(prevSense) {
+      const all = ['sight', 'hearing', 'touch'];
+      const candidates = prevSense ? all.filter((s) => s !== prevSense) : all;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function applySensoryStateToUI(blockedKey) {
+      document.body.classList.remove('deprived-sight', 'deprived-hearing', 'deprived-touch');
+      AudioFX.hearingBlocked = false;
+
+      if (!blockedKey) {
+        dom.hudDeprivedBadge.textContent = '✨ 전 감각 복원 완료';
+        dom.hudDeprivedBadge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/50';
+      } else {
+        const meta = SENSE_META[blockedKey];
+        document.body.classList.add(`deprived-${blockedKey}`);
+        if (blockedKey === 'hearing') AudioFX.hearingBlocked = true;
+
+        dom.hudDeprivedBadge.textContent = meta.blockedBadge;
+        dom.hudDeprivedBadge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/50';
+        dom.sensoryAlertText.textContent = meta.alertMsg;
+        dom.sensoryRemainText.textContent = meta.remainMsg;
+      }
+
+      const pills = [
+        { el: dom.pillSight, key: 'sight', label: '👁️ 시력' },
+        { el: dom.pillHearing, key: 'hearing', label: '👂 청력' },
+        { el: dom.pillTouch, key: 'touch', label: '✋ 촉각' }
+      ];
+      pills.forEach(({ el, key, label }) => {
+        if (blockedKey === key) {
+          el.textContent = `${label} OFF`;
+          el.className = 'px-2 py-0.5 rounded bg-rose-950/80 text-rose-300 border border-rose-500/50 line-through opacity-80';
+        } else {
+          el.textContent = `${label} ON`;
+          el.className = 'px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-emerald-400/30';
+        }
+      });
+    }
+
+    // 부팅 시퀀스
+    function startBoot() {
+      let progress = 0;
+      dom.bootScreen.classList.remove('hidden');
+      dom.titleScreen.classList.add('hidden');
+      dom.hudHeader.classList.add('hidden');
+      dom.storyScreen.classList.add('hidden');
+      dom.endingScreen.classList.add('hidden');
+      dom.bgStage.className = 'bg-stage bg-boot';
+
+      clearInterval(state.bootTimer);
+      state.bootTimer = setInterval(() => {
+        progress += 20;
+        dom.bootProgress.style.width = `${Math.min(100, progress)}%`;
+        AudioFX.play(480 + progress * 2.5, 0.05, 'sine', 0.02);
+        if (progress >= 100) finishBoot();
+      }, 200);
+    }
+
+    function finishBoot() {
+      clearInterval(state.bootTimer);
+      dom.bootScreen.classList.add('hidden');
+      dom.titleScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gi';
+      AudioFX.play(660, 0.12, 'sine', 0.035);
+    }
+
+    function startGame() {
+      state.actIndex = 0;
+      state.currentBlockedSense = null;
+      state.senseHistory = [];
+      state.focus = 60;
+      state.trust = 50;
+      state.tools = [];
+      state.memoirParts = [];
+      state.phase = 'narrative';
+
+      dom.titleScreen.classList.add('hidden');
+      dom.endingScreen.classList.add('hidden');
+      dom.hudHeader.classList.remove('hidden');
+      dom.storyScreen.classList.remove('hidden');
+
+      AudioFX.select();
+      updateHud();
+      loadAct(0);
+    }
+
+    function updateHud() {
+      dom.statFocus.textContent = state.focus;
+      dom.inventoryTags.textContent = state.tools.length > 0
+        ? state.tools.join(' · ')
+        : '아직 확보한 생존 도구가 없습니다.';
+    }
+
+    function clearTyping() {
+      if (state.typingTimer) {
+        clearInterval(state.typingTimer);
+        state.typingTimer = null;
+      }
+      state.isTyping = false;
+      dom.skipHint.classList.add('hidden');
+    }
+
+    function formatClueMarkup(text) {
+      return text.replace(/\{\{(.+?)\}\}/g, (_, word) => {
+        return `<span class="clue-word ${state.clueFound ? 'found' : ''}" onclick="discoverClue(event)" title="클릭하여 도구 활용 해금">${word}</span>`;
+      });
+    }
+
+    function buildBlockNode(block) {
+      const wrap = document.createElement('div');
+      if (block.type === 'dialogue') {
+        wrap.className = 'dialogue-box rounded-r-xl px-3.5 py-2.5';
+        const sp = document.createElement('div');
+        sp.className = 'font-sans text-[11px] font-bold text-sky-300 mb-0.5';
+        sp.textContent = block.speaker;
+        wrap.appendChild(sp);
+      } else {
+        wrap.className = 'text-slate-200';
+      }
+      const p = document.createElement('p');
+      wrap.appendChild(p);
+      return { wrap, p };
+    }
+
+    function loadAct(index) {
+      clearTyping();
+      const act = STORY_ACTS[index];
+      state.actIndex = index;
+      state.phase = 'narrative';
+      state.clueFound = false;
+
+      const isFinalAct = index === STORY_ACTS.length - 1;
+      let blocked = null;
+      if (!isFinalAct) {
+        blocked = pickRandomBlockedSense(state.currentBlockedSense);
+        state.currentBlockedSense = blocked;
+        state.senseHistory.push(SENSE_META[blocked].name);
+      } else {
+        state.currentBlockedSense = null;
+      }
+
+      applySensoryStateToUI(blocked);
+      if (blocked) AudioFX.senseShift();
+
+      dom.bgStage.className = `bg-stage ${act.bgClass}`;
+      dom.hudActBadge.textContent = act.actBadge;
+      dom.sceneMeta.textContent = act.meta;
+      dom.sceneTitle.textContent = act.title;
+      dom.sceneText.innerHTML = '';
+      dom.choicesGrid.innerHTML = '';
+      dom.skipHint.classList.remove('hidden');
+
+      if (act.clue) dom.clueBadge.classList.remove('hidden');
+      else dom.clueBadge.classList.add('hidden');
+
+      // 차단된 감각 전용 묘사 블록을 본문 맨 앞에 결합
+      const sceneBlocks = [];
+      if (!isFinalAct && act.sensoryIntro && act.sensoryIntro[blocked]) {
+        sceneBlocks.push({ type: 'narration', text: act.sensoryIntro[blocked] });
+      }
+      sceneBlocks.push(...act.blocks);
+
+      const choicesPool = isFinalAct
+        ? act.choicesBySense.all
+        : act.choicesBySense[blocked];
+      state.activeChoices = [...choicesPool];
+      state._currentBlocks = sceneBlocks;
+
+      if (isFinalAct) {
+        dom.sensoryAlertText.textContent = '신경 차단 프로토콜 완전 종료! 시력·청력·촉각이 모두 제자리로 돌아왔습니다.';
+        dom.sensoryRemainText.textContent = '전 감각 활성화 (100%)';
+      }
+
+      let blockIdx = 0;
+      let charIdx = 0;
+      let current = buildBlockNode(sceneBlocks[0]);
+      current.p.classList.add('typing-caret');
+      dom.sceneText.appendChild(current.wrap);
+
+      state.isTyping = true;
+      state.typingTimer = setInterval(() => {
+        const blk = sceneBlocks[blockIdx];
+        const plain = blk.text.replace(/\{\{|\}\}/g, '');
+        if (charIdx < plain.length) {
+          current.p.textContent += plain[charIdx];
+          charIdx++;
+        } else {
+          current.p.classList.remove('typing-caret');
+          current.p.innerHTML = formatClueMarkup(blk.text);
+          blockIdx++;
+          charIdx = 0;
+          if (blockIdx < sceneBlocks.length) {
+            current = buildBlockNode(sceneBlocks[blockIdx]);
+            current.p.classList.add('typing-caret');
+            dom.sceneText.appendChild(current.wrap);
+          } else {
+            clearTyping();
+            renderChoices(state.activeChoices);
+          }
+        }
+      }, 12);
+    }
+
+    function handleCardClick(event) {
+      if (event && event.target && event.target.classList.contains('clue-word')) return;
+      if (state.isTyping) {
+        const blocks = state._currentBlocks || [];
+        clearTyping();
+        dom.sceneText.innerHTML = '';
+        blocks.forEach((blk) => {
+          const { wrap, p } = buildBlockNode(blk);
+          wrap.classList.add('anim-up');
+          p.innerHTML = formatClueMarkup(blk.text);
+          dom.sceneText.appendChild(wrap);
+        });
+        renderChoices(state.activeChoices);
+      } else if (state.phase === 'reaction') {
+        advanceNextStep();
+      }
+    }
+
+    function discoverClue(event) {
+      if (event) event.stopPropagation();
+      const act = STORY_ACTS[state.actIndex];
+      if (!act || !act.clue || state.phase !== 'narrative') return;
+
+      if (state.isTyping) {
+        handleCardClick(null);
+      }
+      if (state.clueFound) return;
+
+      state.clueFound = true;
+      AudioFX.play(784, 0.14, 'triangle', 0.045, 0);
+      AudioFX.play(1046.5, 0.2, 'sine', 0.04, 0.06);
+
+      document.querySelectorAll('.clue-word').forEach((el) => el.classList.add('found'));
+
+      const clueBox = document.createElement('div');
+      clueBox.className = 'anim-up reaction-box rounded-r-xl px-3.5 py-2.5 text-purple-100 text-xs sm:text-[14px] leading-relaxed';
+      clueBox.innerHTML = `
+        <div class="font-mono text-[10.5px] font-bold text-purple-300 mb-0.5">✦ 생존 도구 발견 // 특수 행동 해금</div>
+        <p>${act.clue.monologue}</p>
+      `;
+      dom.sceneText.appendChild(clueBox);
+      dom.sceneText.scrollTop = dom.sceneText.scrollHeight;
+
+      state.activeChoices = [...state.activeChoices, act.clue.choice];
+      renderChoices(state.activeChoices);
+    }
+
+    function renderChoices(choices) {
+      const isFour = choices.length >= 4;
+      const isTwo = choices.length === 2;
+      dom.choicesGrid.className = isFour
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 flex-shrink-0'
+        : isTwo
+          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 flex-shrink-0'
+          : 'grid grid-cols-1 sm:grid-cols-3 gap-2 flex-shrink-0';
+      dom.choicesGrid.innerHTML = '';
+
+      choices.forEach((choice, idx) => {
+        const isClueChoice = choice.label.startsWith('[도구 활용]');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isClueChoice
+          ? 'anim-up text-left glass-card border-purple-400/70 bg-purple-950/35 hover:bg-purple-900/50 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5 transition'
+          : 'anim-up text-left glass-card hover:border-purple-300/60 hover:bg-slate-800/90 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5 transition';
+
+        btn.innerHTML = `
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-md ${isClueChoice ? 'bg-purple-500 text-white' : 'bg-purple-500/20 border border-purple-400/40 text-purple-300'} font-mono text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <span class="text-xs sm:text-[13px] font-bold ${isClueChoice ? 'text-purple-100' : 'text-white'} leading-snug">
+              ${choice.label}
+            </span>
+          </div>
+          <div class="pt-1 border-t border-slate-700/50 font-mono text-[10px] ${isClueChoice ? 'text-purple-300' : 'text-slate-400'}">
+            집중 +${choice.effects.focus} · 유대 +${choice.effects.trust} · 확보: ${choice.effects.tool}
+          </div>
+        `;
+        btn.onclick = () => chooseOption(choice);
+        dom.choicesGrid.appendChild(btn);
+      });
+    }
+
+    function chooseOption(choice) {
+      AudioFX.select();
+      state.focus = Math.min(180, state.focus + choice.effects.focus);
+      state.trust = Math.min(180, state.trust + choice.effects.trust);
+      state.tools.push(choice.effects.tool);
+      state.memoirParts.push(choice.memoirPart);
+      updateHud();
+
+      state.phase = 'reaction';
+      dom.clueBadge.classList.add('hidden');
+      const reactionEl = document.createElement('div');
+      reactionEl.className = 'anim-up reaction-box rounded-r-xl px-3.5 py-2.5 text-amber-100 text-xs sm:text-[14.5px] leading-relaxed';
+      reactionEl.innerHTML = `
+        <div class="font-mono text-[10.5px] font-bold text-purple-300 mb-0.5">✦ 감각 돌파 결과</div>
+        <p>${choice.reaction}</p>
+      `;
+      dom.sceneText.appendChild(reactionEl);
+      dom.sceneText.scrollTop = dom.sceneText.scrollHeight;
+
+      const isLastAct = state.actIndex + 1 >= STORY_ACTS.length;
+      const nextLabel = isLastAct
+        ? '08:00 모든 감각 복원과 탈출 결말 확인하기 →'
+        : `다음 1시간으로 (${STORY_ACTS[state.actIndex + 1].actBadge} · 랜덤 감각 차단) →`;
+
+      dom.choicesGrid.className = 'grid grid-cols-1 flex-shrink-0';
+      dom.choicesGrid.innerHTML = `
+        <button id="btnNextStep" type="button" onclick="advanceNextStep()"
+          class="anim-up w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-purple-500 to-sky-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg transition">
+          ${nextLabel}
+        </button>
+      `;
+    }
+
+    function advanceNextStep() {
+      if (state.actIndex + 1 < STORY_ACTS.length) {
+        loadAct(state.actIndex + 1);
+      } else {
+        showEnding();
+      }
+    }
+
+    function showEnding() {
+      clearTyping();
+      applySensoryStateToUI(null);
+      dom.storyScreen.classList.add('hidden');
+      dom.endingScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gyeol';
+      AudioFX.ending();
+
+      dom.hudActBadge.textContent = '08:00 · ESCAPE COMPLETE';
+      dom.endingStats.textContent = `집중 ${state.focus} · 유대 ${state.trust} · 차단 순서 [${state.senseHistory.join('→')}]`;
+
+      let endingObj = ENDINGS_DB.dawn_survivor;
+      if (state.trust >= 115 && state.trust >= state.focus) {
+        endingObj = ENDINGS_DB.synergy_escape;
+      } else if (state.focus >= 115) {
+        endingObj = ENDINGS_DB.sensory_master;
+      } else if (state.trust >= 95 && state.focus >= 95) {
+        endingObj = ENDINGS_DB.balanced_awakening;
+      }
+
+      const isNew = saveEnding(endingObj.id);
+      dom.endingBadge.textContent = `ENDING ${endingObj.number} // BLIND HOUR`;
+      if (isNew) dom.endingNewBadge.classList.remove('hidden');
+      else dom.endingNewBadge.classList.add('hidden');
+
+      dom.endingTitle.textContent = endingObj.title;
+      dom.endingThemeMessage.textContent = endingObj.theme;
+
+      const wovenMemoir =
+        `1시간마다 [${state.senseHistory.join(' → ')}] 순으로 감각이 차단되던 8시간의 사투 속에서 나는 ${state.memoirParts.join(' ')} ` +
+        `오전 8시 정각, 세 가지 감각이 모두 돌아온 아침 햇살 아래서 결핍이 오히려 우리를 더 깊게 연결했음을 깨달았다.`;
+
+      dom.endingMemoir.textContent = wovenMemoir;
+    }
+
+    function openCollection() {
+      const keys = ['synergy_escape', 'sensory_master', 'balanced_awakening', 'dawn_survivor'];
+      dom.collectionGrid.innerHTML = keys.map((k) => {
+        const item = ENDINGS_DB[k];
+        const unlocked = state.unlockedEndings.includes(k);
+        if (unlocked) {
+          return `
+            <div class="bg-slate-900/90 border border-purple-400/40 rounded-2xl p-3.5 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between font-mono text-[11px] text-purple-300 mb-1">
+                  <span>ENDING ${item.number}</span>
+                  <span class="text-emerald-400 font-bold">✓ 달성</span>
+                </div>
+                <h4 class="font-serif text-sm font-bold text-white mb-1">${item.title}</h4>
+                <p class="font-serif text-xs text-slate-300 leading-relaxed">${item.theme}</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-800 font-mono text-[10.5px] text-slate-400">
+                달성 조건: ${item.condition}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between gap-2 opacity-75">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] text-slate-500 mb-1">
+                <span>ENDING ${item.number}</span>
+                <span>🔒 미해금</span>
+              </div>
+              <h4 class="font-serif text-sm font-bold text-slate-400 mb-1">결말 ${item.number} · ???</h4>
+              <p class="text-xs text-slate-500">아직 도달하지 못한 감각 생존의 결말입니다.</p>
+            </div>
+            <div class="pt-1.5 border-t border-slate-800 font-mono text-[10.5px] text-purple-300/80">
+              힌트: ${item.condition}
+            </div>
+          </div>
+        `;
+      }).join('');
+      dom.collectionModal.classList.remove('hidden');
+    }
+
+    // 버튼 이벤트 바인딩
+    document.getElementById('btnStart').addEventListener('click', startGame);
+    document.getElementById('btnPlayAgain').addEventListener('click', startGame);
+    document.getElementById('btnQuickRestart').addEventListener('click', startGame);
+    document.getElementById('btnCollection').addEventListener('click', openCollection);
+    document.getElementById('btnTitleCollection').addEventListener('click', openCollection);
+    document.getElementById('btnEndCollection').addEventListener('click', openCollection);
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      dom.collectionModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnToTitle').addEventListener('click', () => {
+      clearTyping();
+      applySensoryStateToUI(null);
+      dom.endingScreen.classList.add('hidden');
+      dom.hudHeader.classList.add('hidden');
+      dom.storyScreen.classList.add('hidden');
+      dom.titleScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gi';
+    });
+
+    document.getElementById('btnMute').addEventListener('click', (e) => {
+      AudioFX.muted = !AudioFX.muted;
+      e.currentTarget.textContent = AudioFX.muted ? '🔇' : '🔊';
+    });
+
+    // 키보드 단축키
+    window.addEventListener('keydown', (e) => {
+      if (!dom.collectionModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') dom.collectionModal.classList.add('hidden');
+        return;
+      }
+
+      if (!dom.bootScreen.classList.contains('hidden')) {
+        if ([' ', 'Enter', 'Escape'].includes(e.key)) {
+          e.preventDefault();
+          finishBoot();
+        }
+        return;
+      }
+
+      if (!dom.storyScreen.classList.contains('hidden')) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          handleCardClick(null);
+        } else if (['1', '2', '3', '4'].includes(e.key) && !state.isTyping && state.phase === 'narrative') {
+          const buttons = dom.choicesGrid.querySelectorAll('button');
+          const idx = Number(e.key) - 1;
+          if (buttons[idx]) {
+            e.preventDefault();
+            buttons[idx].click();
+          }
+        }
+      }
+    });
+
+    // 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      loadEndings();
+      startBoot();
+    });
+  </script>
+</body>
+</html>
