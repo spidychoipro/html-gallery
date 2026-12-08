@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>00:00:00 — 24시간의 오프라인</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Black Han Sans, Noto Sans KR, Noto Serif KR, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Black Han Sans"', 'sans-serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #060a14;
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      word-break: keep-all;
+    }
+
+    /* 막별 분위기 배경 전환 */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      transition: background 0.85s ease;
+    }
+    .bg-boot {
+      background: radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.14), transparent 55%),
+                  linear-gradient(160deg, #050811 0%, #0d1322 100%);
+    }
+    .bg-gi {
+      background: radial-gradient(circle at 75% 20%, rgba(244, 63, 94, 0.16), transparent 50%),
+                  linear-gradient(155deg, #070b15 0%, #121a2d 55%, #070b14 100%);
+    }
+    .bg-seung {
+      background: radial-gradient(circle at 22% 24%, rgba(251, 191, 36, 0.16), transparent 50%),
+                  linear-gradient(155deg, #111625 0%, #1f273b 55%, #0f1422 100%);
+    }
+    .bg-jeon {
+      background: radial-gradient(circle at 80% 75%, rgba(52, 211, 153, 0.16), transparent 50%),
+                  linear-gradient(155deg, #0a1924 0%, #132c3a 55%, #08151d 100%);
+    }
+    .bg-gyeol {
+      background: radial-gradient(circle at 50% 20%, rgba(251, 146, 60, 0.2), transparent 54%),
+                  linear-gradient(160deg, #141022 0%, #231b38 55%, #0d0a16 100%);
+    }
+
+    .subtle-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+    }
+
+    /* 다크 네이비/슬레이트 유리질 카드 UI */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .reaction-box {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14) 0%, rgba(15, 23, 42, 0.72) 100%);
+      border-left: 3px solid #fbbf24;
+    }
+
+    .dialogue-box {
+      background: rgba(15, 23, 42, 0.72);
+      border-left: 3px solid #38bdf8;
+    }
+
+    .clue-word {
+      display: inline-block;
+      color: #fde68a;
+      font-weight: 700;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.15);
+      border-bottom: 1.5px dashed #fbbf24;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .clue-word:hover {
+      background: rgba(251, 191, 36, 0.28);
+      color: #fffbeb;
+    }
+    .clue-word.found {
+      background: rgba(52, 211, 153, 0.18);
+      border-bottom: 1.5px solid #34d399;
+      color: #a7f3d0;
+    }
+
+    .theme-card {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.16) 0%, rgba(244, 63, 94, 0.1) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 10px 28px -8px rgba(251, 191, 36, 0.18);
+    }
+
+    .typing-caret::after {
+      content: '▋';
+      color: #fbbf24;
+      margin-left: 3px;
+      animation: blink 0.85s infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up {
+      animation: fadeUp 0.24s ease forwards;
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 4px; }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 배경 레이어 -->
+  <div id="bgStage" class="bg-stage bg-boot"></div>
+  <div class="subtle-grid"></div>
+
+  <!-- 1. 짧은 부팅 스플래시 (클릭 또는 Space/Enter 스킵) -->
+  <section id="bootScreen" onclick="finishBoot()"
+    class="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6 cursor-pointer select-none">
+    <div class="max-w-md w-full glass-card rounded-3xl p-6 sm:p-7 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 font-mono text-xs text-rose-300">
+        <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+        <span id="bootClock">23:59:55 // PACKET LOSS</span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl tracking-wide text-white">
+        00:00:00 — 24시간의 오프라인
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        전 세계 모든 네트워크 신호가 끊어지기 5초 전...
+      </p>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="bootProgress" class="h-full bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+      </div>
+      <div class="font-mono text-[11px] text-slate-400">
+        클릭 또는 SPACE / ENTER 로 바로 시작
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 단일 뷰포트 컨테이너 -->
+  <div class="relative z-10 h-[100dvh] max-w-4xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between gap-2.5 overflow-hidden">
+    <!-- 상단 HUD 바 -->
+    <header id="hudHeader" class="hidden glass-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <span id="hudActBadge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/35">
+          제1장 기(起) · 00:12 AM
+        </span>
+        <span id="hudNetStatus" class="hidden sm:inline font-mono text-[11px] text-rose-400 font-semibold">
+          ● NO SIGNAL
+        </span>
+      </div>
+
+      <!-- 상태 지표 (침착 · 온기 · 현금) -->
+      <div class="flex items-center gap-3 font-mono text-xs">
+        <div><span class="text-slate-400">침착</span> <span id="statCalm" class="text-sky-300 font-bold">50</span></div>
+        <div><span class="text-slate-400">온기</span> <span id="statBond" class="text-emerald-300 font-bold">50</span></div>
+        <div><span class="text-slate-400">현금</span> <span id="statCash" class="text-amber-300 font-bold">₩20,000</span></div>
+      </div>
+
+      <!-- 유틸리티 버튼 (도감 / 음소거 / 초기화) -->
+      <div class="flex items-center gap-1.5">
+        <button id="btnCollection" type="button" title="엔딩 도감"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-amber-400/30 font-mono text-xs text-amber-200 transition">
+          📘 <span id="hudCollectionCount">0/4</span>
+        </button>
+        <button id="btnMute" type="button" title="사운드 켜기/끄기"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs transition">
+          🔊
+        </button>
+        <button id="btnQuickRestart" type="button" title="처음부터 다시하기"
+          class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">
+          ↺
+        </button>
+      </div>
+    </header>
+
+    <!-- 타이틀 화면 -->
+    <section id="titleScreen" class="hidden my-auto glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 text-rose-200 font-mono text-xs">
+        <span>00:00 → 24:00</span>
+        <span>·</span>
+        <span>기·승·전·결 8장면 인터랙티브 소설</span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl text-white tracking-wide leading-tight">
+        00:00:00 — <span class="text-amber-300">24시간의 오프라인</span>
+      </h1>
+
+      <p class="font-serif text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+        “만약 오늘 밤 12시부터 24시간 동안 전 세계 인터넷이 다 끊긴다면?”<br />
+        자정의 단절 속 자취방을 나선 주인공 <strong>서진</strong>이 낯선 행인, 역무원, 이웃을 거쳐<br class="hidden sm:inline" />
+        홀로 계신 아버지께 닿기까지의 8장면 여정. 본문 속 <span class="text-amber-200 underline decoration-dashed">빛나는 단서</span>를 눌러 숨겨진 선택을 해금하세요.
+      </p>
+
+      <!-- 기승전결 4막 안내 카드 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl mx-auto text-left">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-rose-300 font-bold">기(起) · 1~2장</div>
+          <div class="text-xs font-bold text-white mt-0.5">00:12 ~ 02:40</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">단절의 자정과 소문</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-amber-300 font-bold">승(承) · 3~4장</div>
+          <div class="text-xs font-bold text-white mt-0.5">08:30 ~ 11:15</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">마비된 도시와 지도</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-emerald-300 font-bold">전(轉) · 5~6장</div>
+          <div class="text-xs font-bold text-white mt-0.5">14:20 ~ 17:50</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">발로 뛴 연대와 위기</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="font-mono text-[11px] text-orange-300 font-bold">결(結) · 7~8장</div>
+          <div class="text-xs font-bold text-white mt-0.5">21:10 ~ 24:00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">촛불과 다시 켜진 빛</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2.5 pt-1 flex-wrap">
+        <button id="btnStart" type="button"
+          class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-orange-500/20 hover:brightness-110 transition">
+          ▶ 00:00 서진의 24시간 시작하기
+        </button>
+        <button id="btnTitleCollection" type="button"
+          class="px-4 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-amber-400/35 text-amber-200 font-bold text-xs sm:text-sm transition">
+          📘 결말 도감 (<span id="titleCollectionCount" class="font-mono">0/4</span>)
+        </button>
+      </div>
+
+      <p class="font-mono text-[11px] text-slate-400">
+        단축키: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">Space</kbd> 즉시 출력 / 다음 장면 ·
+        <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">1~4</kbd> 선택 · 본문 <span class="text-amber-300">금빛 단서</span> 클릭 시 숨은 선택지 해금
+      </p>
+    </section>
+
+    <!-- 스토리 진행 화면 -->
+    <main id="storyScreen" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-2.5">
+      <!-- 서사 카드 -->
+      <div id="narrativeCard" onclick="handleCardClick(event)"
+        class="glass-card rounded-3xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col justify-between cursor-pointer hover:border-slate-500/40 transition">
+        <div class="min-h-0 flex flex-col">
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700/60 flex-shrink-0">
+            <div>
+              <div id="sceneMeta" class="font-mono text-[11px] text-amber-300 font-semibold"></div>
+              <h2 id="sceneTitle" class="font-serif text-lg sm:text-2xl font-bold text-white mt-0.5"></h2>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span id="clueBadge" class="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] text-amber-200 bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-400/35">
+                ✦ 본문 단서 탐색 가능
+              </span>
+              <span id="skipHint" class="font-mono text-[11px] text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/60">
+                클릭 / SPACE 스킵
+              </span>
+            </div>
+          </div>
+
+          <div id="sceneText" class="font-serif space-y-3 text-sm sm:text-[15.5px] leading-[1.85] text-slate-200 overflow-y-auto thin-scroll pr-1"></div>
+        </div>
+
+        <!-- 하단 선택 기록 태그 -->
+        <div class="pt-2.5 mt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 flex-wrap font-mono text-[11px] text-slate-400 flex-shrink-0">
+          <span class="text-amber-300/90">[서진의 발자취]</span>
+          <span id="trailTags" class="text-slate-500">아직 선택된 기록이 없습니다.</span>
+        </div>
+      </div>
+
+      <!-- 하단 선택지 컨테이너 -->
+      <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-shrink-0"></div>
+    </main>
+
+    <!-- 결말 화면 -->
+    <section id="endingScreen" class="hidden my-auto glass-card rounded-3xl p-4 sm:p-6 space-y-3 max-h-[88dvh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span id="endingBadge" class="px-3 py-1 rounded-full font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
+            결(結) · 24:00 ONLINE RESTORED
+          </span>
+          <span id="endingNewBadge" class="hidden px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amber-300 text-slate-950">
+            NEW ENDING
+          </span>
+        </div>
+        <span id="endingStats" class="font-mono text-xs text-slate-300"></span>
+      </div>
+
+      <h2 id="endingTitle" class="font-serif text-xl sm:text-2xl font-bold text-white"></h2>
+
+      <!-- 1인칭 회고 산문 ('오늘의 24시간 기록') -->
+      <div class="bg-slate-950/65 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+        <div class="font-mono text-[11px] text-sky-300/90 font-semibold">
+          📜 오늘의 24시간 기록 — 서진의 완결된 회고록 (8장면)
+        </div>
+        <p id="endingMemoir" class="font-serif text-xs sm:text-[14px] text-slate-200 leading-[1.85]"></p>
+      </div>
+
+      <!-- 작품 핵심 주제 메시지 카드 -->
+      <div class="theme-card rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+        <div class="font-mono text-[11px] font-bold text-amber-300">
+          ✦ 24시간의 침묵이 남긴 문장
+        </div>
+        <p id="endingThemeMessage" class="font-serif text-xs sm:text-[14px] text-amber-50 leading-relaxed font-medium"></p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+        <button id="btnEndCollection" type="button"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/35 text-xs font-bold text-amber-200 transition">
+          📘 결말 도감 (<span id="endCollectionCount" class="font-mono">1/4</span>)
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnToTitle" type="button"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+            타이틀 화면
+          </button>
+          <button id="btnPlayAgain" type="button"
+            class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow-md transition">
+            🔄 다른 선택으로 다시 겪기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 푸터 -->
+    <footer class="text-center font-mono text-[10px] text-slate-500 flex-shrink-0">
+      00:00:00 — 24시간의 오프라인 · 기(起) · 승(承) · 전(轉) · 결(結) 8장면 완결판
+    </footer>
+  </div>
+
+  <!-- 결말 도감 모달 -->
+  <div id="collectionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-2xl w-full p-5 max-h-[84dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
+        <div>
+          <span class="font-mono text-[11px] text-amber-300">ARCHIVE // 24H OFFLINE ENDINGS</span>
+          <h3 class="text-lg font-bold text-white">24시간의 기록 도감 (<span id="modalCollectionCount" class="text-amber-300">0/4</span>)</h3>
+        </div>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="collectionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto thin-scroll pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 1. Web Audio API 사운드 효과 (가벼운 비프/선택/결말 효과음)
+     * ==========================================================================
+     */
+    const AudioFX = {
+      ctx: null,
+      muted: false,
+
+      play(freq = 520, duration = 0.08, type = 'sine', gainVal = 0.04, delay = 0) {
+        if (this.muted) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.015);
+        } catch (e) {}
+      },
+
+      select() {
+        this.play(587.33, 0.08, 'triangle', 0.04, 0);
+        this.play(880, 0.12, 'sine', 0.035, 0.05);
+      },
+
+      ending() {
+        this.play(523.25, 0.16, 'sine', 0.04, 0);
+        this.play(659.25, 0.16, 'sine', 0.04, 0.09);
+        this.play(783.99, 0.28, 'sine', 0.045, 0.18);
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 2. 기·승·전·결 8장면 서사 데이터 (주인공 '서진'의 24시간 풀 스토리)
+     * ==========================================================================
+     */
+    const STORY_ACTS = [
+      {
+        actBadge: '제1장 기(起) · 00:12 AM',
+        meta: '제1장 기(起) // 00:12 AM · 자취방 책상 앞',
+        bgClass: 'bg-gi',
+        title: '5G와 와이파이가 동시에 사라진 자정',
+        blocks: [
+          { type: 'narration', text: '밤 12시 00분. 작업하던 노트북의 클라우드 동기화가 붉은 경고등과 함께 멈추고, 스마트폰 상단의 5G 표시가 "서비스 안 됨"으로 바뀐다. 공유기 전원선을 뽑았다 꽂아 보아도 불빛은 붉게 점멸할 뿐이다.' },
+          { type: 'narration', text: '창밖을 내다보니 대로변의 거대한 디지털 전광판들이 일제히 암전되어 있다. 그때 책상 구석에 놓인 {{구형 FM 휴대용 라디오}}가 시야에 들어온다.' }
+        ],
+        clue: {
+          monologue: '작년 재난 대비 키트를 정리하며 건전지를 넣어 둔 작은 트랜지스터 라디오다. 인터넷과 달리 전파 수신만 살아 있다면 무슨 일이 벌어졌는지 알 수 있다.',
+          choice: {
+            label: '[단서 행동] 구형 FM 라디오의 주파수를 돌려 긴급 재난 방송의 정확한 원인을 확인한다',
+            effects: { calm: 14, bond: 4, cash: 0 },
+            tag: '라디오 주파수 포착',
+            reaction: '지지직거리는 잡음 너머로 아나운서의 긴박한 목소리가 흘러나왔다. "태양 플레어 여파로 전 세계 위성과 해저 광케이블 라우터가 일시 셧다운되었습니다. 복구까지 약 24시간이 소요될 전망입니다." 막연한 공포가 명확한 시간표로 바뀌었다.',
+            memoirPart: '자정의 정전 속에서 구형 라디오 주파수를 맞춰 24시간 뒤 복구된다는 사실을 가장 먼저 확인했고,'
+          }
+        },
+        choices: [
+          {
+            label: '지갑 속 현금을 챙기고, 1층 편의점으로 내려가 생수와 건전지를 빠르게 확보한다',
+            effects: { calm: 10, bond: 0, cash: -10000 },
+            tag: '현금 물자 확보',
+            reaction: '서진은 지폐 몇 장을 꺼내 카드 단말기가 먹통이 된 편의점에서 생수와 건전지를 챙겼다. 내일 아침 아버지께 향할 채비를 마음속으로 정리했다.',
+            memoirPart: '자정의 먹통이 된 결제창 앞에서 현금으로 생수와 건전지를 챙겨 내일을 대비했고,'
+          },
+          {
+            label: '복도로 나가 놀란 이웃들과 상황을 공유하며 확인된 사실만 차분히 정리한다',
+            effects: { calm: 4, bond: 14, cash: 0 },
+            tag: '이웃과 사실 공유',
+            reaction: '현관 앞에 모인 이웃들과 이야기를 나누자 근거 없는 전쟁·해킹 소문 대신 "통신망 전면 장애"라는 사실만 남았다. 불안했던 숨이 조금 고르게 돌아왔다.',
+            memoirPart: '불안이 번지던 자정의 복도에서 이웃들과 마주 서서 헛소문 대신 차분한 안부를 나누었으며,'
+          },
+          {
+            label: '내일 아침 일찍 출발하기 위해 스마트폰 전원을 끄고 배터리를 아껴 둔다',
+            effects: { calm: 8, bond: 2, cash: 0 },
+            tag: '배터리 보존',
+            reaction: '서진은 의미 없이 화면을 새로고침하던 손을 멈추고 전원을 껐다. 어두워진 방 안, 시계 초침 소리만이 밤의 정적을 채웠다.',
+            memoirPart: '깜빡이는 화면을 내려놓고 어둠 속에서 내일 걸어갈 길을 조용히 가늠한 뒤,'
+          }
+        ]
+      },
+      {
+        actBadge: '제2장 기(起) · 02:40 AM',
+        meta: '제2장 기(起) // 02:40 AM · 소문이 번지는 새벽 골목',
+        bgClass: 'bg-gi',
+        title: '어둠 속에서 증폭되는 공포와 편지 한 통',
+        blocks: [
+          { type: 'narration', text: '새벽 2시 40분. 인터넷이 끊긴 지 세 시간이 지나자 정보의 공백을 헛소문이 채우기 시작한다. 골목 아래에서는 "내일 아침부터 은행 예금까지 전부 사라진다"며 웅성거리는 소리가 들려온다.' },
+          { type: 'dialogue', speaker: '옆집 대학생 민수', text: '"형, 진짜 큰일 난 거 아니에요? 친구들이랑 연락이 하나도 안 되니까 숨이 막혀요. 밖에서 누가 발전기 터진다는 소리까지 하던데요."' },
+          { type: 'narration', text: '서진의 책상 서랍 위에는 지난 명절 아버지가 직접 적어 주신 {{손글씨 집 주소 메모지}}가 놓여 있다.' }
+        ],
+        clue: {
+          monologue: '평소엔 내비게이션 즐겨찾기만 눌러 찾아가던 아버지 댁의 옛 지번 주소와 버스 환승 경로가 아버지의 투박한 글씨로 적혀 있다.',
+          choice: {
+            label: '[단서 행동] 아버지의 손글씨 메모지를 지갑 안쪽에 접어 넣고 민수에게도 확인된 소식을 전해 안심시킨다',
+            effects: { calm: 10, bond: 12, cash: 0 },
+            tag: '아버지의 주소 메모',
+            reaction: '손끝에 닿는 종이의 감촉이 든든했다. 서진은 겁에 질린 민수에게 확인된 상황을 차분히 설명해 주었고, 민수 역시 고개를 끄덕이며 숨을 돌렸다.',
+            memoirPart: '아버지의 손글씨 주소 메모를 품에 넣고 겁먹은 이웃 동생을 다독이며 새벽을 건넜으며,'
+          }
+        },
+        choices: [
+          {
+            label: '민수에게 과장된 소문에 흔들리지 말라고 조언한 뒤, 새벽 공기를 마시며 출발 동선을 점검한다',
+            effects: { calm: 10, bond: 6, cash: 0 },
+            tag: '새벽 동선 점검',
+            reaction: '확인되지 않은 말에 휘둘리지 않기로 다짐하자 머릿속이 맑아졌다. 서진은 동이 트자마자 출발할 수 있도록 가방을 챙겼다.',
+            memoirPart: '헛소문이 번지는 새벽 골목에서 냉정하게 출발 채비를 마쳤으며,'
+          },
+          {
+            label: '불안해하는 이웃들과 함께 비상 랜턴을 켜고 동이 틀 때까지 서로의 곁을 지킨다',
+            effects: { calm: 4, bond: 14, cash: 0 },
+            tag: '새벽의 불침번',
+            reaction: '작은 랜턴 하나를 사이에 두고 나눈 대화 덕분에 길고 어두웠던 새벽이 훨씬 짧게 느껴졌다.',
+            memoirPart: '작은 랜턴 불빛 아래 이웃들과 밤을 지새우며 서로의 불안을 덜어 주었으며,'
+          },
+          {
+            label: '근처 24시간 국밥집에 들러 현금으로 따뜻한 국밥 한 그릇을 챙겨 먹으며 체력을 비축한다',
+            effects: { calm: 8, bond: 4, cash: -5000 },
+            tag: '새벽 국밥 한 그릇',
+            reaction: '수기 장부에 매출을 적던 식당 주인이 건넨 뜨거운 국밥 한 그릇이 새벽의 한기를 단숨에 녹여 주었다.',
+            memoirPart: '수기 장부를 쓰던 새벽 식당에서 뜨거운 국밥 한 그릇으로 긴 여정의 체력을 채웠으며,'
+          }
+        ]
+      },
+      {
+        actBadge: '제3장 승(承) · 08:30 AM',
+        meta: '제3장 승(承) // 08:30 AM · 마비된 아침',
+        bgClass: 'bg-seung',
+        title: '지도 앱도 도착 알림도 사라진 아침',
+        blocks: [
+          { type: 'narration', text: '해가 떴지만 도시는 낯설게 멈춰 서 있다. 버스 정류장 전광판은 꺼져 있고, 배차 간격을 알 수 없는 시민들이 길게 줄을 서 있다. 모바일 교통카드가 막히면서 현금 없이는 차비조차 내기 어렵다.' },
+          { type: 'narration', text: '내비게이션도, 메신저도, 검색창도 열리지 않는 아침. 역사 벽면에는 누군가 매직으로 그려 붙인 {{수기 우회 버스 노선도}}가 바람에 흔들리고 있다.' }
+        ],
+        clue: {
+          monologue: '역무원들이 밤새 전지에 손으로 그려 붙인 임시 노선도다. 외곽 시외터미널까지 연결되는 셔틀 구간과 도보 지름길이 붉은 펜으로 표시되어 있다.',
+          choice: {
+            label: '[단서 행동] 수기 노선도를 노트에 옮겨 적고, 같은 방향 시민들에게도 환승 지점을 알려 준다',
+            effects: { calm: 10, bond: 14, cash: 0 },
+            tag: '수기 노선도 공유',
+            reaction: '서진이 노트에 옮겨 적은 지름길을 읽어 주자, 막막하게 서 있던 출근길 시민들이 고마움을 표하며 질서 있게 발걸음을 옮기기 시작했다.',
+            memoirPart: '역사 벽면의 손글씨 노선도를 옮겨 적어 길 잃은 시민들과 나누며 아침의 혼잡을 뚫었고,'
+          }
+        },
+        choices: [
+          {
+            label: '기억과 도로 표지판을 단서 삼아 인파를 피해 외곽 터미널 방면으로 걸어서 이동한다',
+            effects: { calm: 10, bond: 2, cash: 0 },
+            tag: '표지판 도보 돌파',
+            reaction: '고개를 들어 도로 표지판의 방위와 거리 숫자를 읽자, 평소 화면만 보며 지나쳤던 길의 윤곽이 또렷하게 이어졌다.',
+            memoirPart: '지도 앱이 꺼진 아침에는 고개를 들어 거리 표지판을 읽으며 묵묵히 걸음을 옮겼고,'
+          },
+          {
+            label: '같은 방면으로 향하는 행인들과 서로 아는 지리를 맞추며 함께 보폭을 맞춘다',
+            effects: { calm: 4, bond: 14, cash: 0 },
+            tag: '행인과 동행',
+            reaction: '"그쪽 교차로는 지금 신호등이 꺼져서 골목으로 돌아가는 게 빨라요." 낯선 행인의 한마디가 어떤 실시간 길찾기보다 정확했다.',
+            memoirPart: '배차 알림이 사라진 길 위에서 낯선 행인들과 서로 아는 지리를 나누며 함께 걸었으며,'
+          },
+          {
+            label: '현금 차비를 내고 외곽행 완행버스에 올라 창밖 풍경과 라디오 방송에 귀를 기울인다',
+            effects: { calm: 8, bond: 4, cash: -5000 },
+            tag: '현금 완행버스',
+            reaction: '동전과 지폐를 요금함에 넣고 자리에 앉았다. 라디오 너머로 각 지역 주민들이 서로 도우며 질서를 지키고 있다는 소식이 들려왔다.',
+            memoirPart: '현금으로 오른 완행버스 안에서 라디오 목소리에 귀를 기울이며 도시 경계를 넘었고,'
+          }
+        ]
+      },
+      {
+        actBadge: '제4장 승(承) · 11:15 AM',
+        meta: '제4장 승(承) // 11:15 AM · 시외 경계 검문소',
+        bgClass: 'bg-seung',
+        title: '전산이 멈춘 매표소와 종이 승차권',
+        blocks: [
+          { type: 'narration', text: '오전 11시 15분. 외곽 터미널 매표소는 전산 발권기가 멈춘 탓에 길게 줄이 늘어서 있다. 직원이 일일이 수기 번호표를 나눠 주며 현금 결제만 받고 있다.' },
+          { type: 'dialogue', speaker: '매표소 앞 청년', text: '"저기… 죄송한데 제가 폰 페이만 믿고 지갑을 안 가져와서요. 다음 역까지만 가면 집인데 현금 3천 원만 빌려주실 수 있을까요? 내일 복구되면 꼭 갚겠습니다."' }
+        ],
+        choices: [
+          {
+            label: '지갑에서 현금을 꺼내 차비를 건네며 "무사히 집에 들어가세요"라고 인사를 건넨다',
+            effects: { calm: 4, bond: 16, cash: -5000 },
+            tag: '차비 나눔',
+            reaction: '청년은 연신 고개를 숙이며 자신의 이름과 연락처를 쪽지에 적어 건넸다. 작은 지폐 한 장이 낯선 두 사람 사이에 단단한 신뢰를 놓았다.',
+            memoirPart: '현금 없이 발이 묶인 청년에게 차비를 나누어 주며 낯선 이의 귀갓길을 열어 주었으며,'
+          },
+          {
+            label: '현금 여유가 빠듯한 상황을 솔직히 설명하고, 역무원에게 사정을 전해 임시 탑승을 돕는다',
+            effects: { calm: 10, bond: 10, cash: 0 },
+            tag: '역무원 중재',
+            reaction: '서진이 함께 역무원에게 사정을 설명하자, 역무원은 신분 확인 후 임시 수기 승차증을 발급해 주었다. 돈이 없어도 말과 배려가 길을 열었다.',
+            memoirPart: '역무원과 청년 사이에서 사정을 전하며 말과 배려로 닫힌 개찰구를 열었으며,'
+          },
+          {
+            label: '남은 현금을 끝까지 아끼기 위해 버스 대신 국도변 보행로를 따라 직접 걸어간다',
+            effects: { calm: 12, bond: 0, cash: 0 },
+            tag: '국도 도보 행군',
+            reaction: '운동화 끈을 단단히 고쳐 매고 국도변을 따라 걸었다. 느리지만 확실하게 아버지가 계신 마을과의 거리가 줄어들고 있었다.',
+            memoirPart: '남은 현금을 아끼려 운동화 끈을 고쳐 매고 국도변을 따라 묵묵히 걸음을 내디뎠으며,'
+          }
+        ]
+      },
+      {
+        actBadge: '제5장 전(轉) · 02:20 PM',
+        meta: '제5장 전(轉) // 02:20 PM · 오후의 햇살 아래',
+        bgClass: 'bg-jeon',
+        title: '연결이 끊긴 자리에서 피어난 목소리',
+        blocks: [
+          { type: 'narration', text: '오후 2시 20분. 주머니 속 스마트폰은 이제 그저 검은 유리 조각이다. 사진을 찍어 올릴 수도, 메시지를 보낼 수도 없는 거리에서 사람들은 비로소 서로의 눈을 마주 보기 시작한다.' },
+          { type: 'narration', text: '마을 어귀 정자 아래에서는 동네 주민들이 커다란 칠판을 내걸고, 연락이 닿지 않는 가족들의 안부 메모를 손글씨로 적어 붙이고 있다. 칠판 한쪽에는 {{공중전화 부스 안내 표지}}도 보인다.' }
+        ],
+        clue: {
+          monologue: '유선 구리선망을 사용하는 구형 공중전화는 인터넷 서버와 분리되어 있어 일부 시내·인접 국번 통화가 살아 있을 가능성이 있다!',
+          choice: {
+            label: '[단서 행동] 동전을 챙겨 공중전화 수화기를 들고 아버지 댁 집전화 번호를 눌러 본다',
+            effects: { calm: 12, bond: 14, cash: -1000 },
+            tag: '공중전화 첫 통화',
+            reaction: '뚜르르— 신호음이 세 번 울린 뒤 수화기 너머로 아버지의 익숙한 목소리가 들려왔다. "서진이냐? 난 괜찮으니 천천히 조심해서 오너라." 짧은 통화 한 통에 하루의 무게가 눈 녹듯 사라졌다.',
+            memoirPart: '구형 공중전화 수화기 너머로 아버지의 목소리를 직접 확인하며 안도의 숨을 내쉬었고,'
+          }
+        },
+        choices: [
+          {
+            label: '칠판에 내 이름과 행선지를 적고, 낯선 이들의 안부 메모 정리를 함께 돕는다',
+            effects: { calm: 4, bond: 16, cash: 0 },
+            tag: '안부 칠판 정리',
+            reaction: '분필 가루를 묻혀 가며 가족의 소식을 적어 붙이는 사람들 틈에서, 디지털 신호보다 뜨거운 사람의 온기가 광장을 가득 채웠다.',
+            memoirPart: '마을 정자 앞 칠판에 손글씨 안부를 함께 정리하며 이웃들의 소식을 이어 주었고,'
+          },
+          {
+            label: '가방 속 남은 생수와 간식을 나누며 정자 아래 사람들과 길 정보를 교환한다',
+            effects: { calm: 6, bond: 12, cash: 0 },
+            tag: '정자 아래 나눔',
+            reaction: '물 한 병을 건네받으며 들려준 동네 어르신의 지름길 안내 덕분에 남은 산길 구간을 훨씬 수월하게 넘길 수 있었다.',
+            memoirPart: '정자 아래에서 생수와 길 정보를 나누며 낯선 이들과 한 식구처럼 마주 앉았고,'
+          },
+          {
+            label: '잠시 그늘에 앉아 수첩을 꺼내 오늘 길 위에서 마주친 사람들의 표정을 적어 둔다',
+            effects: { calm: 12, bond: 4, cash: 0 },
+            tag: '오프라인 수첩 기록',
+            reaction: '알림이 울리지 않는 고요한 오후, 서진은 화면 대신 종이 위에 오늘 자신이 본 진짜 얼굴들과 풍경을 한 줄씩 눌러 적었다.',
+            memoirPart: '알림이 멈춘 오후의 그늘 아래서 종이 수첩에 오늘 마주한 사람들의 얼굴을 적어 두었고,'
+          }
+        ]
+      },
+      {
+        actBadge: '제6장 전(轉) · 05:50 PM',
+        meta: '제6장 전(轉) // 05:50 PM · 해 질 녘 언덕길',
+        bgClass: 'bg-jeon',
+        title: '쓰러진 행인과 119 없는 언덕의 연대',
+        blocks: [
+          { type: 'narration', text: '오후 5시 50분, 노을이 붉게 물드는 언덕길. 아버지 댁까지 불과 2km를 남긴 지점에서 앞서 걷던 중년 남성이 가슴을 움켜쥐고 길가에 주저앉는다. 119 긴급 신고 앱도, 휴대폰 발신도 먹통인 상황이다.' },
+          { type: 'dialogue', speaker: '주변 행인', text: '"이근처 파출소나 보건지소까지 뛰어가야 해요! 차도 막혀서 사람이 직접 달려가는 게 빠릅니다!"' }
+        ],
+        choices: [
+          {
+            label: '가방을 내려놓고 언덕 아래 보건지소까지 전력 질주해 의료진을 직접 데려온다',
+            effects: { calm: 4, bond: 18, cash: 0 },
+            tag: '보건지소 전력 질주',
+            reaction: '숨이 턱까지 차올랐지만 멈추지 않고 달려 보건지소 당직 간호사와 구급 가방을 모셔 왔다. 남성이 안정을 되찾자 주변 사람들이 서진의 등을 두드려 주었다.',
+            memoirPart: '해 질 녘 언덕에서는 119 대신 보건지소까지 전력 질주해 쓰러진 행인의 생명을 함께 지켰으며,'
+          },
+          {
+            label: '남성 곁에 남아 옷깃을 느슨하게 풀고, 주변 행인들에게 역할(달리기·물·부채질)을 침착하게 나눈다',
+            effects: { calm: 14, bond: 14, cash: 0 },
+            tag: '현장 응급 조율',
+            reaction: '누군가는 뛰어가고, 누군가는 물을 건네고, 서진은 남성의 호흡을 살피며 현장을 침착하게 지켰다. 신호 없는 거리에서 사람들이 하나의 팀이 되었다.',
+            memoirPart: '응급 상황 앞에서 주변 행인들과 침착하게 역할을 나누어 한 사람의 호흡을 함께 지켜냈으며,'
+          },
+          {
+            label: '가진 비상약과 생수를 건넨 뒤, 구호 인력이 도착하는 것을 확인하고 아버지 댁으로 발걸음을 재촉한다',
+            effects: { calm: 10, bond: 8, cash: 0 },
+            tag: '비상약 전달',
+            reaction: '필요한 물품을 건네고 안전을 확인한 뒤, 어두워지기 전에 아버지 댁에 닿기 위해 다시 언덕을 올랐다.',
+            memoirPart: '가진 물과 비상약을 내어주고 행인의 안전을 확인한 뒤 노을 지는 언덕을 넘어섰으며,'
+          }
+        ]
+      },
+      {
+        actBadge: '제7장 결(結) · 09:10 PM',
+        meta: '제7장 결(結) // 09:10 PM · 아버지 댁 마루',
+        bgClass: 'bg-gyeol',
+        title: '촛불 두 자루와 오래 미뤄 둔 저녁 식사',
+        blocks: [
+          { type: 'narration', text: '밤 9시 10분. 마침내 서진은 아버지의 대문을 열었다. 마당에서 서성이던 아버지가 서진의 얼굴을 보자마자 말없이 어깨를 끌어안는다.' },
+          { type: 'dialogue', speaker: '아버지', text: '"밥은 먹었냐. 전화가 안 돼서 종일 대문 밖만 내다봤다. 어서 들어와, 촛불 켜고 밥상 차려 놨다."' },
+          { type: 'narration', text: '작은 촛불 두 자루가 흔들리는 식탁 위. 평소엔 각자 스마트폰을 보거나 짧은 메신저 이모티콘으로 대신하던 안부가 끝없는 이야기로 이어진다.' }
+        ],
+        choices: [
+          {
+            label: '오늘 하루 길 위에서 만난 사람들의 이야기를 들려드리며 아버지의 옛이야기에 귀를 기울인다',
+            effects: { calm: 6, bond: 16, cash: 0 },
+            tag: '촛불 아래 긴 대화',
+            reaction: '인터넷이 끊긴 덕분에 부자는 몇 년 만에 가장 길고 깊은 대화를 나누었다. 아버지의 주름진 웃음이 촛불 빛에 따뜻하게 일렁였다.',
+            memoirPart: '아버지 댁 촛불 아래에서는 그 어느 때보다 길고 다정한 대화를 나누며 서로의 안부를 채웠고,'
+          },
+          {
+            label: '식사를 마친 뒤 아버지와 함께 마당에 나와 별빛 가득한 밤하늘을 바라보며 숨을 고른다',
+            effects: { calm: 14, bond: 12, cash: 0 },
+            tag: '도시 불빛 꺼진 밤하늘',
+            reaction: '전광판과 가로등 불빛이 줄어든 밤하늘에는 평소 보이지 않던 은하수 자락이 선명했다. 24시간의 고단함이 고요한 별빛 아래 씻겨 내려갔다.',
+            memoirPart: '불빛이 잦아든 마당에 나란히 서서 평소 보지 못했던 선명한 별빛 아래 숨을 골랐고,'
+          },
+          {
+            label: '아버지 댁의 비상 랜턴과 라디오를 점검해 드리며 내일 아침 복구 이후의 일정을 함께 정리한다',
+            effects: { calm: 12, bond: 10, cash: 0 },
+            tag: '집안 안전 점검',
+            reaction: '서진은 집안 곳곳의 전열 기구와 비상용품을 살피며 아버지가 내일도 불편함 없도록 세심하게 챙겨 드렸다.',
+            memoirPart: '아버지 댁의 비상등과 라디오를 꼼꼼히 살피며 내일을 위한 단단한 준비를 마쳤고,'
+          }
+        ]
+      },
+      {
+        actBadge: '제8장 결(結) · 11:58 PM',
+        meta: '제8장 결(結) // 11:58 PM · 자정 2분 전',
+        bgClass: 'bg-gyeol',
+        title: '다시 켜질 불빛 앞에서 내가 고르는 마지막 태도',
+        blocks: [
+          { type: 'narration', text: '밤 11시 58분. 벽시계의 초침이 자정을 향해 딱딱 소리를 내며 다가간다. 식탁 한쪽에는 24시간 동안 잠들어 있던 스마트폰이 뒤집힌 채 놓여 있다.' },
+          { type: 'narration', text: '곧 전 세계 네트워크가 다시 열리고 수천 개의 알림과 속보가 쏟아질 것이다. 24시간의 침묵이 끝나기 직전, 서진은 어떤 마음으로 자정의 종소리를 맞이할까.' }
+        ],
+        choices: [
+          {
+            label: '알림이 울려도 당장 액정을 켜지 않고, 아버지께 내일 아침 함께 산책하자고 약속한다',
+            effects: { calm: 8, bond: 16, cash: 0 },
+            tag: '화면 너머의 약속',
+            reaction: '자정 종소리와 함께 스마트폰이 진동하기 시작했지만, 서진은 액정을 뒤집어 둔 채 아버지의 눈을 보며 웃었다. 진짜 연결은 이미 손안에 있었다.',
+            memoirPart: '자정 종소리와 함께 알림이 쏟아지는 순간에도 화면 대신 눈앞의 사람과 내일의 약속을 먼저 택했다.'
+          },
+          {
+            label: '수첩의 마지막 장에 "신호 없이도 우리는 길을 찾았다"는 한 문장을 적고 펜을 덮는다',
+            effects: { calm: 16, bond: 8, cash: 0 },
+            tag: '수첩의 마지막 문장',
+            reaction: '서진은 종이 위에 마지막 문장을 눌러 적은 뒤 수첩을 덮었다. 편리한 네트워크가 돌아와도 오늘 배운 자립의 감각은 결코 사라지지 않을 것이다.',
+            memoirPart: '자정이 울리는 순간 수첩에 "신호 없이도 우리는 길을 찾았다"는 문장을 남기며 24시간을 완성했다.'
+          },
+          {
+            label: '복구 즉시 오늘 길 위에서 도움을 주고받은 이들에게 안부 인사를 전할 준비를 한다',
+            effects: { calm: 8, bond: 14, cash: 0 },
+            tag: '감사 인사 준비',
+            reaction: '이웃 민수, 차비를 나누었던 청년, 보건지소의 간호사까지—오늘 오프라인에서 맺은 인연들에게 첫 온라인 인사를 건네기로 마음먹었다.',
+            memoirPart: '자정이 지나 다시 불빛이 켜지자 오늘 오프라인에서 만난 인연들에게 진심 어린 첫 안부를 건넸다.'
+          }
+        ]
+      }
+    ];
+
+    const ENDINGS_DB = {
+      warmth_bridge: {
+        id: 'warmth_bridge',
+        number: '01',
+        title: '결말 ① · 신호가 끊긴 자리에서 피어난 진짜 연결',
+        condition: '온기 110 이상 달성',
+        theme: '“초연결 시대에 우리가 진짜 잃어버렸던 것은 ‘데이터 신호’가 아니라 서로의 눈을 맞추고 목소리를 건네는 ‘온기’였습니다. 모든 네트워크가 멈췄던 24시간이 오히려 무엇과 이어져 살아야 하는지 선명하게 일깨워 주었습니다.”'
+      },
+      analog_compass: {
+        id: 'analog_compass',
+        number: '02',
+        title: '결말 ② · 지도 없이도 흔들리지 않은 나침반',
+        condition: '침착 105 이상 달성',
+        theme: '“실시간 검색과 내비게이션이 사라진 하루를 건너게 해 준 힘은 스마트폰의 신호가 아니라 눈앞의 현실을 읽고 스스로 걸어 나간 감각이었습니다. 다시 온라인이 된 세상에서도 내 삶의 중심을 잃지 않을 것입니다.”'
+      },
+      balanced_dawn: {
+        id: 'balanced_dawn',
+        number: '03',
+        title: '결말 ③ · 촛불과 별빛 사이에서 되찾은 균형',
+        condition: '침착과 온기의 조화로운 여정',
+        theme: '“편리한 연결 속에서도 잠시 멈춰 서서 곁을 돌아볼 줄 아는 마음, 그리고 예기치 못한 단절 앞에서도 차분히 길을 찾는 힘. 24시간의 침묵은 그 두 가지가 함께할 때 비로소 삶이 단단해진다는 사실을 가르쳐 주었습니다.”'
+      },
+      lingering_question: {
+        id: 'lingering_question',
+        number: '04',
+        title: '결말 ④ · 다시 켜진 불빛, 남겨진 질문',
+        condition: '24시간의 오프라인 완주',
+        theme: '“자정이 지나며 세상은 다시 빛의 속도로 연결되었지만, 전원이 꺼졌던 24시간 동안 마주한 목소리와 얼굴들은 알림음에 덮이지 않았습니다. 진짜 연결은 언제나 화면 너머가 아닌 사람과 사람 사이에 있습니다.”'
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 3. 상태 및 DOM 제어
+     * ==========================================================================
+     */
+    const STORAGE_KEY = 'offline_24h_endings_v1';
+
+    const state = {
+      actIndex: 0,
+      calm: 50,
+      bond: 50,
+      cash: 20000,
+      tags: [],
+      memoirParts: [],
+      clueFound: false,
+      activeChoices: [],
+      phase: 'narrative', // 'narrative' | 'reaction'
+      isTyping: false,
+      typingTimer: null,
+      bootTimer: null,
+      unlockedEndings: []
+    };
+
+    const dom = {
+      bgStage: document.getElementById('bgStage'),
+      bootScreen: document.getElementById('bootScreen'),
+      bootProgress: document.getElementById('bootProgress'),
+      bootClock: document.getElementById('bootClock'),
+      hudHeader: document.getElementById('hudHeader'),
+      hudActBadge: document.getElementById('hudActBadge'),
+      hudNetStatus: document.getElementById('hudNetStatus'),
+      statCalm: document.getElementById('statCalm'),
+      statBond: document.getElementById('statBond'),
+      statCash: document.getElementById('statCash'),
+      titleScreen: document.getElementById('titleScreen'),
+      storyScreen: document.getElementById('storyScreen'),
+      sceneMeta: document.getElementById('sceneMeta'),
+      sceneTitle: document.getElementById('sceneTitle'),
+      sceneText: document.getElementById('sceneText'),
+      clueBadge: document.getElementById('clueBadge'),
+      skipHint: document.getElementById('skipHint'),
+      trailTags: document.getElementById('trailTags'),
+      choicesGrid: document.getElementById('choicesGrid'),
+      endingScreen: document.getElementById('endingScreen'),
+      endingBadge: document.getElementById('endingBadge'),
+      endingNewBadge: document.getElementById('endingNewBadge'),
+      endingStats: document.getElementById('endingStats'),
+      endingTitle: document.getElementById('endingTitle'),
+      endingMemoir: document.getElementById('endingMemoir'),
+      endingThemeMessage: document.getElementById('endingThemeMessage'),
+      collectionModal: document.getElementById('collectionModal'),
+      collectionGrid: document.getElementById('collectionGrid')
+    };
+
+    function loadEndings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.unlockedEndings = parsed;
+        }
+      } catch (e) {}
+      syncCollectionCounts();
+    }
+
+    function saveEnding(id) {
+      const isNew = !state.unlockedEndings.includes(id);
+      if (isNew) {
+        state.unlockedEndings.push(id);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.unlockedEndings));
+        } catch (e) {}
+      }
+      syncCollectionCounts();
+      return isNew;
+    }
+
+    function syncCollectionCounts() {
+      const label = `${state.unlockedEndings.length}/4`;
+      ['hudCollectionCount', 'titleCollectionCount', 'endCollectionCount', 'modalCollectionCount'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+    }
+
+    // 짧은 부팅 시퀀스
+    function startBoot() {
+      let progress = 0;
+      const clocks = ['23:59:55', '23:59:56', '23:59:57', '23:59:58', '23:59:59', '00:00:00'];
+      dom.bootScreen.classList.remove('hidden');
+      dom.titleScreen.classList.add('hidden');
+      dom.hudHeader.classList.add('hidden');
+      dom.storyScreen.classList.add('hidden');
+      dom.endingScreen.classList.add('hidden');
+      dom.bgStage.className = 'bg-stage bg-boot';
+
+      clearInterval(state.bootTimer);
+      state.bootTimer = setInterval(() => {
+        progress += 20;
+        const step = Math.min(clocks.length - 1, Math.floor(progress / 20));
+        dom.bootClock.textContent = `${clocks[step]} // ${progress >= 100 ? 'OFFLINE' : 'PACKET LOSS'}`;
+        dom.bootProgress.style.width = `${Math.min(100, progress)}%`;
+        AudioFX.play(440 + progress * 2.5, 0.05, 'sine', 0.02);
+        if (progress >= 100) {
+          finishBoot();
+        }
+      }, 210);
+    }
+
+    function finishBoot() {
+      clearInterval(state.bootTimer);
+      dom.bootScreen.classList.add('hidden');
+      dom.titleScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gi';
+      AudioFX.play(660, 0.12, 'sine', 0.035);
+    }
+
+    function startGame() {
+      state.actIndex = 0;
+      state.calm = 50;
+      state.bond = 50;
+      state.cash = 20000;
+      state.tags = [];
+      state.memoirParts = [];
+      state.phase = 'narrative';
+
+      dom.titleScreen.classList.add('hidden');
+      dom.endingScreen.classList.add('hidden');
+      dom.hudHeader.classList.remove('hidden');
+      dom.storyScreen.classList.remove('hidden');
+
+      dom.hudNetStatus.textContent = '● NO SIGNAL';
+      dom.hudNetStatus.className = 'hidden sm:inline font-mono text-[11px] text-rose-400 font-semibold';
+
+      AudioFX.select();
+      updateHud();
+      loadAct(0);
+    }
+
+    function updateHud() {
+      dom.statCalm.textContent = state.calm;
+      dom.statBond.textContent = state.bond;
+      dom.statCash.textContent = `₩${state.cash.toLocaleString('ko-KR')}`;
+      dom.trailTags.textContent = state.tags.length > 0
+        ? state.tags.join(' → ')
+        : '아직 선택된 기록이 없습니다.';
+    }
+
+    function clearTyping() {
+      if (state.typingTimer) {
+        clearInterval(state.typingTimer);
+        state.typingTimer = null;
+      }
+      state.isTyping = false;
+      dom.skipHint.classList.add('hidden');
+    }
+
+    function formatClueMarkup(text) {
+      return text.replace(/\{\{(.+?)\}\}/g, (_, word) => {
+        return `<span class="clue-word ${state.clueFound ? 'found' : ''}" onclick="discoverClue(event)" title="클릭하여 단서 살펴보기">${word}</span>`;
+      });
+    }
+
+    function buildBlockNode(block) {
+      const wrap = document.createElement('div');
+      if (block.type === 'dialogue') {
+        wrap.className = 'dialogue-box rounded-r-xl px-3.5 py-2.5';
+        const sp = document.createElement('div');
+        sp.className = 'font-sans text-[11px] font-bold text-sky-300 mb-0.5';
+        sp.textContent = block.speaker;
+        wrap.appendChild(sp);
+      } else {
+        wrap.className = 'text-slate-200';
+      }
+      const p = document.createElement('p');
+      wrap.appendChild(p);
+      return { wrap, p };
+    }
+
+    function loadAct(index) {
+      clearTyping();
+      const act = STORY_ACTS[index];
+      state.actIndex = index;
+      state.phase = 'narrative';
+      state.clueFound = false;
+      state.activeChoices = [...act.choices];
+
+      dom.bgStage.className = `bg-stage ${act.bgClass}`;
+      dom.hudActBadge.textContent = act.actBadge;
+      dom.sceneMeta.textContent = act.meta;
+      dom.sceneTitle.textContent = act.title;
+      dom.sceneText.innerHTML = '';
+      dom.choicesGrid.innerHTML = '';
+      dom.skipHint.classList.remove('hidden');
+
+      if (act.clue) dom.clueBadge.classList.remove('hidden');
+      else dom.clueBadge.classList.add('hidden');
+
+      let blockIdx = 0;
+      let charIdx = 0;
+      let current = buildBlockNode(act.blocks[0]);
+      current.p.classList.add('typing-caret');
+      dom.sceneText.appendChild(current.wrap);
+
+      state.isTyping = true;
+      state.typingTimer = setInterval(() => {
+        const blk = act.blocks[blockIdx];
+        const plain = blk.text.replace(/\{\{|\}\}/g, '');
+        if (charIdx < plain.length) {
+          current.p.textContent += plain[charIdx];
+          charIdx++;
+        } else {
+          current.p.classList.remove('typing-caret');
+          current.p.innerHTML = formatClueMarkup(blk.text);
+          blockIdx++;
+          charIdx = 0;
+          if (blockIdx < act.blocks.length) {
+            current = buildBlockNode(act.blocks[blockIdx]);
+            current.p.classList.add('typing-caret');
+            dom.sceneText.appendChild(current.wrap);
+          } else {
+            clearTyping();
+            renderChoices(state.activeChoices);
+          }
+        }
+      }, 12);
+    }
+
+    function handleCardClick(event) {
+      if (event && event.target && event.target.classList.contains('clue-word')) return;
+      if (state.isTyping) {
+        const act = STORY_ACTS[state.actIndex];
+        clearTyping();
+        dom.sceneText.innerHTML = '';
+        act.blocks.forEach((blk) => {
+          const { wrap, p } = buildBlockNode(blk);
+          wrap.classList.add('anim-up');
+          p.innerHTML = formatClueMarkup(blk.text);
+          dom.sceneText.appendChild(wrap);
+        });
+        renderChoices(state.activeChoices);
+      } else if (state.phase === 'reaction') {
+        advanceNextStep();
+      }
+    }
+
+    function discoverClue(event) {
+      if (event) event.stopPropagation();
+      const act = STORY_ACTS[state.actIndex];
+      if (!act || !act.clue || state.phase !== 'narrative') return;
+
+      if (state.isTyping) {
+        handleCardClick(null);
+      }
+      if (state.clueFound) return;
+
+      state.clueFound = true;
+      AudioFX.play(784, 0.14, 'triangle', 0.045, 0);
+      AudioFX.play(1046.5, 0.2, 'sine', 0.04, 0.06);
+
+      document.querySelectorAll('.clue-word').forEach((el) => el.classList.add('found'));
+
+      const clueBox = document.createElement('div');
+      clueBox.className = 'anim-up reaction-box rounded-r-xl px-3.5 py-2.5 text-amber-100 text-xs sm:text-[14px] leading-relaxed';
+      clueBox.innerHTML = `
+        <div class="font-mono text-[10.5px] font-bold text-amber-300 mb-0.5">✦ 단서 발견 // 숨겨진 선택지 해금</div>
+        <p>${act.clue.monologue}</p>
+      `;
+      dom.sceneText.appendChild(clueBox);
+      dom.sceneText.scrollTop = dom.sceneText.scrollHeight;
+
+      state.activeChoices = [...act.choices, act.clue.choice];
+      renderChoices(state.activeChoices);
+    }
+
+    function renderChoices(choices) {
+      const isFour = choices.length >= 4;
+      dom.choicesGrid.className = isFour
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 flex-shrink-0'
+        : 'grid grid-cols-1 sm:grid-cols-3 gap-2 flex-shrink-0';
+      dom.choicesGrid.innerHTML = '';
+
+      choices.forEach((choice, idx) => {
+        const isClueChoice = idx >= 3;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isClueChoice
+          ? 'anim-up text-left glass-card border-amber-400/60 bg-amber-950/30 hover:bg-amber-900/45 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5 transition'
+          : 'anim-up text-left glass-card hover:border-amber-300/60 hover:bg-slate-800/90 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5 transition';
+
+        const cashDelta = choice.effects.cash
+          ? ` · 현금 ${choice.effects.cash > 0 ? '+' : ''}${choice.effects.cash.toLocaleString('ko-KR')}`
+          : '';
+
+        btn.innerHTML = `
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-md ${isClueChoice ? 'bg-amber-400 text-slate-950' : 'bg-amber-400/20 border border-amber-300/40 text-amber-300'} font-mono text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <span class="text-xs sm:text-[13px] font-bold ${isClueChoice ? 'text-amber-100' : 'text-white'} leading-snug">
+              ${choice.label}
+            </span>
+          </div>
+          <div class="pt-1 border-t border-slate-700/50 font-mono text-[10px] ${isClueChoice ? 'text-amber-300' : 'text-slate-400'}">
+            침착 ${choice.effects.calm >= 0 ? '+' : ''}${choice.effects.calm} · 온기 ${choice.effects.bond >= 0 ? '+' : ''}${choice.effects.bond}${cashDelta}
+          </div>
+        `;
+        btn.onclick = () => chooseOption(choice);
+        dom.choicesGrid.appendChild(btn);
+      });
+    }
+
+    function chooseOption(choice) {
+      AudioFX.select();
+      state.calm = Math.max(0, Math.min(150, state.calm + choice.effects.calm));
+      state.bond = Math.max(0, Math.min(150, state.bond + choice.effects.bond));
+      state.cash = Math.max(0, state.cash + choice.effects.cash);
+      state.tags.push(choice.tag);
+      state.memoirParts.push(choice.memoirPart);
+      updateHud();
+
+      state.phase = 'reaction';
+      dom.clueBadge.classList.add('hidden');
+      const reactionEl = document.createElement('div');
+      reactionEl.className = 'anim-up reaction-box rounded-r-xl px-3.5 py-2.5 text-amber-100 text-xs sm:text-[14.5px] leading-relaxed';
+      reactionEl.innerHTML = `
+        <div class="font-mono text-[10.5px] font-bold text-amber-300 mb-0.5">✦ 서진의 내면</div>
+        <p>${choice.reaction}</p>
+      `;
+      dom.sceneText.appendChild(reactionEl);
+      dom.sceneText.scrollTop = dom.sceneText.scrollHeight;
+
+      const isLastAct = state.actIndex + 1 >= STORY_ACTS.length;
+      const nextLabel = isLastAct
+        ? '24:00 자정의 종소리와 네트워크 복구 맞이하기 →'
+        : `다음 장면으로 (${STORY_ACTS[state.actIndex + 1].actBadge}) →`;
+
+      dom.choicesGrid.className = 'grid grid-cols-1 flex-shrink-0';
+      dom.choicesGrid.innerHTML = `
+        <button id="btnNextStep" type="button" onclick="advanceNextStep()"
+          class="anim-up w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition">
+          ${nextLabel}
+        </button>
+      `;
+    }
+
+    function advanceNextStep() {
+      if (state.actIndex + 1 < STORY_ACTS.length) {
+        loadAct(state.actIndex + 1);
+      } else {
+        showEnding();
+      }
+    }
+
+    function showEnding() {
+      clearTyping();
+      dom.storyScreen.classList.add('hidden');
+      dom.endingScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gyeol';
+      AudioFX.ending();
+
+      dom.hudActBadge.textContent = '24:00 · NETWORK RESTORED';
+      dom.hudNetStatus.textContent = '● ONLINE RESTORED (알림 1,428건)';
+      dom.hudNetStatus.className = 'hidden sm:inline font-mono text-[11px] text-emerald-300 font-bold animate-pulse';
+
+      dom.endingStats.textContent = `침착 ${state.calm} · 온기 ${state.bond} · 잔여 현금 ₩${state.cash.toLocaleString('ko-KR')}`;
+
+      let endingObj = ENDINGS_DB.lingering_question;
+      if (state.bond >= 110 && state.bond >= state.calm) {
+        endingObj = ENDINGS_DB.warmth_bridge;
+      } else if (state.calm >= 105) {
+        endingObj = ENDINGS_DB.analog_compass;
+      } else if (state.bond >= 90 && state.calm >= 85) {
+        endingObj = ENDINGS_DB.balanced_dawn;
+      }
+
+      const isNew = saveEnding(endingObj.id);
+      dom.endingBadge.textContent = `ENDING ${endingObj.number} // 24:00 RESTORED`;
+      if (isNew) dom.endingNewBadge.classList.remove('hidden');
+      else dom.endingNewBadge.classList.add('hidden');
+
+      dom.endingTitle.textContent = endingObj.title;
+      dom.endingThemeMessage.textContent = endingObj.theme;
+
+      const wovenMemoir =
+        `밤 12시 정각, 모든 화면의 신호가 꺼졌던 순간 나는 ${state.memoirParts.join(' ')} ` +
+        `자정이 되자마자 방치해 두었던 스마트폰에 불이 들어오며 1,428건의 알림과 속보가 쏟아졌지만, 나는 곧장 액정을 켜는 대신 창밖의 밤공기와 방 안의 온기를 한 번 더 마음에 새겼다.`;
+
+      dom.endingMemoir.textContent = wovenMemoir;
+    }
+
+    function openCollection() {
+      const keys = ['warmth_bridge', 'analog_compass', 'balanced_dawn', 'lingering_question'];
+      dom.collectionGrid.innerHTML = keys.map((k) => {
+        const item = ENDINGS_DB[k];
+        const unlocked = state.unlockedEndings.includes(k);
+        if (unlocked) {
+          return `
+            <div class="bg-slate-900/90 border border-amber-300/40 rounded-2xl p-3.5 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between font-mono text-[11px] text-amber-300 mb-1">
+                  <span>ENDING ${item.number}</span>
+                  <span class="text-emerald-400 font-bold">✓ 달성</span>
+                </div>
+                <h4 class="font-serif text-sm font-bold text-white mb-1">${item.title}</h4>
+                <p class="font-serif text-xs text-slate-300 leading-relaxed">${item.theme}</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-800 font-mono text-[10.5px] text-slate-400">
+                달성 조건: ${item.condition}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between gap-2 opacity-75">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] text-slate-500 mb-1">
+                <span>ENDING ${item.number}</span>
+                <span>🔒 미해금</span>
+              </div>
+              <h4 class="font-serif text-sm font-bold text-slate-400 mb-1">결말 ${item.number} · ???</h4>
+              <p class="text-xs text-slate-500">아직 마주하지 못한 24시간의 결말입니다.</p>
+            </div>
+            <div class="pt-1.5 border-t border-slate-800 font-mono text-[10.5px] text-amber-300/80">
+              힌트: ${item.condition}
+            </div>
+          </div>
+        `;
+      }).join('');
+      dom.collectionModal.classList.remove('hidden');
+    }
+
+    // 버튼 이벤트 연결
+    document.getElementById('btnStart').addEventListener('click', startGame);
+    document.getElementById('btnPlayAgain').addEventListener('click', startGame);
+    document.getElementById('btnQuickRestart').addEventListener('click', startGame);
+    document.getElementById('btnCollection').addEventListener('click', openCollection);
+    document.getElementById('btnTitleCollection').addEventListener('click', openCollection);
+    document.getElementById('btnEndCollection').addEventListener('click', openCollection);
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      dom.collectionModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnToTitle').addEventListener('click', () => {
+      clearTyping();
+      dom.endingScreen.classList.add('hidden');
+      dom.hudHeader.classList.add('hidden');
+      dom.storyScreen.classList.add('hidden');
+      dom.titleScreen.classList.remove('hidden');
+      dom.bgStage.className = 'bg-stage bg-gi';
+    });
+
+    document.getElementById('btnMute').addEventListener('click', (e) => {
+      AudioFX.muted = !AudioFX.muted;
+      e.currentTarget.textContent = AudioFX.muted ? '🔇' : '🔊';
+    });
+
+    // 키보드 단축키 (Space/Enter 스킵 및 진행, 1~4 선택)
+    window.addEventListener('keydown', (e) => {
+      if (!dom.collectionModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') dom.collectionModal.classList.add('hidden');
+        return;
+      }
+
+      if (!dom.bootScreen.classList.contains('hidden')) {
+        if ([' ', 'Enter', 'Escape'].includes(e.key)) {
+          e.preventDefault();
+          finishBoot();
+        }
+        return;
+      }
+
+      if (!dom.storyScreen.classList.contains('hidden')) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          handleCardClick(null);
+        } else if (['1', '2', '3', '4'].includes(e.key) && !state.isTyping && state.phase === 'narrative') {
+          const buttons = dom.choicesGrid.querySelectorAll('button');
+          const idx = Number(e.key) - 1;
+          if (buttons[idx]) {
+            e.preventDefault();
+            buttons[idx].click();
+          }
+        }
+      }
+    });
+
+    // 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      loadEndings();
+      startBoot();
+    });
+  </script>
+</body>
+</html>

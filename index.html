@@ -206,6 +206,7 @@
         <ul>
           <li><a href="works/abyss-v1.html" target="_blank" rel="noopener">10초 뒤의 심연: 기억의 회랑 <span>새 탭</span></a></li>
           <li><a href="works/numeric-day.html" target="_blank" rel="noopener">수치로 쓰인 하루, 문장으로 남은 밤 <span>새 탭</span></a></li>
+          <li><a href="works/signal-lost.html" target="_blank" rel="noopener">00:00:00 · 신호가 끊긴 자리 <span>새 탭</span></a></li>
           <li><a href="works/zero-zone.html" target="_blank" rel="noopener">ZERO ZONE <span>새 탭</span></a></li>
         </ul>
         <p class="note">전시장을 걷지 않고 작품만 바로 볼 수도 있어요.</p>
@@ -234,6 +235,7 @@
     3D 전시장을 불러오지 못했어요. 잠시 뒤 새로고침하거나, 아래 작품을 바로 열어보세요.
     <a href="works/abyss-v1.html" target="_blank" rel="noopener">심연</a> ·
     <a href="works/numeric-day.html" target="_blank" rel="noopener">수치로 쓰인 하루</a> ·
+    <a href="works/signal-lost.html" target="_blank" rel="noopener">신호가 끊긴 자리</a> ·
     <a href="works/zero-zone.html" target="_blank" rel="noopener">ZERO ZONE</a>
   </div>
 
@@ -242,6 +244,7 @@
       이 미술관은 자바스크립트가 필요해요. 아래 링크로 작품을 바로 볼 수 있어요.
       <a href="works/abyss-v1.html">심연</a> ·
       <a href="works/numeric-day.html">수치로 쓰인 하루</a> ·
+      <a href="works/signal-lost.html">신호가 끊긴 자리</a> ·
       <a href="works/zero-zone.html">ZERO ZONE</a>
     </div>
   </noscript>
@@ -604,43 +607,34 @@
 
     addArtwork({
       title: '10초 뒤의 심연: 기억의 회랑',
-      desc: '10초마다 덮쳐오는 함정을 피해 내려가는 실시간 생존 게임',
+      desc: '과거의 후회와 상처에 머무르지 않고, 내일로 걸어 나가는 길',
       url: 'works/abyss-v1.html',
-      x: -6.0, y: 1.85, z: -12.75, ry: 0,
+      x: -5.2, y: 1.85, z: -12.75, ry: 0,
       accent: 'rgba(120,40,40,0.35)'
     });
 
     addArtwork({
       title: '수치로 쓰인 하루, 문장으로 남은 밤',
-      desc: '숫자로 기록된 하루가 문장으로 남는 밤',
+      desc: '숫자로 기록된 하루를 끝에서 문장으로 다시 돌아보는 시간',
       url: 'works/numeric-day.html',
-      x: 0, y: 1.85, z: -12.75, ry: 0,
+      x: 5.2, y: 1.85, z: -12.75, ry: 0,
       accent: 'rgba(60,80,140,0.32)'
     });
 
     addArtwork({
-      title: 'ZERO ZONE',
-      desc: '공간의 결함을 타고 중심의 고요에 닿는 감각적 여정',
-      url: 'works/zero-zone.html',
-      x: 6.0, y: 1.85, z: -12.75, ry: 0,
-      accent: 'rgba(170,110,70,0.30)'
-    });
-
-    // slots for more works (걸어두면 바로 보이게)
-    addArtwork({
-      title: '빈 자리',
-      desc: '다음 작품이 걸릴 자리',
-      url: '#',
+      title: '00:00:00 · 신호가 끊긴 자리',
+      desc: '모든 신호가 끊긴 뒤에야 보이는, 사람과 사람 사이의 진짜 온기',
+      url: 'works/signal-lost.html',
       x: -8.75, y: 1.85, z: -7.2, ry: Math.PI/2,
-      accent: 'rgba(90,80,70,0.22)'
+      accent: 'rgba(70,120,120,0.30)'
     });
 
     addArtwork({
-      title: '빈 자리',
-      desc: '다음 작품이 걸릴 자리',
-      url: '#',
+      title: 'ZERO ZONE',
+      desc: '차가운 시스템 대신 서로를 포기하지 않는 연대로 버텨내는 순간',
+      url: 'works/zero-zone.html',
       x: 8.75, y: 1.85, z: -7.2, ry: -Math.PI/2,
-      accent: 'rgba(90,80,70,0.22)'
+      accent: 'rgba(170,110,70,0.30)'
     });
 
     // A little bench
